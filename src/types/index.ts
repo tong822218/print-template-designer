@@ -4,6 +4,27 @@
  */
 
 /**
+ * 阴影样式
+ */
+export interface ShadowStyle {
+  enabled: boolean
+  color: string
+  blur: number
+  offsetX: number
+  offsetY: number
+}
+
+/**
+ * 渐变样式
+ */
+export interface GradientStyle {
+  enabled: boolean
+  type: 'linear' | 'radial'
+  colorStops: Array<{ color: string; position: number }>
+  angle?: number // 线性渐变角度
+}
+
+/**
  * 设计器元素基础类型
  */
 export interface DesignerElement {
@@ -17,6 +38,9 @@ export interface DesignerElement {
   zIndex?: number
   locked?: boolean
   visible?: boolean
+  opacity?: number // 透明度 (0-100)
+  shadow?: ShadowStyle // 阴影样式
+  gradient?: GradientStyle // 渐变样式
 }
 
 /**
@@ -69,6 +93,11 @@ export interface TableElement extends DesignerElement {
   data: string[][]
   borderWidth: number
   borderColor: string
+  headerRow?: boolean // 是否有表头
+  headerBackgroundColor?: string // 表头背景色
+  zebraStriping?: boolean // 是否启用斑马纹
+  zebraColor?: string // 斑马纹颜色
+  cellPadding?: number // 单元格内边距
 }
 
 /**

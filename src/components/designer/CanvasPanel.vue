@@ -41,6 +41,9 @@ const {
   endSelection,
 } = useSelectionBox(canvasRef, computed(() => appStore.zoomScale))
 
+// 追踪鼠标操作类型
+const lastMouseAction = ref<'click' | 'drag' | 'select' | null>(null)
+
 // 调整大小相关状态
 const isResizing = ref(false)
 const resizeElementId = ref<string>()
@@ -126,6 +129,9 @@ const handleElementMouseDown = (event: MouseEvent, elementId: string) => {
   event.stopPropagation()
   event.preventDefault()
 
+  // 记录这是点击元素的操作
+  lastMouseAction.value = 'click'
+
   // 检查元素是否被锁定
   const element = canvasStore.canvas.elements.find((el) => el.id === elementId)
   if (element?.locked) {
@@ -134,7 +140,7 @@ const handleElementMouseDown = (event: MouseEvent, elementId: string) => {
     return
   }
 
-  // 记录点击了元素
+  // 记录点击了元素（阻止框选）
   hasClickedElement.value = true
 
   // 设置选中元素
@@ -201,11 +207,28 @@ const handleRotateStart = (data: { elementId: string; startX: number; startY: nu
 }
 
 /**
+ * 处理表格粘贴事件
+ */
+const handleTablePaste = (tableData: string[][], elementId: string) => {
+  const element = canvasStore.canvas.elements.find((el) => el.id === elementId)
+
+  if (!element || element.type !== ElementType.TABLE) return
+
+  // 更新表格数据
+  canvasStore.updateElement(elementId, {
+    data: tableData,
+    rows: tableData.length,
+    columns: tableData[0]?.length || element.columns,
+  })
+}
+
+/**
  * 处理全局鼠标移动
  */
 const handleMouseMove = (event: MouseEvent) => {
   // 处理框选
   if (isSelecting.value && canvasRef.value) {
+    lastMouseAction.value = 'select'
     const rect = canvasRef.value.getBoundingClientRect()
     const currentX = event.clientX - rect.left
     const currentY = event.clientY - rect.top
@@ -214,6 +237,7 @@ const handleMouseMove = (event: MouseEvent) => {
 
   // 处理拖拽移动
   if (isDragging.value && dragElementId.value) {
+    lastMouseAction.value = 'drag'
     const newX = event.clientX / appStore.zoomScale - dragOffset.value.x
     const newY = event.clientY / appStore.zoomScale - dragOffset.value.y
 
@@ -225,6 +249,7 @@ const handleMouseMove = (event: MouseEvent) => {
 
   // 处理调整大小
   if (isResizing.value && resizeElementId.value && resizeDirection.value) {
+    lastMouseAction.value = 'drag'
     const deltaX = (event.clientX - resizeStartPos.value.x) / appStore.zoomScale
     const deltaY = (event.clientY - resizeStartPos.value.y) / appStore.zoomScale
 
@@ -254,6 +279,7 @@ const handleMouseMove = (event: MouseEvent) => {
 
   // 处理旋转
   if (isRotating.value && rotateElementId.value && canvasRef.value) {
+    lastMouseAction.value = 'drag'
     const element = canvasStore.canvas.elements.find((el) => el.id === rotateElementId.value)
     if (!element) return
 
@@ -286,6 +312,7 @@ const handleMouseUp = () => {
     }
   }
 
+  // 重置所有状态
   isDragging.value = false
   dragElementId.value = undefined
   isResizing.value = false
@@ -293,14 +320,16 @@ const handleMouseUp = () => {
   resizeDirection.value = undefined
   isRotating.value = false
   rotateElementId.value = undefined
+  // hasClickedElement 和 lastMouseAction 将在 click 事件中清除
 }
 
 /**
  * 处理画布鼠标按下（开始框选）
  */
 const handleCanvasMouseDown = (event: MouseEvent) => {
+  // 重置点击标记，确保可以正常框选
   // 如果点击的是画布本身（不是元素），开始框选
-  if (!hasClickedElement.value && !isDragging.value && !isResizing.value && !isRotating.value) {
+  if (!isDragging.value && !isResizing.value && !isRotating.value) {
     const rect = canvasRef.value?.getBoundingClientRect()
     if (!rect) return
 
@@ -314,13 +343,10 @@ const handleCanvasMouseDown = (event: MouseEvent) => {
  * 处理画布点击（取消选择）
  */
 const handleCanvasClick = () => {
-  // 如果刚刚框选了元素，不取消选择
-  if (isSelecting.value) {
-    return
-  }
-
-  // 如果刚刚点击了元素，则不取消选择
-  if (hasClickedElement.value) {
+  // 如果刚刚执行了其他操作（框选、拖拽、点击元素），不取消选择
+  if (lastMouseAction.value) {
+    // 重置操作标记
+    lastMouseAction.value = null
     hasClickedElement.value = false
     return
   }
@@ -473,6 +499,7 @@ const sortedElements = computed(() =>
           @resize-start="handleResizeStart"
           @rotate-start="handleRotateStart"
           @update:element="canvasStore.updateElement(element.id, $event)"
+          @paste="handleTablePaste($event, element.id)"
         />
       </div>
 

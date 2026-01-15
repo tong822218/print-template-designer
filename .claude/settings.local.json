@@ -14,7 +14,8 @@
       "Bash(npm search:*)",
       "Bash(pnpm remove:*)",
       "Bash(lsof:*)",
-      "Bash(curl:*)"
+      "Bash(curl:*)",
+      "mcp__zai-mcp-server__analyze_image"
     ]
   }
 }

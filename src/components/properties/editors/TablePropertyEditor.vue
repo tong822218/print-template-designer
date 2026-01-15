@@ -72,6 +72,84 @@ const updateProp = (key: string, value: any) => {
         />
       </div>
     </div>
+    <div class="property-row">
+      <label class="property-label">单元格内边距</label>
+      <input
+        type="number"
+        class="property-input"
+        :value="element.cellPadding || 4"
+        @input="updateProp('cellPadding', Number(($event.target as HTMLInputElement).value))"
+        min="0"
+        max="20"
+      />
+    </div>
+  </div>
+
+  <div class="property-group">
+    <div class="group-title">表格样式</div>
+    <div class="property-row">
+      <label class="property-label">启用表头</label>
+      <label class="switch">
+        <input
+          type="checkbox"
+          :checked="element.headerRow || false"
+          @change="updateProp('headerRow', ($event.target as HTMLInputElement).checked)"
+        />
+        <span class="slider"></span>
+      </label>
+    </div>
+    <div class="property-row" v-if="element.headerRow">
+      <label class="property-label">表头背景色</label>
+      <div class="color-picker-wrapper">
+        <input
+          type="color"
+          class="color-picker"
+          :value="element.headerBackgroundColor || '#f0f0f0'"
+          @input="updateProp('headerBackgroundColor', ($event.target as HTMLInputElement).value)"
+        />
+        <input
+          type="text"
+          class="property-input"
+          :value="element.headerBackgroundColor || '#f0f0f0'"
+          @input="updateProp('headerBackgroundColor', ($event.target as HTMLInputElement).value)"
+        />
+      </div>
+    </div>
+    <div class="property-row">
+      <label class="property-label">斑马纹</label>
+      <label class="switch">
+        <input
+          type="checkbox"
+          :checked="element.zebraStriping || false"
+          @change="updateProp('zebraStriping', ($event.target as HTMLInputElement).checked)"
+        />
+        <span class="slider"></span>
+      </label>
+    </div>
+    <div class="property-row" v-if="element.zebraStriping">
+      <label class="property-label">斑马纹颜色</label>
+      <div class="color-picker-wrapper">
+        <input
+          type="color"
+          class="color-picker"
+          :value="element.zebraColor || '#f9f9f9'"
+          @input="updateProp('zebraColor', ($event.target as HTMLInputElement).value)"
+        />
+        <input
+          type="text"
+          class="property-input"
+          :value="element.zebraColor || '#f9f9f9'"
+          @input="updateProp('zebraColor', ($event.target as HTMLInputElement).value)"
+        />
+      </div>
+    </div>
+  </div>
+
+  <div class="property-group">
+    <div class="group-title">数据导入</div>
+    <div class="help-text">
+      <p>💡 从 Excel 或其他表格应用中复制数据，选中表格后按 Ctrl+V 粘贴</p>
+    </div>
   </div>
 </template>
 
@@ -100,7 +178,7 @@ const updateProp = (key: string, value: any) => {
 }
 
 .property-label {
-  width: 80px;
+  width: 100px;
   font-size: 13px;
   color: $text-secondary;
   flex-shrink: 0;
@@ -166,6 +244,65 @@ const updateProp = (key: string, value: any) => {
   &::-webkit-color-swatch {
     border: none;
     border-radius: 2px;
+  }
+}
+
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 36px;
+  height: 20px;
+
+  input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: $border-color;
+    transition: 0.3s;
+    border-radius: 20px;
+
+    &:before {
+      position: absolute;
+      content: '';
+      height: 16px;
+      width: 16px;
+      left: 2px;
+      bottom: 2px;
+      background-color: white;
+      transition: 0.3s;
+      border-radius: 50%;
+    }
+  }
+
+  input:checked + .slider {
+    background-color: $primary-color;
+  }
+
+  input:checked + .slider:before {
+    transform: translateX(16px);
+  }
+}
+
+.help-text {
+  padding: $spacing-sm;
+  background-color: $bg-secondary;
+  border-radius: $border-radius-sm;
+  border-left: 3px solid $primary-color;
+
+  p {
+    margin: 0;
+    font-size: 12px;
+    color: $text-secondary;
+    line-height: 1.5;
   }
 }
 </style>

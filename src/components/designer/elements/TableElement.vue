@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * 表格元素组件
- * 渲染单个表格元素，支持调整大小和旋转
+ * 渲染单个表格元素，支持调整大小、旋转和Excel粘贴
  */
 import { computed } from 'vue'
 import type { TableElement } from '@/types'
@@ -14,6 +14,7 @@ interface Props {
 interface Emits {
   (e: 'resize-start', data: { elementId: string; direction: string; startX: number; startY: number }): void
   (e: 'rotate-start', data: { elementId: string; startX: number; startY: number }): void
+  (e: 'paste', data: string[][]): void
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -51,6 +52,71 @@ const cellHeight = computed(() => {
 })
 
 /**
+ * 判断是否是表头行
+ */
+const isHeaderRow = (rowIndex: number) => {
+  return props.element.headerRow && rowIndex === 0
+}
+
+/**
+ * 判断是否应该应用斑马纹
+ */
+const shouldApplyZebra = (rowIndex: number) => {
+  if (!props.element.zebraStriping) return false
+  if (props.element.headerRow && rowIndex === 0) return false
+  return rowIndex % 2 === 1
+}
+
+/**
+ * 获取单元格样式
+ */
+const getCellStyle = (rowIndex: number) => {
+  const styles: Record<string, string> = {
+    width: cellWidth.value,
+    height: cellHeight.value,
+    border: `${props.element.borderWidth}px solid ${props.element.borderColor}`,
+    padding: `${props.element.cellPadding || 4}px`,
+  }
+
+  // 表头样式
+  if (isHeaderRow(rowIndex)) {
+    styles.backgroundColor = props.element.headerBackgroundColor || '#f0f0f0'
+    styles.fontWeight = 'bold'
+  }
+
+  // 斑马纹样式
+  if (shouldApplyZebra(rowIndex)) {
+    styles.backgroundColor = props.element.zebraColor || '#f9f9f9'
+  }
+
+  return styles
+}
+
+/**
+ * 处理粘贴事件（支持Excel数据）
+ */
+const handlePaste = (event: ClipboardEvent) => {
+  event.preventDefault()
+  const pastedData = event.clipboardData?.getData('text/plain')
+  if (!pastedData) return
+
+  // 解析Excel/表格数据（以制表符分隔列，换行符分隔行）
+  const rows = pastedData.split(/\r?\n/).filter(row => row.trim() !== '')
+  const tableData: string[][] = []
+
+  for (const row of rows) {
+    const cells = row.split('\t').map(cell => cell.trim())
+    if (cells.length > 0) {
+      tableData.push(cells)
+    }
+  }
+
+  if (tableData.length > 0) {
+    emit('paste', tableData)
+  }
+}
+
+/**
  * 开始调整大小
  */
 const handleResizeStart = (event: MouseEvent, direction: string) => {
@@ -81,6 +147,7 @@ const handleRotateStart = (event: MouseEvent) => {
     class="table-element"
     :class="{ 'is-selected': isSelected }"
     :style="elementStyle"
+    @paste="handlePaste"
   >
     <!-- 表格 -->
     <div class="table-container">
@@ -93,11 +160,8 @@ const handleRotateStart = (event: MouseEvent) => {
           v-for="(cell, cellIndex) in row"
           :key="cellIndex"
           class="table-cell"
-          :style="{
-            width: cellWidth,
-            height: cellHeight,
-            border: `${element.borderWidth}px solid ${element.borderColor}`,
-          }"
+          :class="{ 'header-cell': isHeaderRow(rowIndex), 'zebra-cell': shouldApplyZebra(rowIndex) }"
+          :style="getCellStyle(rowIndex)"
         >
           {{ cell }}
         </div>
@@ -176,20 +240,24 @@ const handleRotateStart = (event: MouseEvent) => {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 4px;
   font-size: 13px;
   color: $text-primary;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  box-sizing: border-box;
+
+  &.header-cell {
+    font-weight: 600;
+  }
 }
 
 .selection-controls {
   position: absolute;
-  top: -6px;
-  left: -6px;
-  right: -6px;
-  bottom: -6px;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
   pointer-events: none;
 }
 
@@ -210,6 +278,7 @@ const handleRotateStart = (event: MouseEvent) => {
   background-color: #fff;
   border: 2px solid $primary-color;
   border-radius: 2px;
+  cursor: pointer;
   pointer-events: auto;
   z-index: 1;
 

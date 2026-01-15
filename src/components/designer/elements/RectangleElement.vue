@@ -27,6 +27,8 @@ const emit = defineEmits<Emits>()
  */
 const elementStyle = computed(() => {
   const rotation = props.element.rotation || 0
+  const opacity = props.element.opacity ?? 100
+
   return {
     left: `${props.element.x}px`,
     top: `${props.element.y}px`,
@@ -37,6 +39,7 @@ const elementStyle = computed(() => {
     borderColor: props.element.borderColor || '#000000',
     borderStyle: (props.element.borderWidth || 0) > 0 ? 'solid' : 'none',
     transform: `rotate(${rotation}deg)`,
+    opacity: opacity / 100,
   }
 })
 
@@ -128,10 +131,10 @@ const handleRotateStart = (event: MouseEvent) => {
 
 .selection-controls {
   position: absolute;
-  top: -6px;
-  left: -6px;
-  right: -6px;
-  bottom: -6px;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
   pointer-events: none;
 }
 
@@ -152,6 +155,7 @@ const handleRotateStart = (event: MouseEvent) => {
   background-color: #fff;
   border: 2px solid $primary-color;
   border-radius: 2px;
+  cursor: pointer;
   pointer-events: auto;
   z-index: 1;
 

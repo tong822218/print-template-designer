@@ -14,6 +14,7 @@ import TablePropertyEditor from './editors/TablePropertyEditor.vue'
 import LinePropertyEditor from './editors/LinePropertyEditor.vue'
 import BarcodePropertyEditor from './editors/BarcodePropertyEditor.vue'
 import QrCodePropertyEditor from './editors/QrCodePropertyEditor.vue'
+import AdvancedStyleEditor from './editors/AdvancedStyleEditor.vue'
 
 const canvasStore = useCanvasStore()
 
@@ -40,34 +41,42 @@ const editorConfigs: Record<ElementType, EditorConfig[]> = {
   [ElementType.TEXT]: [
     { component: markRaw(PositionEditor), priority: 100 },
     { component: markRaw(TextPropertyEditor), priority: 90 },
+    { component: markRaw(AdvancedStyleEditor), priority: 80 },
   ],
   [ElementType.IMAGE]: [
     { component: markRaw(PositionEditor), priority: 100 },
     { component: markRaw(ImagePropertyEditor), priority: 90 },
+    { component: markRaw(AdvancedStyleEditor), priority: 80 },
   ],
   [ElementType.RECTANGLE]: [
     { component: markRaw(PositionEditor), priority: 100 },
     { component: markRaw(ShapePropertyEditor), priority: 90 },
+    { component: markRaw(AdvancedStyleEditor), priority: 80 },
   ],
   [ElementType.CIRCLE]: [
     { component: markRaw(PositionEditor), priority: 100 },
     { component: markRaw(ShapePropertyEditor), priority: 90 },
+    { component: markRaw(AdvancedStyleEditor), priority: 80 },
   ],
   [ElementType.TABLE]: [
     { component: markRaw(PositionEditor), priority: 100 },
     { component: markRaw(TablePropertyEditor), priority: 90 },
+    { component: markRaw(AdvancedStyleEditor), priority: 80 },
   ],
   [ElementType.LINE]: [
     { component: markRaw(PositionEditor), priority: 100 },
     { component: markRaw(LinePropertyEditor), priority: 90 },
+    { component: markRaw(AdvancedStyleEditor), priority: 80 },
   ],
   [ElementType.BARCODE]: [
     { component: markRaw(PositionEditor), priority: 100 },
     { component: markRaw(BarcodePropertyEditor), priority: 90 },
+    { component: markRaw(AdvancedStyleEditor), priority: 80 },
   ],
   [ElementType.QR_CODE]: [
     { component: markRaw(PositionEditor), priority: 100 },
     { component: markRaw(QrCodePropertyEditor), priority: 90 },
+    { component: markRaw(AdvancedStyleEditor), priority: 80 },
   ],
 }
 

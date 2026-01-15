@@ -33,12 +33,15 @@ const mouseDownPosition = ref({ x: 0, y: 0 })
  */
 const elementStyle = computed(() => {
   const rotation = props.element.rotation || 0
+  const opacity = props.element.opacity ?? 100
+
   return {
     left: `${props.element.x}px`,
     top: `${props.element.y}px`,
     width: `${props.element.width}px`,
     height: `${props.element.height}px`,
     transform: `rotate(${rotation}deg)`,
+    opacity: opacity / 100,
   }
 })
 
@@ -253,10 +256,10 @@ img {
 
 .selection-controls {
   position: absolute;
-  top: -6px;
-  left: -6px;
-  right: -6px;
-  bottom: -6px;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
   pointer-events: none;
 }
 
@@ -277,6 +280,7 @@ img {
   background-color: #fff;
   border: 2px solid $primary-color;
   border-radius: 2px;
+  cursor: pointer;
   pointer-events: auto;
   z-index: 1;
 
