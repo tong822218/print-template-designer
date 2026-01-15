@@ -8,6 +8,7 @@ import { useCanvasStore } from '@/stores/canvas'
 import { useAppStore } from '@/stores/app'
 import { ElementType } from '@/types'
 import type { Element } from '@/types'
+import type { LineElement as LineElementType } from '@/types'
 import TextElement from './elements/TextElement.vue'
 import ImageElement from './elements/ImageElement.vue'
 import RectangleElement from './elements/RectangleElement.vue'
@@ -48,7 +49,16 @@ const lastMouseAction = ref<'click' | 'drag' | 'select' | null>(null)
 const isResizing = ref(false)
 const resizeElementId = ref<string>()
 const resizeDirection = ref<string>()
-const resizeStartSize = ref({ width: 0, height: 0, x: 0, y: 0 })
+const resizeStartSize = ref({
+  width: 0,
+  height: 0,
+  x: 0,
+  y: 0,
+  startX: 0,
+  startY: 0,
+  endX: 0,
+  endY: 0,
+})
 const resizeStartPos = ref({ x: 0, y: 0 })
 
 // 旋转相关状态
@@ -174,12 +184,33 @@ const handleResizeStart = (data: {
   isResizing.value = true
   resizeElementId.value = data.elementId
   resizeDirection.value = data.direction
-  resizeStartSize.value = {
-    width: element.width,
-    height: element.height,
-    x: element.x,
-    y: element.y,
+
+  // 检查是否是直线元素
+  if (element.type === ElementType.LINE) {
+    const lineElement = element as LineElementType
+    resizeStartSize.value = {
+      width: element.width,
+      height: element.height,
+      x: element.x,
+      y: element.y,
+      startX: lineElement.startX || 0,
+      startY: lineElement.startY || 0,
+      endX: lineElement.endX || 0,
+      endY: lineElement.endY || 0,
+    }
+  } else {
+    resizeStartSize.value = {
+      width: element.width,
+      height: element.height,
+      x: element.x,
+      y: element.y,
+      startX: 0,
+      startY: 0,
+      endX: 0,
+      endY: 0,
+    }
   }
+
   resizeStartPos.value = { x: data.startX, y: data.startY }
 }
 
@@ -241,10 +272,35 @@ const handleMouseMove = (event: MouseEvent) => {
     const newX = event.clientX / appStore.zoomScale - dragOffset.value.x
     const newY = event.clientY / appStore.zoomScale - dragOffset.value.y
 
-    canvasStore.updateElement(dragElementId.value, {
-      x: newX,
-      y: newY,
-    })
+    const element = canvasStore.canvas.elements.find((el) => el.id === dragElementId.value)
+
+    // 检查是否是直线元素
+    if (element?.type === ElementType.LINE) {
+      // 直线元素需要同时更新端点坐标
+      const deltaX = newX - element.x
+      const deltaY = newY - element.y
+
+      const lineElement = element as LineElementType
+      const lineUpdates: Partial<LineElementType> = {
+        x: newX,
+        y: newY,
+        startX: (lineElement.startX || 0) + deltaX,
+        startY: (lineElement.startY || 0) + deltaY,
+        endX: (lineElement.endX || 0) + deltaX,
+        endY: (lineElement.endY || 0) + deltaY,
+      }
+
+      // 将 LineElementType 的更新合并到 Element 类型
+      const updates: Partial<Element> = {}
+      Object.assign(updates, lineUpdates)
+      canvasStore.updateElement(dragElementId.value, updates)
+    } else {
+      // 常规元素只更新位置
+      canvasStore.updateElement(dragElementId.value, {
+        x: newX,
+        y: newY,
+      })
+    }
   }
 
   // 处理调整大小
@@ -256,22 +312,82 @@ const handleMouseMove = (event: MouseEvent) => {
     const direction = resizeDirection.value
     const updates: Partial<Element> = {}
 
-    // 根据方向调整大小和位置
-    if (direction.includes('right')) {
-      updates.width = Math.max(20, resizeStartSize.value.width + deltaX)
-    }
-    if (direction.includes('left')) {
-      const newWidth = Math.max(20, resizeStartSize.value.width - deltaX)
-      updates.width = newWidth
-      updates.x = resizeStartSize.value.x + (resizeStartSize.value.width - newWidth)
-    }
-    if (direction.includes('bottom')) {
-      updates.height = Math.max(20, resizeStartSize.value.height + deltaY)
-    }
-    if (direction.includes('top')) {
-      const newHeight = Math.max(20, resizeStartSize.value.height - deltaY)
-      updates.height = newHeight
-      updates.y = resizeStartSize.value.y + (resizeStartSize.value.height - newHeight)
+    // 检查是否是直线元素
+    const element = canvasStore.canvas.elements.find((el) => el.id === resizeElementId.value)
+    if (element?.type === ElementType.LINE) {
+      // 直线元素使用 startX/startY 和 endX/endY
+      const lineUpdates: Partial<LineElementType> = {}
+
+      // 计算直线的方向单位向量
+      const startStartX = resizeStartSize.value.startX || 0
+      const startStartY = resizeStartSize.value.startY || 0
+      const startEndX = resizeStartSize.value.endX || 0
+      const startEndY = resizeStartSize.value.endY || 0
+
+      // 计算直线方向
+      let dirX: number, dirY: number
+
+      if (direction === 'start') {
+        // 拖动起点，固定点在终点
+        dirX = startStartX - startEndX
+        dirY = startStartY - startEndY
+      } else {
+        // 拖动终点，固定点在起点
+        dirX = startEndX - startStartX
+        dirY = startEndY - startStartY
+      }
+
+      // 归一化方向向量
+      const length = Math.sqrt(dirX * dirX + dirY * dirY)
+      if (length > 0) {
+        dirX /= length
+        dirY /= length
+      }
+
+      // 将鼠标移动投影到直线方向上
+      const projection = deltaX * dirX + deltaY * dirY
+
+      // 计算新的端点坐标
+      if (direction === 'start') {
+        lineUpdates.startX = startStartX + projection * dirX
+        lineUpdates.startY = startStartY + projection * dirY
+      } else {
+        lineUpdates.endX = startEndX + projection * dirX
+        lineUpdates.endY = startEndY + projection * dirY
+      }
+
+      // 计算更新后的端点坐标
+      const newStartX = direction === 'start' ? (lineUpdates.startX || 0) : startStartX
+      const newStartY = direction === 'start' ? (lineUpdates.startY || 0) : startStartY
+      const newEndX = direction === 'end' ? (lineUpdates.endX || 0) : startEndX
+      const newEndY = direction === 'end' ? (lineUpdates.endY || 0) : startEndY
+
+      // 更新直线的边界框
+      lineUpdates.x = Math.min(newStartX, newEndX)
+      lineUpdates.y = Math.min(newStartY, newEndY)
+      lineUpdates.width = Math.abs(newEndX - newStartX)
+      lineUpdates.height = Math.abs(newEndY - newStartY)
+
+      Object.assign(updates, lineUpdates)
+    } else {
+      // 常规元素调整大小
+      // 根据方向调整大小和位置
+      if (direction.includes('right')) {
+        updates.width = Math.max(20, resizeStartSize.value.width + deltaX)
+      }
+      if (direction.includes('left')) {
+        const newWidth = Math.max(20, resizeStartSize.value.width - deltaX)
+        updates.width = newWidth
+        updates.x = resizeStartSize.value.x + (resizeStartSize.value.width - newWidth)
+      }
+      if (direction.includes('bottom')) {
+        updates.height = Math.max(20, resizeStartSize.value.height + deltaY)
+      }
+      if (direction.includes('top')) {
+        const newHeight = Math.max(20, resizeStartSize.value.height - deltaY)
+        updates.height = newHeight
+        updates.y = resizeStartSize.value.y + (resizeStartSize.value.height - newHeight)
+      }
     }
 
     canvasStore.updateElement(resizeElementId.value, updates)
@@ -283,8 +399,18 @@ const handleMouseMove = (event: MouseEvent) => {
     const element = canvasStore.canvas.elements.find((el) => el.id === rotateElementId.value)
     if (!element) return
 
-    const centerX = element.x + element.width / 2
-    const centerY = element.y + element.height / 2
+    let centerX: number
+    let centerY: number
+
+    // 直线元素使用端点中点作为旋转中心
+    if (element.type === ElementType.LINE) {
+      const lineElement = element as LineElementType
+      centerX = ((lineElement.startX || 0) + (lineElement.endX || 0)) / 2
+      centerY = ((lineElement.startY || 0) + (lineElement.endY || 0)) / 2
+    } else {
+      centerX = element.x + element.width / 2
+      centerY = element.y + element.height / 2
+    }
 
     const rect = canvasRef.value.getBoundingClientRect()
     const mouseX = (event.clientX - rect.left) / appStore.zoomScale

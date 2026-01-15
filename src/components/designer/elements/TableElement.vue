@@ -281,6 +281,11 @@ const handleRotateStart = (event: MouseEvent) => {
   cursor: pointer;
   pointer-events: auto;
   z-index: 1;
+  transition: all 0.15s ease;
+
+  &:hover {
+    background-color: $primary-color;
+  }
 
   &.top-left {
     top: -5px;
