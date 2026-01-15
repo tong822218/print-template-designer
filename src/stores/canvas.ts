@@ -1,0 +1,328 @@
+/**
+ * 画布状态管理
+ * 管理画布上的元素、选中状态、历史记录等
+ */
+import { defineStore } from 'pinia'
+import type { CanvasState, Element, HistoryState } from '@/types'
+import { ElementType } from '@/types'
+import type { TextElement, ImageElement, RectangleElement, CircleElement, TableElement, LineElement } from '@/types'
+
+const defaultCanvasState: CanvasState = {
+  width: 794, // A4 宽度 (96 DPI)
+  height: 1123, // A4 高度 (96 DPI)
+  backgroundColor: '#ffffff',
+  elements: [],
+  selectedElementIds: [],
+}
+
+export const useCanvasStore = defineStore('canvas', {
+  state: (): HistoryState & { clipboard: Element[] } => ({
+    past: [],
+    present: { ...defaultCanvasState },
+    future: [],
+    clipboard: [], // 剪贴板，存储复制的元素
+  }),
+
+  getters: {
+    /**
+     * 获取当前画布状态
+     */
+    canvas(): CanvasState {
+      return this.present
+    },
+
+    /**
+     * 获取选中的元素
+     */
+    selectedElements(): Element[] {
+      return this.present.elements.filter((el) =>
+        this.present.selectedElementIds.includes(el.id)
+      )
+    },
+
+    /**
+     * 是否可以撤销
+     */
+    canUndo(): boolean {
+      return this.past.length > 0
+    },
+
+    /**
+     * 是否可以重做
+     */
+    canRedo(): boolean {
+      return this.future.length > 0
+    },
+  },
+
+  actions: {
+    /**
+     * 保存当前状态到历史记录
+     * 在执行修改操作前调用
+     */
+    saveToHistory() {
+      // 深拷贝当前状态到 past
+      this.past.push(JSON.parse(JSON.stringify(this.present)))
+      // 清空 future（因为有了新的操作）
+      this.future = []
+
+      // 限制历史记录数量，避免内存占用过大
+      if (this.past.length > 50) {
+        this.past.shift()
+      }
+    },
+
+    /**
+     * 撤销操作
+     */
+    undo() {
+      if (!this.canUndo) return
+
+      // 将当前状态保存到 future
+      this.future.push(JSON.parse(JSON.stringify(this.present)))
+
+      // 从 past 恢复上一个状态
+      const previousState = this.past.pop()
+      if (previousState) {
+        this.present = previousState
+      }
+    },
+
+    /**
+     * 重做操作
+     */
+    redo() {
+      if (!this.canRedo) return
+
+      // 将当前状态保存到 past
+      this.past.push(JSON.parse(JSON.stringify(this.present)))
+
+      // 从 future 恢复下一个状态
+      const nextState = this.future.pop()
+      if (nextState) {
+        this.present = nextState
+      }
+    },
+
+    /**
+     * 添加元素到画布
+     */
+    addElement(element: Element) {
+      this.saveToHistory()
+      this.present.elements.push(element)
+      this.present.selectedElementIds = [element.id]
+    },
+
+    /**
+     * 删除选中的元素
+     */
+    deleteSelectedElements() {
+      this.saveToHistory()
+      this.present.elements = this.present.elements.filter(
+        (el) => !this.present.selectedElementIds.includes(el.id)
+      )
+      this.present.selectedElementIds = []
+    },
+
+    /**
+     * 更新元素属性
+     */
+    updateElement(id: string, updates: Partial<Element>) {
+      this.saveToHistory()
+      const index = this.present.elements.findIndex((el) => el.id === id)
+      if (index !== -1) {
+        this.present.elements[index] = {
+          ...this.present.elements[index],
+          ...updates,
+        } as Element
+      }
+    },
+
+    /**
+     * 设置选中的元素（不保存历史记录）
+     */
+    setSelectedElements(ids: string[]) {
+      this.present.selectedElementIds = ids
+    },
+
+    /**
+     * 清空画布
+     */
+    clearCanvas() {
+      this.saveToHistory()
+      this.present.elements = []
+      this.present.selectedElementIds = []
+    },
+
+    /**
+     * 添加文本元素
+     */
+    addTextElement(x: number, y: number) {
+      const textElement: TextElement = {
+        id: `text-${Date.now()}`,
+        type: ElementType.TEXT,
+        x,
+        y,
+        width: 200,
+        height: 40,
+        rotation: 0,
+        content: '双击编辑文本',
+        fontSize: 14,
+        fontFamily: 'Arial',
+        color: '#000000',
+        backgroundColor: 'transparent',
+        textAlign: 'left',
+        verticalAlign: 'top',
+      }
+      this.addElement(textElement)
+    },
+
+    /**
+     * 添加图片元素
+     */
+    addImageElement(x: number, y: number, src: string) {
+      const imageElement: ImageElement = {
+        id: `image-${Date.now()}`,
+        type: ElementType.IMAGE,
+        x,
+        y,
+        width: 200,
+        height: 200,
+        src,
+        fit: 'contain',
+      }
+      this.addElement(imageElement)
+    },
+
+    /**
+     * 添加矩形元素
+     */
+    addRectangleElement(x: number, y: number) {
+      const rectangleElement: RectangleElement = {
+        id: `rectangle-${Date.now()}`,
+        type: ElementType.RECTANGLE,
+        x,
+        y,
+        width: 200,
+        height: 150,
+        rotation: 0,
+        backgroundColor: '#cccccc',
+      }
+      this.addElement(rectangleElement)
+    },
+
+    /**
+     * 添加圆形元素
+     */
+    addCircleElement(x: number, y: number) {
+      const circleElement: CircleElement = {
+        id: `circle-${Date.now()}`,
+        type: ElementType.CIRCLE,
+        x,
+        y,
+        width: 150,
+        height: 150,
+        rotation: 0,
+        backgroundColor: '#cccccc',
+      }
+      this.addElement(circleElement)
+    },
+
+    /**
+     * 添加表格元素
+     */
+    addTableElement(x: number, y: number) {
+      const tableElement: TableElement = {
+        id: `table-${Date.now()}`,
+        type: ElementType.TABLE,
+        x,
+        y,
+        width: 300,
+        height: 150,
+        rotation: 0,
+        rows: 3,
+        columns: 3,
+        data: [
+          ['标题1', '标题2', '标题3'],
+          ['数据1', '数据2', '数据3'],
+          ['数据4', '数据5', '数据6'],
+        ],
+        borderWidth: 1,
+        borderColor: '#000000',
+      }
+      this.addElement(tableElement)
+    },
+
+    /**
+     * 添加直线元素
+     */
+    addLineElement(x: number, y: number) {
+      const lineElement: LineElement = {
+        id: `line-${Date.now()}`,
+        type: ElementType.LINE,
+        x,
+        y,
+        width: 200,
+        height: 2,
+        rotation: 0,
+        strokeColor: '#000000',
+        strokeWidth: 2,
+        strokeStyle: 'solid',
+        startX: 0,
+        startY: 0,
+        endX: 200,
+        endY: 0,
+      }
+      this.addElement(lineElement)
+    },
+
+    /**
+     * 复制选中的元素
+     */
+    copySelectedElements() {
+      if (this.present.selectedElementIds.length === 0) return
+
+      // 查找选中的元素
+      const selectedElements = this.present.elements.filter((el) =>
+        this.present.selectedElementIds.includes(el.id)
+      )
+
+      // 深拷贝元素到剪贴板
+      this.clipboard = selectedElements.map((el) => ({ ...el }))
+    },
+
+    /**
+     * 粘贴剪贴板中的元素
+     */
+    pasteElements() {
+      if (this.clipboard.length === 0) return
+
+      const offset = 20 // 偏移量
+      const newElementIds: string[] = []
+
+      // 粘贴所有剪贴板中的元素
+      this.clipboard.forEach((element) => {
+        // 创建新元素，ID 和位置偏移
+        const newElement = {
+          ...element,
+          id: `${element.type}-${Date.now()}-${Math.random()}`,
+          x: element.x + offset,
+          y: element.y + offset,
+        }
+
+        this.addElement(newElement)
+        newElementIds.push(newElement.id)
+      })
+
+      // 选中新粘贴的元素
+      this.setSelectedElements(newElementIds)
+    },
+
+    /**
+     * 删除选中的元素（快捷键用）
+     */
+    deleteSelected() {
+      this.deleteSelectedElements()
+    },
+  },
+})

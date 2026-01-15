@@ -1,0 +1,273 @@
+<script setup lang="ts">
+/**
+ * 元素面板组件
+ * 显示可拖拽到画布的元素列表
+ */
+import { ref, h } from 'vue'
+import { ElementType } from '@/types'
+
+/**
+ * 元素项定义
+ */
+interface ElementItem {
+  type: ElementType
+  label: string
+  icon: any // VNode
+  description: string
+}
+
+// 图标组件
+const TextIcon = () => h('svg', {
+  width: '24',
+  height: '24',
+  viewBox: '0 0 24 24',
+  fill: 'none',
+  stroke: 'currentColor',
+  'stroke-width': '2'
+}, [
+  h('path', { d: 'M4 7V4h16v3' }),
+  h('path', { d: 'M9 20h6' }),
+  h('path', { d: 'M12 4v16' })
+])
+
+const ImageIcon = () => h('svg', {
+  width: '24',
+  height: '24',
+  viewBox: '0 0 24 24',
+  fill: 'none',
+  stroke: 'currentColor',
+  'stroke-width': '2'
+}, [
+  h('rect', { x: '3', y: '3', width: '18', height: '18', rx: '2', ry: '2' }),
+  h('circle', { cx: '8.5', cy: '8.5', r: '1.5' }),
+  h('polyline', { points: '21 15 16 10 5 21' })
+])
+
+const TableIcon = () => h('svg', {
+  width: '24',
+  height: '24',
+  viewBox: '0 0 24 24',
+  fill: 'none',
+  stroke: 'currentColor',
+  'stroke-width': '2'
+}, [
+  h('path', { d: 'M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4m-12 0V3m0 6v18m0-18h10m-10 18H5a2 2 0 0 1-2-2v-4m18 4v-4M3 13v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4' }),
+  h('line', { x1: '9', y1: '9', x2: '9', y2: '21' })
+])
+
+const RectangleIcon = () => h('svg', {
+  width: '24',
+  height: '24',
+  viewBox: '0 0 24 24',
+  fill: 'none',
+  stroke: 'currentColor',
+  'stroke-width': '2'
+}, [
+  h('rect', { x: '3', y: '3', width: '18', height: '18', rx: '2', ry: '2' })
+])
+
+const CircleIcon = () => h('svg', {
+  width: '24',
+  height: '24',
+  viewBox: '0 0 24 24',
+  fill: 'none',
+  stroke: 'currentColor',
+  'stroke-width': '2'
+}, [
+  h('circle', { cx: '12', cy: '12', r: '10' })
+])
+
+const LineIcon = () => h('svg', {
+  width: '24',
+  height: '24',
+  viewBox: '0 0 24 24',
+  fill: 'none',
+  stroke: 'currentColor',
+  'stroke-width': '2'
+}, [
+  h('line', { x1: '5', y1: '12', x2: '19', y2: '12' })
+])
+
+// 可用的元素列表
+const elements = ref<ElementItem[]>([
+  {
+    type: ElementType.TEXT,
+    label: '文本',
+    icon: TextIcon,
+    description: '添加文本内容，支持字体、颜色、大小等样式设置',
+  },
+  {
+    type: ElementType.IMAGE,
+    label: '图片',
+    icon: ImageIcon,
+    description: '添加图片，支持本地上传和网络图片',
+  },
+  {
+    type: ElementType.TABLE,
+    label: '表格',
+    icon: TableIcon,
+    description: '添加表格，支持行列自定义',
+  },
+  {
+    type: ElementType.RECTANGLE,
+    label: '矩形',
+    icon: RectangleIcon,
+    description: '添加矩形形状',
+  },
+  {
+    type: ElementType.CIRCLE,
+    label: '圆形',
+    icon: CircleIcon,
+    description: '添加圆形形状',
+  },
+  {
+    type: ElementType.LINE,
+    label: '直线',
+    icon: LineIcon,
+    description: '添加直线，支持拖拽端点调整',
+  },
+])
+
+/**
+ * 开始拖拽元素
+ */
+const handleDragStart = (event: DragEvent, type: ElementType) => {
+  if (event.dataTransfer) {
+    event.dataTransfer.setData('elementType', type)
+    event.dataTransfer.effectAllowed = 'copy'
+  }
+}
+</script>
+
+<template>
+  <div class="element-panel">
+    <div class="panel-header">
+      <h3>元素库</h3>
+    </div>
+
+    <div class="panel-content">
+      <div
+        v-for="element in elements"
+        :key="element.type"
+        class="element-item"
+        draggable="true"
+        @dragstart="handleDragStart($event, element.type)"
+      >
+        <div class="element-icon">
+          <component :is="element.icon" />
+        </div>
+        <div class="element-info">
+          <div class="element-label">{{ element.label }}</div>
+          <div class="element-description">{{ element.description }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<style scoped lang="scss">
+.element-panel {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background-color: $bg-primary;
+}
+
+.panel-header {
+  padding: $spacing-md;
+  border-bottom: 1px solid $border-color;
+
+  h3 {
+    font-size: 15px;
+    font-weight: 600;
+    color: $text-primary;
+    margin: 0;
+  }
+}
+
+.panel-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: $spacing-sm;
+
+  // 自定义滚动条
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: $border-color;
+    border-radius: 3px;
+
+    &:hover {
+      background: $border-color-hover;
+    }
+  }
+}
+
+.element-item {
+  display: flex;
+  align-items: center;
+  padding: $spacing-sm $spacing-md;
+  margin-bottom: $spacing-sm;
+  background-color: $bg-primary;
+  border: 1px solid $border-color;
+  border-radius: $border-radius-md;
+  cursor: grab;
+  transition: all 0.15s ease;
+
+  &:hover {
+    border-color: $primary-color;
+    background-color: rgba($primary-color, 0.05);
+    box-shadow: 0 2px 8px rgba($primary-color, 0.15);
+  }
+
+  &:active {
+    cursor: grabbing;
+    transform: scale(0.98);
+  }
+}
+
+.element-icon {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba($primary-color, 0.1) 0%, rgba($primary-color, 0.05) 100%);
+  border-radius: $border-radius-md;
+  margin-right: $spacing-md;
+  color: $primary-color;
+  flex-shrink: 0;
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.element-info {
+  flex: 1;
+  min-width: 0; // 防止文本溢出
+}
+
+.element-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: $text-primary;
+  margin-bottom: 2px;
+}
+
+.element-description {
+  font-size: 12px;
+  color: $text-secondary;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+</style>

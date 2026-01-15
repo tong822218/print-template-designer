@@ -1,0 +1,46 @@
+/**
+ * 全局样式变量
+ * 定义颜色、尺寸、字体等全局变量
+ */
+
+// 主题颜色
+$primary-color: #0ea5e9;
+$primary-hover: #0284c7;
+$primary-active: #0369a1;
+
+// 文本颜色
+$text-primary: #1f2937;
+$text-secondary: #6b7280;
+$text-tertiary: #9ca3af;
+
+// 背景颜色
+$bg-primary: #ffffff;
+$bg-secondary: #f9fafb;
+$bg-tertiary: #f3f4f6;
+
+// 边框颜色
+$border-color: #e5e7eb;
+$border-color-hover: #d1d5db;
+
+// 尺寸
+$header-height: 50px;
+$toolbar-height: 40px;
+$sidebar-width: 260px;
+$properties-panel-width: 300px;
+
+// 间距
+$spacing-xs: 4px;
+$spacing-sm: 8px;
+$spacing-md: 16px;
+$spacing-lg: 24px;
+$spacing-xl: 32px;
+
+// 圆角
+$border-radius-sm: 4px;
+$border-radius-md: 6px;
+$border-radius-lg: 8px;
+
+// 阴影
+$shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+$shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+$shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);

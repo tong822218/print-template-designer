@@ -1,0 +1,137 @@
+/**
+ * 类型定义
+ * 定义应用中使用的 TypeScript 类型和接口
+ */
+
+/**
+ * 设计器元素基础类型
+ */
+export interface DesignerElement {
+  id: string
+  type: ElementType
+  x: number
+  y: number
+  width: number
+  height: number
+  rotation?: number
+  zIndex?: number
+  locked?: boolean
+  visible?: boolean
+}
+
+/**
+ * 元素类型枚举
+ */
+export enum ElementType {
+  TEXT = 'text',
+  IMAGE = 'image',
+  TABLE = 'table',
+  RECTANGLE = 'rectangle',
+  CIRCLE = 'circle',
+  LINE = 'line',
+  BARCODE = 'barcode',
+  QR_CODE = 'qrCode',
+}
+
+/**
+ * 文本元素属性
+ */
+export interface TextElement extends DesignerElement {
+  type: ElementType.TEXT
+  content: string
+  fontSize: number
+  fontFamily: string
+  color: string
+  backgroundColor?: string
+  bold?: boolean
+  italic?: boolean
+  underline?: boolean
+  textAlign: 'left' | 'center' | 'right'
+  verticalAlign: 'top' | 'middle' | 'bottom'
+}
+
+/**
+ * 图片元素属性
+ */
+export interface ImageElement extends DesignerElement {
+  type: ElementType.IMAGE
+  src: string
+  fit: 'fill' | 'contain' | 'cover' | 'none'
+}
+
+/**
+ * 表格元素属性
+ */
+export interface TableElement extends DesignerElement {
+  type: ElementType.TABLE
+  rows: number
+  columns: number
+  data: string[][]
+  borderWidth: number
+  borderColor: string
+}
+
+/**
+ * 矩形元素属性
+ */
+export interface RectangleElement extends DesignerElement {
+  type: ElementType.RECTANGLE
+  backgroundColor: string
+  borderWidth?: number
+  borderColor?: string
+}
+
+/**
+ * 圆形元素属性
+ */
+export interface CircleElement extends DesignerElement {
+  type: ElementType.CIRCLE
+  backgroundColor: string
+  borderWidth?: number
+  borderColor?: string
+}
+
+/**
+ * 直线元素属性
+ */
+export interface LineElement extends DesignerElement {
+  type: ElementType.LINE
+  strokeColor: string
+  strokeWidth: number
+  strokeStyle: 'solid' | 'dashed' | 'dotted'
+  startX: number
+  startY: number
+  endX: number
+  endY: number
+}
+
+/**
+ * 元素联合类型
+ */
+export type Element =
+  | TextElement
+  | ImageElement
+  | TableElement
+  | RectangleElement
+  | CircleElement
+  | LineElement
+
+/**
+ * 设计器画布状态
+ */
+export interface CanvasState {
+  width: number
+  height: number
+  backgroundColor: string
+  elements: Element[]
+  selectedElementIds: string[]
+}
+
+/**
+ * 设计器历史记录
+ */
+export interface HistoryState {
+  past: CanvasState[]
+  present: CanvasState
+  future: CanvasState[]
+}

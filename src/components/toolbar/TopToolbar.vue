@@ -1,0 +1,701 @@
+<script setup lang="ts">
+/**
+ * 顶部工具栏组件
+ * 包含保存、加载、调整画布大小、导出等功能
+ */
+import { ref, computed } from 'vue'
+import { useCanvasStore } from '@/stores/canvas'
+import { exportAsImage, exportAsPDF } from '@/utils/export'
+
+const canvasStore = useCanvasStore()
+
+// 导出对话框状态
+const showExportDialog = ref(false)
+const exportFormat = ref<'image' | 'pdf'>('image')
+const isExporting = ref(false)
+
+// 计算是否可以撤销/重做
+const canUndo = computed(() => (canvasStore as any).canUndo)
+const canRedo = computed(() => (canvasStore as any).canRedo)
+
+// 预设纸张尺寸
+const presetPapers = [
+  { name: 'A4', width: 794, height: 1123 },
+  { name: 'A3', width: 1123, height: 1587 },
+  { name: 'A5', width: 559, height: 794 },
+  { name: 'Letter', width: 816, height: 1056 },
+  { name: 'Legal', width: 816, height: 1344 },
+  { name: 'B5', width: 709, height: 1001 },
+]
+
+// 对话框状态
+const showSizeDialog = ref(false)
+const selectedPreset = ref('A4')
+const customWidth = ref(794)
+const customHeight = ref(1123)
+
+// 保存到 localStorage
+const handleSave = () => {
+  try {
+    const canvasData = {
+      width: canvasStore.canvas.width,
+      height: canvasStore.canvas.height,
+      backgroundColor: canvasStore.canvas.backgroundColor,
+      elements: canvasStore.canvas.elements,
+      selectedElementIds: [], // 不保存选中状态
+    }
+
+    localStorage.setItem('printTemplateData', JSON.stringify(canvasData))
+    alert('保存成功！')
+  } catch (error) {
+    console.error('保存失败:', error)
+    alert('保存失败，请重试！')
+  }
+}
+
+// 从 localStorage 加载
+const handleLoad = () => {
+  try {
+    const savedData = localStorage.getItem('printTemplateData')
+    if (!savedData) {
+      alert('没有找到保存的数据！')
+      return
+    }
+
+    const canvasData = JSON.parse(savedData)
+
+    // 恢复画布状态
+    ;(canvasStore as any).present.width = canvasData.width
+    ;(canvasStore as any).present.height = canvasData.height
+    ;(canvasStore as any).present.backgroundColor = canvasData.backgroundColor
+    ;(canvasStore as any).present.elements = canvasData.elements
+    ;(canvasStore as any).present.selectedElementIds = canvasData.selectedElementIds || []
+
+    alert('加载成功！')
+  } catch (error) {
+    console.error('加载失败:', error)
+    alert('加载失败，请重试！')
+  }
+}
+
+// 撤销操作
+const handleUndo = () => {
+  ;(canvasStore as any).undo()
+}
+
+// 重做操作
+const handleRedo = () => {
+  ;(canvasStore as any).redo()
+}
+
+// 显示调整大小对话框
+const showAdjustSizeDialog = () => {
+  // 初始化当前画布尺寸
+  customWidth.value = canvasStore.canvas.width
+  customHeight.value = canvasStore.canvas.height
+
+  // 查找匹配的预设
+  const matchedPreset = presetPapers.find(
+    (p) => p.width === canvasStore.canvas.width && p.height === canvasStore.canvas.height
+  )
+  selectedPreset.value = matchedPreset?.name || 'custom'
+
+  showSizeDialog.value = true
+}
+
+// 显示导出对话框
+const showExportOptions = () => {
+  showExportDialog.value = true
+}
+
+// 执行导出
+const handleExport = async () => {
+  if (isExporting.value) return
+
+  try {
+    isExporting.value = true
+
+    // 获取画布 DOM 元素
+    const canvasElement = document.querySelector('.canvas') as HTMLElement
+    if (!canvasElement) {
+      throw new Error('找不到画布元素')
+    }
+
+    // 生成文件名（使用时间戳）
+    const timestamp = new Date().toISOString().slice(0, 19).replace(/[:-]/g, '')
+    const filename = `template-${timestamp}`
+
+    if (exportFormat.value === 'image') {
+      await exportAsImage(canvasElement, filename, 'png')
+    } else {
+      await exportAsPDF(canvasElement, filename)
+    }
+
+    showExportDialog.value = false
+    alert('导出成功！')
+  } catch (error: any) {
+    console.error('导出失败:', error)
+    alert(error.message || '导出失败，请重试')
+  } finally {
+    isExporting.value = false
+  }
+}
+
+// 应用画布大小
+const applyCanvasSize = () => {
+  if (selectedPreset.value === 'custom') {
+    // 自定义尺寸
+    if (customWidth.value < 100 || customHeight.value < 100) {
+      alert('画布尺寸不能小于 100x100！')
+      return
+    }
+    canvasStore.present.width = customWidth.value
+    canvasStore.present.height = customHeight.value
+  } else {
+    // 预设尺寸
+    const preset = presetPapers.find((p) => p.name === selectedPreset.value)
+    if (preset) {
+      canvasStore.present.width = preset.width
+      canvasStore.present.height = preset.height
+    }
+  }
+
+  showSizeDialog.value = false
+}
+
+// 预设变化时更新尺寸
+const onPresetChange = () => {
+  if (selectedPreset.value !== 'custom') {
+    const preset = presetPapers.find((p) => p.name === selectedPreset.value)
+    if (preset) {
+      customWidth.value = preset.width
+      customHeight.value = preset.height
+    }
+  }
+}
+</script>
+
+<template>
+  <div class="top-toolbar">
+    <div class="toolbar-left">
+      <h1 class="toolbar-title">打印模板设计器</h1>
+    </div>
+
+    <div class="toolbar-right">
+      <button class="toolbar-btn" :disabled="!canUndo" @click="handleUndo" title="撤销 (Ctrl+Z)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="1 4 1 10 7 10"></polyline>
+          <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+        </svg>
+        <span>撤销</span>
+      </button>
+
+      <button class="toolbar-btn" :disabled="!canRedo" @click="handleRedo" title="重做 (Ctrl+Shift+Z)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="23 4 23 10 17 10"></polyline>
+          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+        </svg>
+        <span>重做</span>
+      </button>
+
+      <div class="toolbar-divider"></div>
+
+      <button class="toolbar-btn" @click="handleSave">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+          <polyline points="17 21 17 13 7 13 7 21"></polyline>
+          <polyline points="7 3 7 8 15 8"></polyline>
+        </svg>
+        <span>保存</span>
+      </button>
+
+      <button class="toolbar-btn" @click="handleLoad">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        <span>加载</span>
+      </button>
+
+      <button class="toolbar-btn" @click="showAdjustSizeDialog">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="9" y1="3" x2="9" y2="21"></line>
+        </svg>
+        <span>调整画布大小</span>
+      </button>
+
+      <button class="toolbar-btn" @click="showExportOptions">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        <span>导出</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 导出对话框 -->
+  <Teleport to="body">
+    <div v-if="showExportDialog" class="dialog-overlay" @click.self="showExportDialog = false">
+      <div class="dialog-content">
+        <div class="dialog-header">
+          <h2>导出模板</h2>
+          <button class="close-btn" @click="showExportDialog = false">×</button>
+        </div>
+
+        <div class="dialog-body">
+          <div class="form-group">
+            <label class="form-label">导出格式</label>
+            <div class="export-format-options">
+              <label class="format-option">
+                <input
+                  type="radio"
+                  v-model="exportFormat"
+                  value="image"
+                  :disabled="isExporting"
+                />
+                <div class="format-option-content">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                    <polyline points="21 15 16 10 5 21"></polyline>
+                  </svg>
+                  <div>
+                    <div class="format-title">图片 (PNG)</div>
+                    <div class="format-desc">导出为高清图片</div>
+                  </div>
+                </div>
+              </label>
+
+              <label class="format-option">
+                <input
+                  type="radio"
+                  v-model="exportFormat"
+                  value="pdf"
+                  :disabled="isExporting"
+                />
+                <div class="format-option-content">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                    <polyline points="10 9 9 9 8 9"></polyline>
+                  </svg>
+                  <div>
+                    <div class="format-title">PDF 文档</div>
+                    <div class="format-desc">导出为 PDF 文档</div>
+                  </div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-info">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+            <span>导出的文件将包含当前画布的所有元素</span>
+          </div>
+        </div>
+
+        <div class="dialog-footer">
+          <button class="btn btn-secondary" @click="showExportDialog = false" :disabled="isExporting">
+            取消
+          </button>
+          <button class="btn btn-primary" @click="handleExport" :disabled="isExporting">
+            {{ isExporting ? '导出中...' : '导出' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </Teleport>
+
+  <!-- 调整画布大小对话框 -->
+  <Teleport to="body">
+    <div v-if="showSizeDialog" class="dialog-overlay" @click.self="showSizeDialog = false">
+      <div class="dialog-content">
+        <div class="dialog-header">
+          <h2>调整画布大小</h2>
+          <button class="close-btn" @click="showSizeDialog = false">×</button>
+        </div>
+
+        <div class="dialog-body">
+          <div class="form-group">
+            <label class="form-label">预设纸张</label>
+            <select v-model="selectedPreset" class="form-select" @change="onPresetChange">
+              <option v-for="paper in presetPapers" :key="paper.name" :value="paper.name">
+                {{ paper.name }} ({{ paper.width }} x {{ paper.height }} px)
+              </option>
+              <option value="custom">自定义</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">宽度</label>
+              <input
+                v-model.number="customWidth"
+                type="number"
+                class="form-input"
+                :disabled="selectedPreset !== 'custom'"
+                min="100"
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">高度</label>
+              <input
+                v-model.number="customHeight"
+                type="number"
+                class="form-input"
+                :disabled="selectedPreset !== 'custom'"
+                min="100"
+              />
+            </div>
+          </div>
+
+          <div class="form-info">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+            <span>1 mm ≈ 3.78 px (96 DPI)</span>
+          </div>
+        </div>
+
+        <div class="dialog-footer">
+          <button class="btn btn-secondary" @click="showSizeDialog = false">取消</button>
+          <button class="btn btn-primary" @click="applyCanvasSize">应用</button>
+        </div>
+      </div>
+    </div>
+  </Teleport>
+</template>
+
+<style scoped lang="scss">
+.top-toolbar {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 $spacing-md;
+}
+
+.toolbar-left {
+  display: flex;
+  align-items: center;
+}
+
+.toolbar-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: $text-primary;
+  margin: 0;
+}
+
+.toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+}
+
+.toolbar-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background-color: $bg-primary;
+  border: 1px solid $border-color;
+  border-radius: $border-radius-md;
+  color: $text-primary;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+
+  &:hover:not(:disabled) {
+    background-color: $bg-secondary;
+    border-color: $primary-color;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(1px);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  svg {
+    flex-shrink: 0;
+    stroke-width: 2;
+  }
+}
+
+.toolbar-divider {
+  width: 1px;
+  height: 24px;
+  background-color: $border-color;
+  margin: 0 $spacing-xs;
+}
+
+// 导出格式选择器样式
+.export-format-options {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-md;
+}
+
+.format-option {
+  display: flex;
+  align-items: flex-start;
+  gap: $spacing-md;
+  padding: $spacing-md;
+  border: 2px solid $border-color;
+  border-radius: $border-radius-md;
+  cursor: pointer;
+  transition: all 0.15s ease;
+
+  &:hover {
+    border-color: $primary-color;
+    background-color: rgba($primary-color, 0.05);
+  }
+
+  &:has(input:checked) {
+    border-color: $primary-color;
+    background-color: rgba($primary-color, 0.1);
+    box-shadow: 0 0 0 3px rgba($primary-color, 0.1);
+  }
+
+  input[type='radio'] {
+    margin-top: 2px;
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+}
+
+.format-option-content {
+  display: flex;
+  align-items: center;
+  gap: $spacing-md;
+  flex: 1;
+
+  svg {
+    flex-shrink: 0;
+    color: $primary-color;
+  }
+}
+
+.format-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: $text-primary;
+  margin-bottom: 2px;
+}
+
+.format-desc {
+  font-size: 13px;
+  color: $text-secondary;
+}
+
+// 对话框样式
+.dialog-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  backdrop-filter: blur(2px);
+}
+
+.dialog-content {
+  background-color: $bg-primary;
+  border-radius: $border-radius-lg;
+  width: 480px;
+  max-width: 90vw;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+  animation: dialogSlideIn 0.2s ease-out;
+}
+
+@keyframes dialogSlideIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px;
+  border-bottom: 1px solid $border-color;
+
+  h2 {
+    font-size: 16px;
+    font-weight: 600;
+    color: $text-primary;
+    margin: 0;
+  }
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  font-size: 24px;
+  color: $text-secondary;
+  cursor: pointer;
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: $border-radius-sm;
+  transition: all 0.15s ease;
+
+  &:hover {
+    background-color: $bg-tertiary;
+    color: $text-primary;
+  }
+}
+
+.dialog-body {
+  padding: 20px;
+}
+
+.form-group {
+  margin-bottom: 16px;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.form-label {
+  display: block;
+  font-size: 14px;
+  color: $text-secondary;
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+
+.form-select,
+.form-input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid $border-color;
+  border-radius: $border-radius-md;
+  background-color: $bg-primary;
+  color: $text-primary;
+  font-size: 14px;
+  transition: all 0.15s ease;
+
+  &:focus {
+    outline: none;
+    border-color: $primary-color;
+    box-shadow: 0 0 0 3px rgba($primary-color, 0.1);
+  }
+
+  &:hover:not(:disabled) {
+    border-color: $border-color-hover;
+  }
+
+  &:disabled {
+    background-color: $bg-secondary;
+    color: $text-tertiary;
+    cursor: not-allowed;
+  }
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.form-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  background-color: rgba($primary-color, 0.05);
+  border-radius: $border-radius-md;
+  color: $text-secondary;
+  font-size: 13px;
+  border: 1px solid rgba($primary-color, 0.1);
+
+  svg {
+    flex-shrink: 0;
+    color: $primary-color;
+  }
+}
+
+.dialog-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 16px 20px;
+  border-top: 1px solid $border-color;
+  background-color: $bg-secondary;
+  border-radius: 0 0 $border-radius-lg $border-radius-lg;
+}
+
+.btn {
+  padding: 10px 20px;
+  border-radius: $border-radius-md;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  border: none;
+
+  &.btn-secondary {
+    background-color: $bg-primary;
+    color: $text-primary;
+    border: 1px solid $border-color;
+
+    &:hover {
+      background-color: $bg-tertiary;
+      border-color: $border-color-hover;
+    }
+  }
+
+  &.btn-primary {
+    background-color: $primary-color;
+    color: #ffffff;
+
+    &:hover {
+      background-color: darken($primary-color, 10%);
+      box-shadow: 0 2px 8px rgba($primary-color, 0.3);
+    }
+
+    &:active {
+      transform: translateY(1px);
+    }
+  }
+}
+</style>
