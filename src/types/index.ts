@@ -106,6 +106,34 @@ export interface LineElement extends DesignerElement {
 }
 
 /**
+ * 条形码元素属性
+ */
+export interface BarcodeElement extends DesignerElement {
+  type: ElementType.BARCODE
+  data: string
+  format: string
+  barWidth: number
+  barHeight: number
+  displayValue: boolean
+  fontSize?: number
+  lineColor?: string
+  backgroundColor?: string
+  margin?: number
+}
+
+/**
+ * 二维码元素属性
+ */
+export interface QrCodeElement extends DesignerElement {
+  type: ElementType.QR_CODE
+  data: string
+  darkColor?: string
+  lightColor?: string
+  errorCorrectionLevel?: 'L' | 'M' | 'Q' | 'H'
+  margin?: number
+}
+
+/**
  * 元素联合类型
  */
 export type Element =
@@ -115,6 +143,8 @@ export type Element =
   | RectangleElement
   | CircleElement
   | LineElement
+  | BarcodeElement
+  | QrCodeElement
 
 /**
  * 设计器画布状态

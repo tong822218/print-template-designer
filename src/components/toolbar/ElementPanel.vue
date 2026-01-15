@@ -88,6 +88,34 @@ const LineIcon = () => h('svg', {
   h('line', { x1: '5', y1: '12', x2: '19', y2: '12' })
 ])
 
+const BarcodeIcon = () => h('svg', {
+  width: '24',
+  height: '24',
+  viewBox: '0 0 24 24',
+  fill: 'none',
+  stroke: 'currentColor',
+  'stroke-width': '2'
+}, [
+  h('path', { d: 'M3 5v14h18V5H3zm2 2h2v10H5V7zm4 0h2v10H9V7zm4 0h2v10h-2V7zm4 0h2v10h-2V7z' })
+])
+
+const QrCodeIcon = () => h('svg', {
+  width: '24',
+  height: '24',
+  viewBox: '0 0 24 24',
+  fill: 'none',
+  stroke: 'currentColor',
+  'stroke-width': '2'
+}, [
+  h('rect', { x: '3', y: '3', width: '7', height: '7' }),
+  h('rect', { x: '14', y: '3', width: '7', height: '7' }),
+  h('rect', { x: '14', y: '14', width: '7', height: '7' }),
+  h('rect', { x: '3', y: '14', width: '7', height: '7' }),
+  h('rect', { x: '7', y: '7', width: '2', height: '2' }),
+  h('rect', { x: '11', y: '7', width: '2', height: '2' }),
+  h('rect', { x: '7', y: '11', width: '2', height: '2' }),
+])
+
 // 可用的元素列表
 const elements = ref<ElementItem[]>([
   {
@@ -125,6 +153,18 @@ const elements = ref<ElementItem[]>([
     label: '直线',
     icon: LineIcon,
     description: '添加直线，支持拖拽端点调整',
+  },
+  {
+    type: ElementType.BARCODE,
+    label: '条形码',
+    icon: BarcodeIcon,
+    description: '添加条形码，支持多种格式',
+  },
+  {
+    type: ElementType.QR_CODE,
+    label: '二维码',
+    icon: QrCodeIcon,
+    description: '添加二维码，支持自定义内容',
   },
 ])
 

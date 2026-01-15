@@ -3,11 +3,46 @@
  * 顶部工具栏组件
  * 包含保存、加载、调整画布大小、导出等功能
  */
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
+import { useRouter } from 'vue-router'
 import { useCanvasStore } from '@/stores/canvas'
 import { exportAsImage, exportAsPDF } from '@/utils/export'
+import { useAutoSave } from '@/composables/autoSave/useAutoSave'
+import AlignmentToolbar from './AlignmentToolbar.vue'
+import KeyboardShortcuts from '@/components/help/KeyboardShortcuts.vue'
 
+const router = useRouter()
 const canvasStore = useCanvasStore()
+
+// 自动保存功能
+const { formatLastSaveTime, isSaving } = useAutoSave()
+
+// 快捷键帮助对话框引用
+const shortcutsRef = ref<InstanceType<typeof KeyboardShortcuts>>()
+
+/**
+ * 显示快捷键帮助
+ */
+const showShortcutsHelp = () => {
+  shortcutsRef.value?.show()
+}
+
+/**
+ * 处理全局帮助事件
+ */
+const handleShowHelp = () => {
+  showShortcutsHelp()
+}
+
+// 组件挂载时监听全局帮助事件
+onMounted(() => {
+  window.addEventListener('show-shortcuts-help', handleShowHelp)
+})
+
+// 组件卸载时移除监听
+onBeforeUnmount(() => {
+  window.removeEventListener('show-shortcuts-help', handleShowHelp)
+})
 
 // 导出对话框状态
 const showExportDialog = ref(false)
@@ -141,6 +176,16 @@ const handleExport = async () => {
   }
 }
 
+// 预览
+const handlePreview = () => {
+  router.push('/preview')
+}
+
+// 模板管理
+const handleTemplates = () => {
+  router.push('/templates')
+}
+
 // 应用画布大小
 const applyCanvasSize = () => {
   if (selectedPreset.value === 'custom') {
@@ -179,6 +224,7 @@ const onPresetChange = () => {
   <div class="top-toolbar">
     <div class="toolbar-left">
       <h1 class="toolbar-title">打印模板设计器</h1>
+      <AlignmentToolbar />
     </div>
 
     <div class="toolbar-right">
@@ -234,6 +280,63 @@ const onPresetChange = () => {
         </svg>
         <span>导出</span>
       </button>
+
+      <button class="toolbar-btn" @click="handlePreview">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+          <circle cx="12" cy="12" r="3"></circle>
+        </svg>
+        <span>预览</span>
+      </button>
+
+      <button class="toolbar-btn" @click="handleTemplates">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="16" y1="13" x2="8" y2="13"></line>
+          <line x1="16" y1="17" x2="8" y2="17"></line>
+          <polyline points="10 9 9 9 8 9"></polyline>
+        </svg>
+        <span>模板管理</span>
+      </button>
+
+      <button class="toolbar-btn" @click="showShortcutsHelp" title="快捷键帮助 (Ctrl+/)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+        <span>帮助</span>
+      </button>
+
+      <!-- 自动保存状态 -->
+      <div class="auto-save-status" :class="{ 'is-saving': isSaving }" :title="formatLastSaveTime()">
+        <svg
+          v-if="isSaving"
+          class="saving-icon"
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path d="M21 12a9 9 0 1 1-6.219-8.56"></path>
+        </svg>
+        <svg
+          v-else
+          class="saved-icon"
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+        <span class="save-text">{{ isSaving ? '保存中...' : formatLastSaveTime() }}</span>
+      </div>
     </div>
   </div>
 
@@ -377,6 +480,9 @@ const onPresetChange = () => {
       </div>
     </div>
   </Teleport>
+
+  <!-- 快捷键帮助对话框 -->
+  <KeyboardShortcuts ref="shortcutsRef" />
 </template>
 
 <style scoped lang="scss">
@@ -440,6 +546,43 @@ const onPresetChange = () => {
   svg {
     flex-shrink: 0;
     stroke-width: 2;
+  }
+}
+
+.auto-save-status {
+  display: flex;
+  align-items: center;
+  gap: $spacing-xs;
+  padding: $spacing-xs $spacing-sm;
+  color: $text-secondary;
+  font-size: 12px;
+  border-radius: $border-radius-sm;
+  transition: all 0.15s ease;
+
+  .saved-icon {
+    color: #22c55e;
+  }
+
+  .saving-icon {
+    color: $primary-color;
+    animation: spin 1s linear infinite;
+  }
+
+  .save-text {
+    white-space: nowrap;
+  }
+
+  &.is-saving {
+    color: $primary-color;
+  }
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
   }
 }
 

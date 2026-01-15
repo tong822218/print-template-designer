@@ -12,7 +12,9 @@
       "Bash(pnpm dev)",
       "Bash(npm run build:*)",
       "Bash(npm search:*)",
-      "Bash(pnpm remove:*)"
+      "Bash(pnpm remove:*)",
+      "Bash(lsof:*)",
+      "Bash(curl:*)"
     ]
   }
 }

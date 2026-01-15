@@ -14,6 +14,10 @@ import RectangleElement from './elements/RectangleElement.vue'
 import CircleElement from './elements/CircleElement.vue'
 import TableElement from './elements/TableElement.vue'
 import LineElement from './elements/LineElement.vue'
+import BarcodeElement from './elements/BarcodeElement.vue'
+import QrCodeElement from './elements/QrCodeElement.vue'
+import SelectionBox from './selection/SelectionBox.vue'
+import { useSelectionBox } from '@/composables/selection/useSelectionBox'
 
 const canvasStore = useCanvasStore()
 const appStore = useAppStore()
@@ -27,6 +31,15 @@ const isDragging = ref(false)
 const dragElementId = ref<string>()
 const dragOffset = ref({ x: 0, y: 0 })
 const hasClickedElement = ref(false)
+
+// 框选功能
+const {
+  isSelecting,
+  selectionBoxStyle,
+  startSelection,
+  updateSelection,
+  endSelection,
+} = useSelectionBox(canvasRef, computed(() => appStore.zoomScale))
 
 // 调整大小相关状态
 const isResizing = ref(false)
@@ -95,6 +108,12 @@ const handleDrop = (event: DragEvent) => {
     case ElementType.LINE:
       canvasStore.addLineElement(x, y)
       break
+    case ElementType.BARCODE:
+      canvasStore.addBarcodeElement(x, y)
+      break
+    case ElementType.QR_CODE:
+      canvasStore.addQrCodeElement(x, y)
+      break
     default:
       break
   }
@@ -107,6 +126,14 @@ const handleElementMouseDown = (event: MouseEvent, elementId: string) => {
   event.stopPropagation()
   event.preventDefault()
 
+  // 检查元素是否被锁定
+  const element = canvasStore.canvas.elements.find((el) => el.id === elementId)
+  if (element?.locked) {
+    // 锁定的元素不能被拖拽，但仍可以被选中
+    canvasStore.setSelectedElements([elementId])
+    return
+  }
+
   // 记录点击了元素
   hasClickedElement.value = true
 
@@ -118,7 +145,6 @@ const handleElementMouseDown = (event: MouseEvent, elementId: string) => {
   dragElementId.value = elementId
 
   // 计算鼠标相对于元素的偏移
-  const element = canvasStore.canvas.elements.find((el) => el.id === elementId)
   if (element) {
     dragOffset.value = {
       x: event.clientX / appStore.zoomScale - element.x,
@@ -137,7 +163,7 @@ const handleResizeStart = (data: {
   startY: number
 }) => {
   const element = canvasStore.canvas.elements.find((el) => el.id === data.elementId)
-  if (!element) return
+  if (!element || element.locked) return
 
   isResizing.value = true
   resizeElementId.value = data.elementId
@@ -156,7 +182,7 @@ const handleResizeStart = (data: {
  */
 const handleRotateStart = (data: { elementId: string; startX: number; startY: number }) => {
   const element = canvasStore.canvas.elements.find((el) => el.id === data.elementId)
-  if (!element || !canvasRef.value) return
+  if (!element || element.locked || !canvasRef.value) return
 
   // 计算元素中心点
   const centerX = element.x + element.width / 2
@@ -178,6 +204,14 @@ const handleRotateStart = (data: { elementId: string; startX: number; startY: nu
  * 处理全局鼠标移动
  */
 const handleMouseMove = (event: MouseEvent) => {
+  // 处理框选
+  if (isSelecting.value && canvasRef.value) {
+    const rect = canvasRef.value.getBoundingClientRect()
+    const currentX = event.clientX - rect.left
+    const currentY = event.clientY - rect.top
+    updateSelection(currentX, currentY)
+  }
+
   // 处理拖拽移动
   if (isDragging.value && dragElementId.value) {
     const newX = event.clientX / appStore.zoomScale - dragOffset.value.x
@@ -244,6 +278,14 @@ const handleMouseMove = (event: MouseEvent) => {
  * 处理全局鼠标抬起
  */
 const handleMouseUp = () => {
+  // 结束框选
+  if (isSelecting.value) {
+    const selectedIds = endSelection(canvasStore.canvas.elements)
+    if (selectedIds.length > 0) {
+      canvasStore.setSelectedElements(selectedIds)
+    }
+  }
+
   isDragging.value = false
   dragElementId.value = undefined
   isResizing.value = false
@@ -254,9 +296,29 @@ const handleMouseUp = () => {
 }
 
 /**
+ * 处理画布鼠标按下（开始框选）
+ */
+const handleCanvasMouseDown = (event: MouseEvent) => {
+  // 如果点击的是画布本身（不是元素），开始框选
+  if (!hasClickedElement.value && !isDragging.value && !isResizing.value && !isRotating.value) {
+    const rect = canvasRef.value?.getBoundingClientRect()
+    if (!rect) return
+
+    const startX = event.clientX - rect.left
+    const startY = event.clientY - rect.top
+    startSelection(startX, startY)
+  }
+}
+
+/**
  * 处理画布点击（取消选择）
  */
 const handleCanvasClick = () => {
+  // 如果刚刚框选了元素，不取消选择
+  if (isSelecting.value) {
+    return
+  }
+
   // 如果刚刚点击了元素，则不取消选择
   if (hasClickedElement.value) {
     hasClickedElement.value = false
@@ -326,6 +388,14 @@ const handleKeydown = (event: KeyboardEvent) => {
     canvasStore.deleteSelected()
     return
   }
+
+  // Ctrl/Cmd + / 显示帮助
+  if (cmdOrCtrl && event.key === '/') {
+    event.preventDefault()
+    // 触发自定义事件，由 TopToolbar 监听
+    window.dispatchEvent(new CustomEvent('show-shortcuts-help'))
+    return
+  }
 }
 
 // 注册全局事件监听
@@ -356,25 +426,26 @@ const canvasStyle = computed(() => ({
 }))
 
 /**
- * 按类型过滤元素（避免 v-if 和 v-for 冲突）
+ * 元素类型到组件的映射
  */
-const textElements = computed(() =>
-  canvasStore.canvas.elements.filter(el => el.visible !== false && el.type === ElementType.TEXT)
-)
-const imageElements = computed(() =>
-  canvasStore.canvas.elements.filter(el => el.visible !== false && el.type === ElementType.IMAGE)
-)
-const rectangleElements = computed(() =>
-  canvasStore.canvas.elements.filter(el => el.visible !== false && el.type === ElementType.RECTANGLE)
-)
-const circleElements = computed(() =>
-  canvasStore.canvas.elements.filter(el => el.visible !== false && el.type === ElementType.CIRCLE)
-)
-const tableElements = computed(() =>
-  canvasStore.canvas.elements.filter(el => el.visible !== false && el.type === ElementType.TABLE)
-)
-const lineElements = computed(() =>
-  canvasStore.canvas.elements.filter(el => el.visible !== false && el.type === ElementType.LINE)
+const elementComponentMap: Record<ElementType, any> = {
+  [ElementType.TEXT]: TextElement,
+  [ElementType.IMAGE]: ImageElement,
+  [ElementType.RECTANGLE]: RectangleElement,
+  [ElementType.CIRCLE]: CircleElement,
+  [ElementType.TABLE]: TableElement,
+  [ElementType.LINE]: LineElement,
+  [ElementType.BARCODE]: BarcodeElement,
+  [ElementType.QR_CODE]: QrCodeElement,
+}
+
+/**
+ * 所有可见元素按 zIndex 排序（统一排序以正确处理不同类型元素之间的遮挡关系）
+ */
+const sortedElements = computed(() =>
+  canvasStore.canvas.elements
+    .filter(el => el.visible !== false)
+    .sort((a, b) => (a.zIndex || 0) - (b.zIndex || 0))
 )
 </script>
 
@@ -388,11 +459,13 @@ const lineElements = computed(() =>
         @dragenter="handleDragEnter"
         @dragover="handleDragOver"
         @drop="handleDrop"
+        @mousedown="handleCanvasMouseDown"
         @click="handleCanvasClick"
       >
-        <!-- 渲染所有元素 -->
-        <TextElement
-          v-for="element in textElements"
+        <!-- 渲染所有元素（按 zIndex 统一排序） -->
+        <component
+          :is="elementComponentMap[element.type]"
+          v-for="element in sortedElements"
           :key="element.id"
           :element="element as any"
           :is-selected="canvasStore.canvas.selectedElementIds.includes(element.id)"
@@ -401,52 +474,13 @@ const lineElements = computed(() =>
           @rotate-start="handleRotateStart"
           @update:element="canvasStore.updateElement(element.id, $event)"
         />
-        <ImageElement
-          v-for="element in imageElements"
-          :key="element.id"
-          :element="element as any"
-          :is-selected="canvasStore.canvas.selectedElementIds.includes(element.id)"
-          @mousedown="handleElementMouseDown($event, element.id)"
-          @resize-start="handleResizeStart"
-          @rotate-start="handleRotateStart"
-        />
-        <RectangleElement
-          v-for="element in rectangleElements"
-          :key="element.id"
-          :element="element as any"
-          :is-selected="canvasStore.canvas.selectedElementIds.includes(element.id)"
-          @mousedown="handleElementMouseDown($event, element.id)"
-          @resize-start="handleResizeStart"
-          @rotate-start="handleRotateStart"
-        />
-        <CircleElement
-          v-for="element in circleElements"
-          :key="element.id"
-          :element="element as any"
-          :is-selected="canvasStore.canvas.selectedElementIds.includes(element.id)"
-          @mousedown="handleElementMouseDown($event, element.id)"
-          @resize-start="handleResizeStart"
-          @rotate-start="handleRotateStart"
-        />
-        <TableElement
-          v-for="element in tableElements"
-          :key="element.id"
-          :element="element as any"
-          :is-selected="canvasStore.canvas.selectedElementIds.includes(element.id)"
-          @mousedown="handleElementMouseDown($event, element.id)"
-          @resize-start="handleResizeStart"
-          @rotate-start="handleRotateStart"
-        />
-        <LineElement
-          v-for="element in lineElements"
-          :key="element.id"
-          :element="element as any"
-          :is-selected="canvasStore.canvas.selectedElementIds.includes(element.id)"
-          @mousedown="handleElementMouseDown($event, element.id)"
-          @resize-start="handleResizeStart"
-          @rotate-start="handleRotateStart"
-        />
       </div>
+
+      <!-- 框选框 -->
+      <SelectionBox
+        :is-selecting="isSelecting"
+        :style="selectionBoxStyle"
+      />
     </div>
   </div>
 </template>

@@ -5,7 +5,7 @@
 import { defineStore } from 'pinia'
 import type { CanvasState, Element, HistoryState } from '@/types'
 import { ElementType } from '@/types'
-import type { TextElement, ImageElement, RectangleElement, CircleElement, TableElement, LineElement } from '@/types'
+import type { TextElement, ImageElement, RectangleElement, CircleElement, TableElement, LineElement, BarcodeElement, QrCodeElement } from '@/types'
 
 const defaultCanvasState: CanvasState = {
   width: 794, // A4 宽度 (96 DPI)
@@ -109,6 +109,13 @@ export const useCanvasStore = defineStore('canvas', {
      */
     addElement(element: Element) {
       this.saveToHistory()
+
+      // 自动分配 zIndex
+      if (element.zIndex === undefined) {
+        const maxZIndex = Math.max(0, ...this.present.elements.map((el) => el.zIndex || 0))
+        element.zIndex = maxZIndex + 1
+      }
+
       this.present.elements.push(element)
       this.present.selectedElementIds = [element.id]
     },
@@ -274,6 +281,52 @@ export const useCanvasStore = defineStore('canvas', {
         endY: 0,
       }
       this.addElement(lineElement)
+    },
+
+    /**
+     * 添加条形码元素
+     */
+    addBarcodeElement(x: number, y: number) {
+      const barcodeElement: BarcodeElement = {
+        id: `barcode-${Date.now()}`,
+        type: ElementType.BARCODE,
+        x,
+        y,
+        width: 200,
+        height: 100,
+        rotation: 0,
+        data: '1234567890',
+        format: 'CODE128',
+        barWidth: 2,
+        barHeight: 80,
+        displayValue: true,
+        fontSize: 12,
+        lineColor: '#000000',
+        backgroundColor: '#ffffff',
+        margin: 10,
+      }
+      this.addElement(barcodeElement)
+    },
+
+    /**
+     * 添加二维码元素
+     */
+    addQrCodeElement(x: number, y: number) {
+      const qrCodeElement: QrCodeElement = {
+        id: `qrcode-${Date.now()}`,
+        type: ElementType.QR_CODE,
+        x,
+        y,
+        width: 150,
+        height: 150,
+        rotation: 0,
+        data: 'https://example.com',
+        darkColor: '#000000',
+        lightColor: '#ffffff',
+        errorCorrectionLevel: 'M',
+        margin: 1,
+      }
+      this.addElement(qrCodeElement)
     },
 
     /**

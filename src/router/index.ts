@@ -26,6 +26,14 @@ const routes: RouteRecordRaw[] = [
       title: '预览',
     },
   },
+  {
+    path: '/templates',
+    name: 'Templates',
+    component: () => import('@/views/templates/index.vue'),
+    meta: {
+      title: '模板管理',
+    },
+  },
 ]
 
 // 创建路由实例

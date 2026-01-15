@@ -3,7 +3,7 @@
  * 使用单例模式管理所有元素类型的属性编辑器
  */
 
-import { defineComponent, type Component } from 'vue'
+import type { Component } from 'vue'
 import { ElementType } from '@/types'
 
 /**
