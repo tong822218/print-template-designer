@@ -213,7 +213,6 @@ const handleRotateStart = (event: MouseEvent) => {
   cursor: move;
   user-select: none;
   box-sizing: border-box;
-  overflow: hidden;
   background-color: #f5f5f5;
 
   &.is-selected {

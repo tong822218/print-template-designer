@@ -213,7 +213,9 @@ export const useCanvasStore = defineStore('canvas', {
         width: 200,
         height: 150,
         rotation: 0,
-        backgroundColor: '#cccccc',
+        backgroundColor: '#ffffff',
+        borderWidth: 1,
+        borderColor: '#cccccc',
       }
       this.addElement(rectangleElement)
     },
@@ -230,7 +232,9 @@ export const useCanvasStore = defineStore('canvas', {
         width: 150,
         height: 150,
         rotation: 0,
-        backgroundColor: '#cccccc',
+        backgroundColor: '#ffffff',
+        borderWidth: 1,
+        borderColor: '#cccccc',
       }
       this.addElement(circleElement)
     },
@@ -275,10 +279,10 @@ export const useCanvasStore = defineStore('canvas', {
         strokeColor: '#000000',
         strokeWidth: 2,
         strokeStyle: 'solid',
-        startX: 0,
-        startY: 0,
-        endX: 200,
-        endY: 0,
+        startX: x,
+        startY: y,
+        endX: x + 200,
+        endY: y,
       }
       this.addElement(lineElement)
     },
