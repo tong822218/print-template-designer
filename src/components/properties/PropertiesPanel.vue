@@ -5,7 +5,7 @@
  */
 import { computed, markRaw } from 'vue'
 import { useCanvasStore } from '@/stores/canvas'
-import { ElementType } from '@/types'
+import { ElementType, type Element } from '@/types'
 import PositionEditor from './editors/common/PositionEditor.vue'
 import TextPropertyEditor from './editors/TextPropertyEditor.vue'
 import ImagePropertyEditor from './editors/ImagePropertyEditor.vue'
@@ -87,23 +87,22 @@ const editorComponents = computed(() => {
   if (!configs) return []
 
   // 按优先级排序
-  return configs.sort((a, b) => b.priority - a.priority).map(config => config.component)
+  return [...configs].sort((a, b) => b.priority - a.priority).map(config => config.component)
 })
 
 /**
  * 更新元素属性
  */
-const updateProp = (key: string, value: any) => {
+const updateProp = (key: string, value: unknown) => {
   if (!selectedElement.value) return
-  canvasStore.updateElement(selectedElement.value.id, { [key]: value })
+  canvasStore.updateElement(selectedElement.value.id, { [key]: value } as Partial<Element>)
 }
 </script>
 
 <template>
   <div class="properties-panel">
-    <div
-v-if="!selectedElement" class="panel-empty"
->
+    <div v-if="!selectedElement"
+class="panel-empty">
       <svg
         width="48"
         height="48"
@@ -121,9 +120,8 @@ cx="8.5" cy="8.5" r="1.5" />
       <p>请选择一个元素</p>
     </div>
 
-    <div
-v-else class="panel-content"
->
+    <div v-else
+class="panel-content">
       <!-- 动态渲染所有适用的属性编辑器 -->
       <component
         :is="EditorComponent"

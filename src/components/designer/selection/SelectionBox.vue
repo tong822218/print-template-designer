@@ -27,10 +27,8 @@ const boxStyle = computed(() => ({
 </script>
 
 <template>
-  <div
-v-if="isSelecting" :style="boxStyle"
-class="selection-box"
->
+  <div v-if="isSelecting"
+:style="boxStyle" class="selection-box">
     <!-- 尺寸提示 -->
     <div class="size-tooltip">
       {{ Math.round(Number(style.width) || 0) }} × {{ Math.round(Number(style.height) || 0) }}

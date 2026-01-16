@@ -6,7 +6,7 @@ import type { ImageElement } from '@/types'
 
 interface Props {
   element: ImageElement
-  onUpdate: (key: string, value: any) => void
+  onUpdate: (key: string, value: unknown) => void
 }
 
 const props = defineProps<Props>()
@@ -14,7 +14,7 @@ const props = defineProps<Props>()
 /**
  * 更新属性
  */
-const updateProp = (key: string, value: any) => {
+const updateProp = (key: string, value: unknown) => {
   props.onUpdate(key, value)
 }
 
@@ -49,10 +49,8 @@ const imageFitOptions = [
         :value="element.fit"
         @change="updateProp('fit', ($event.target as HTMLSelectElement).value)"
       >
-        <option
-v-for="fit in imageFitOptions" :key="fit.value"
-:value="fit.value"
->
+        <option v-for="fit in imageFitOptions"
+:key="fit.value" :value="fit.value">
           {{ fit.label }}
         </option>
       </select>

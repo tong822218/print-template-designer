@@ -5,6 +5,7 @@
 import { defineStore } from 'pinia'
 import type { CanvasState, Element, HistoryState } from '@/types'
 import { ElementType } from '@/types'
+import { deepClone } from '@/utils'
 import type {
   TextElement,
   ImageElement,
@@ -23,6 +24,11 @@ const defaultCanvasState: CanvasState = {
   elements: [],
   selectedElementIds: [],
   guides: { h: [], v: [] },
+}
+
+const getNextZIndex = (elements: Element[]) => {
+  const maxZIndex = Math.max(0, ...elements.map(el => el.zIndex || 0))
+  return maxZIndex + 1
 }
 
 const applyElementUpdates = (
@@ -111,7 +117,7 @@ export const useCanvasStore = defineStore('canvas', {
      */
     saveToHistory() {
       // 深拷贝当前状态到 past
-      this.past.push(JSON.parse(JSON.stringify(this.present)))
+      this.past.push(deepClone(this.present))
       // 清空 future（因为有了新的操作）
       this.future = []
 
@@ -128,7 +134,7 @@ export const useCanvasStore = defineStore('canvas', {
       if (!this.canUndo) return
 
       // 将当前状态保存到 future
-      this.future.push(JSON.parse(JSON.stringify(this.present)))
+      this.future.push(deepClone(this.present))
 
       // 从 past 恢复上一个状态
       const previousState = this.past.pop()
@@ -144,7 +150,7 @@ export const useCanvasStore = defineStore('canvas', {
       if (!this.canRedo) return
 
       // 将当前状态保存到 past
-      this.past.push(JSON.parse(JSON.stringify(this.present)))
+      this.past.push(deepClone(this.present))
 
       // 从 future 恢复下一个状态
       const nextState = this.future.pop()
@@ -173,8 +179,7 @@ export const useCanvasStore = defineStore('canvas', {
 
       // 自动分配 zIndex
       if (element.zIndex === undefined) {
-        const maxZIndex = Math.max(0, ...this.present.elements.map(el => el.zIndex || 0))
-        element.zIndex = maxZIndex + 1
+        element.zIndex = getNextZIndex(this.present.elements)
       }
 
       this.present.elements.push(element)
@@ -203,6 +208,12 @@ export const useCanvasStore = defineStore('canvas', {
 
     updateElementWithoutHistory(id: string, updates: Partial<Element>, skipAutoPosition = false) {
       applyElementUpdates(this.present, id, updates, skipAutoPosition)
+    },
+
+    setCanvasSize(width: number, height: number, saveHistory = true) {
+      if (saveHistory) this.saveToHistory()
+      this.present.width = width
+      this.present.height = height
     },
 
     /**
@@ -400,7 +411,7 @@ export const useCanvasStore = defineStore('canvas', {
       )
 
       // 深拷贝元素到剪贴板
-      this.clipboard = selectedElements.map(el => ({ ...el }))
+      this.clipboard = selectedElements.map(el => deepClone(el))
     },
 
     /**
@@ -409,25 +420,39 @@ export const useCanvasStore = defineStore('canvas', {
     pasteElements() {
       if (this.clipboard.length === 0) return
 
+      this.saveToHistory()
+
       const offset = 20 // 偏移量
       const newElementIds: string[] = []
 
-      // 粘贴所有剪贴板中的元素
-      this.clipboard.forEach(element => {
-        // 创建新元素，ID 和位置偏移
-        const newElement = {
-          ...element,
-          id: `${element.type}-${Date.now()}-${Math.random()}`,
-          x: element.x + offset,
-          y: element.y + offset,
-        }
+      let nextZIndex = getNextZIndex(this.present.elements)
+      const now = Date.now()
 
-        this.addElement(newElement)
+      // 粘贴所有剪贴板中的元素
+      this.clipboard.forEach((element, index) => {
+        // 创建新元素，ID 和位置偏移
+        const newElement = deepClone(element)
+        newElement.id = `${element.type}-${now}-${index}-${Math.random().toString(36).slice(2)}`
+        newElement.x = element.x + offset
+        newElement.y = element.y + offset
+        newElement.zIndex = nextZIndex
+        nextZIndex += 1
+
+        this.present.elements.push(newElement)
         newElementIds.push(newElement.id)
       })
 
       // 选中新粘贴的元素
       this.setSelectedElements(newElementIds)
+    },
+
+    loadCanvas(canvas: CanvasState, resetHistory = true) {
+      this.present = deepClone(canvas)
+
+      if (resetHistory) {
+        this.past = []
+        this.future = []
+      }
     },
 
     /**

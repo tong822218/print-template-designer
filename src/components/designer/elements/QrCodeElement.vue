@@ -101,10 +101,8 @@ const handleMouseDown = (event: MouseEvent) => {
 </script>
 
 <template>
-  <div
-:style="qrCodeStyle" class="qrcode-element"
-@mousedown="handleMouseDown"
->
+  <div :style="qrCodeStyle"
+class="qrcode-element" @mousedown="handleMouseDown">
     <img
 v-if="qrCodeDataUrl" :src="qrCodeDataUrl" alt="QR Code" class="qrcode-image" />
 

@@ -6,7 +6,7 @@ import type { TableElement } from '@/types'
 
 interface Props {
   element: TableElement
-  onUpdate: (key: string, value: any) => void
+  onUpdate: (key: string, value: unknown) => void
 }
 
 const props = defineProps<Props>()
@@ -14,7 +14,7 @@ const props = defineProps<Props>()
 /**
  * 更新属性
  */
-const updateProp = (key: string, value: any) => {
+const updateProp = (key: string, value: unknown) => {
   props.onUpdate(key, value)
 }
 </script>
@@ -98,8 +98,7 @@ const updateProp = (key: string, value: any) => {
         <span class="slider" />
       </label>
     </div>
-    <div v-if="element.headerRow"
-class="property-row">
+    <div v-if="element.headerRow" class="property-row">
       <label class="property-label">表头背景色</label>
       <div class="color-picker-wrapper">
         <input
@@ -127,8 +126,7 @@ class="property-row">
         <span class="slider" />
       </label>
     </div>
-    <div v-if="element.zebraStriping"
-class="property-row">
+    <div v-if="element.zebraStriping" class="property-row">
       <label class="property-label">斑马纹颜色</label>
       <div class="color-picker-wrapper">
         <input

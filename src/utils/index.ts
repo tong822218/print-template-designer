@@ -2,6 +2,8 @@
  * 工具函数集合
  */
 
+import { toRaw } from 'vue'
+
 /**
  * 生成唯一 ID
  */
@@ -13,7 +15,17 @@ export function generateId(prefix: string = 'id'): string {
  * 深拷贝对象
  */
 export function deepClone<T>(obj: T): T {
-  return JSON.parse(JSON.stringify(obj))
+  const rawObj = (typeof obj === 'object' && obj !== null ? (toRaw(obj as any) as T) : obj) as T
+
+  if (typeof structuredClone === 'function') {
+    try {
+      return structuredClone(rawObj)
+    } catch {
+      return JSON.parse(JSON.stringify(rawObj)) as T
+    }
+  }
+
+  return JSON.parse(JSON.stringify(rawObj)) as T
 }
 
 /**

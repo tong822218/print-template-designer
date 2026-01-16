@@ -8,7 +8,7 @@ import type { Element } from '@/types'
 
 interface Props {
   element: Element
-  onUpdate: (key: string, value: any) => void
+  onUpdate: (key: string, value: unknown) => void
 }
 
 const props = defineProps<Props>()
@@ -16,7 +16,7 @@ const props = defineProps<Props>()
 /**
  * 更新属性
  */
-const updateProp = (key: string, value: any) => {
+const updateProp = (key: string, value: unknown) => {
   props.onUpdate(key, value)
 }
 

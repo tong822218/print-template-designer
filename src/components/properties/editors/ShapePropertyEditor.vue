@@ -6,7 +6,7 @@ import type { RectangleElement, CircleElement } from '@/types'
 
 interface Props {
   element: RectangleElement | CircleElement
-  onUpdate: (key: string, value: any) => void
+  onUpdate: (key: string, value: unknown) => void
 }
 
 const props = defineProps<Props>()
@@ -14,7 +14,7 @@ const props = defineProps<Props>()
 /**
  * 更新属性
  */
-const updateProp = (key: string, value: any) => {
+const updateProp = (key: string, value: unknown) => {
   props.onUpdate(key, value)
 }
 </script>

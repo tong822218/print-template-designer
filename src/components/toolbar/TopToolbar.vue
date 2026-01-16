@@ -11,6 +11,7 @@ import { exportAsImage, exportAsPDF } from '@/utils/export'
 import { useAutoSave } from '@/composables/autoSave/useAutoSave'
 import AlignmentToolbar from './AlignmentToolbar.vue'
 import KeyboardShortcuts from '@/components/help/KeyboardShortcuts.vue'
+import type { CanvasState } from '@/types'
 
 const router = useRouter()
 const canvasStore = useCanvasStore()
@@ -52,8 +53,8 @@ const exportFormat = ref<'image' | 'pdf'>('image')
 const isExporting = ref(false)
 
 // 计算是否可以撤销/重做
-const canUndo = computed(() => (canvasStore as any).canUndo)
-const canRedo = computed(() => (canvasStore as any).canRedo)
+const canUndo = computed(() => canvasStore.canUndo)
+const canRedo = computed(() => canvasStore.canRedo)
 
 // 预设纸张尺寸
 const presetPapers = [
@@ -99,14 +100,17 @@ const handleLoad = () => {
       return
     }
 
-    const canvasData = JSON.parse(savedData)
+    const canvasData = JSON.parse(savedData) as Omit<CanvasState, 'selectedElementIds'> & {
+      selectedElementIds?: string[]
+    }
 
-    // 恢复画布状态
-    ;(canvasStore as any).present.width = canvasData.width
-    ;(canvasStore as any).present.height = canvasData.height
-    ;(canvasStore as any).present.backgroundColor = canvasData.backgroundColor
-    ;(canvasStore as any).present.elements = canvasData.elements
-    ;(canvasStore as any).present.selectedElementIds = canvasData.selectedElementIds || []
+    canvasStore.loadCanvas({
+      width: canvasData.width,
+      height: canvasData.height,
+      backgroundColor: canvasData.backgroundColor,
+      elements: canvasData.elements,
+      selectedElementIds: canvasData.selectedElementIds || [],
+    })
 
     alert('加载成功！')
   } catch (error) {
@@ -117,12 +121,12 @@ const handleLoad = () => {
 
 // 撤销操作
 const handleUndo = () => {
-  ;(canvasStore as any).undo()
+  canvasStore.undo()
 }
 
 // 重做操作
 const handleRedo = () => {
-  ;(canvasStore as any).redo()
+  canvasStore.redo()
 }
 
 // 显示调整大小对话框
@@ -196,14 +200,12 @@ const applyCanvasSize = () => {
       alert('画布尺寸不能小于 100x100！')
       return
     }
-    canvasStore.present.width = customWidth.value
-    canvasStore.present.height = customHeight.value
+    canvasStore.setCanvasSize(customWidth.value, customHeight.value)
   } else {
     // 预设尺寸
     const preset = presetPapers.find(p => p.name === selectedPreset.value)
     if (preset) {
-      canvasStore.present.width = preset.width
-      canvasStore.present.height = preset.height
+      canvasStore.setCanvasSize(preset.width, preset.height)
     }
   }
 
@@ -230,10 +232,8 @@ const onPresetChange = () => {
     </div>
 
     <div class="toolbar-right">
-      <button
-class="toolbar-btn" :disabled="!canUndo"
-title="撤销 (Ctrl+Z)" @click="handleUndo"
->
+      <button class="toolbar-btn"
+:disabled="!canUndo" title="撤销 (Ctrl+Z)" @click="handleUndo">
         <svg
           width="16"
           height="16"
@@ -270,9 +270,8 @@ title="撤销 (Ctrl+Z)" @click="handleUndo"
 
       <div class="toolbar-divider" />
 
-      <button
-class="toolbar-btn" @click="handleSave"
->
+      <button class="toolbar-btn"
+@click="handleSave">
         <svg
           width="16"
           height="16"
@@ -313,9 +312,8 @@ class="toolbar-btn" @click="handleSave"
         <span>标尺</span>
       </button>
 
-      <button
-class="toolbar-btn" @click="handleLoad"
->
+      <button class="toolbar-btn"
+@click="handleLoad">
         <svg
           width="16"
           height="16"
@@ -332,9 +330,8 @@ x1="12" y1="15" x2="12" y2="3" />
         <span>加载</span>
       </button>
 
-      <button
-class="toolbar-btn" @click="showAdjustSizeDialog"
->
+      <button class="toolbar-btn"
+@click="showAdjustSizeDialog">
         <svg
           width="16"
           height="16"
@@ -351,9 +348,8 @@ x1="9" y1="3" x2="9" y2="21" />
         <span>调整画布大小</span>
       </button>
 
-      <button
-class="toolbar-btn" @click="showExportOptions"
->
+      <button class="toolbar-btn"
+@click="showExportOptions">
         <svg
           width="16"
           height="16"
@@ -370,9 +366,8 @@ x1="12" y1="15" x2="12" y2="3" />
         <span>导出</span>
       </button>
 
-      <button
-class="toolbar-btn" @click="handlePreview"
->
+      <button class="toolbar-btn"
+@click="handlePreview">
         <svg
           width="16"
           height="16"
@@ -388,9 +383,8 @@ cx="12" cy="12" r="3" />
         <span>预览</span>
       </button>
 
-      <button
-class="toolbar-btn" @click="handleTemplates"
->
+      <button class="toolbar-btn"
+@click="handleTemplates">
         <svg
           width="16"
           height="16"
@@ -410,10 +404,8 @@ x1="16" y1="17" x2="8" y2="17" />
         <span>模板管理</span>
       </button>
 
-      <button
-class="toolbar-btn" @click="showShortcutsHelp"
-title="快捷键帮助 (Ctrl+/)"
->
+      <button class="toolbar-btn"
+@click="showShortcutsHelp" title="快捷键帮助 (Ctrl+/)">
         <svg
           width="16"
           height="16"
@@ -468,10 +460,8 @@ x1="12" y1="17" x2="12.01" y2="17" />
 
   <!-- 导出对话框 -->
   <Teleport to="body">
-    <div
-v-if="showExportDialog" class="dialog-overlay"
-@click.self="showExportDialog = false"
->
+    <div v-if="showExportDialog"
+class="dialog-overlay" @click.self="showExportDialog = false">
       <div class="dialog-content">
         <div class="dialog-header">
           <h2>导出模板</h2>
@@ -567,10 +557,8 @@ x1="12" y1="8" x2="12.01" y2="8" />
           >
             取消
           </button>
-          <button
-class="btn btn-primary" @click="handleExport"
-:disabled="isExporting"
->
+          <button class="btn btn-primary"
+@click="handleExport" :disabled="isExporting">
             {{ isExporting ? '导出中...' : '导出' }}
           </button>
         </div>
@@ -580,10 +568,8 @@ class="btn btn-primary" @click="handleExport"
 
   <!-- 调整画布大小对话框 -->
   <Teleport to="body">
-    <div
-v-if="showSizeDialog" class="dialog-overlay"
-@click.self="showSizeDialog = false"
->
+    <div v-if="showSizeDialog"
+class="dialog-overlay" @click.self="showSizeDialog = false">
       <div class="dialog-content">
         <div class="dialog-header">
           <h2>调整画布大小</h2>
@@ -594,14 +580,10 @@ class="close-btn" @click="showSizeDialog = false">×</button>
         <div class="dialog-body">
           <div class="form-group">
             <label class="form-label">预设纸张</label>
-            <select
-v-model="selectedPreset" class="form-select"
-@change="onPresetChange"
->
-              <option
-v-for="paper in presetPapers" :key="paper.name"
-:value="paper.name"
->
+            <select v-model="selectedPreset"
+class="form-select" @change="onPresetChange">
+              <option v-for="paper in presetPapers"
+:key="paper.name" :value="paper.name">
                 {{ paper.name }} ({{ paper.width }} x {{ paper.height }} px)
               </option>
               <option value="custom">自定义</option>

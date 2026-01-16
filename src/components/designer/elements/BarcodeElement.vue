@@ -106,10 +106,8 @@ const handleMouseDown = (event: MouseEvent) => {
 </script>
 
 <template>
-  <div
-:style="barcodeStyle" class="barcode-element"
-@mousedown="handleMouseDown"
->
+  <div :style="barcodeStyle"
+class="barcode-element" @mousedown="handleMouseDown">
     <svg ref="barcodeRef" />
 
     <!-- 选中时的边框 -->

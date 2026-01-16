@@ -6,7 +6,7 @@ import type { LineElement } from '@/types'
 
 interface Props {
   element: LineElement
-  onUpdate: (key: string, value: any) => void
+  onUpdate: (key: string, value: unknown) => void
 }
 
 const props = defineProps<Props>()
@@ -14,7 +14,7 @@ const props = defineProps<Props>()
 /**
  * 更新属性
  */
-const updateProp = (key: string, value: any) => {
+const updateProp = (key: string, value: unknown) => {
   props.onUpdate(key, value)
 }
 
@@ -55,8 +55,7 @@ const strokeStyleOptions = [
         :value="element.strokeStyle"
         @change="updateProp('strokeStyle', ($event.target as HTMLSelectElement).value)"
       >
-        <option v-for="style in strokeStyleOptions"
-:key="style.value" :value="style.value">
+        <option v-for="style in strokeStyleOptions" :key="style.value" :value="style.value">
           {{ style.label }}
         </option>
       </select>

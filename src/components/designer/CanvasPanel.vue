@@ -926,13 +926,10 @@ const sortedElements = computed(() =>
 </script>
 
 <template>
-  <div
-ref="panelRef" class="canvas-panel-root"
-:class="{ 'ruler-visible': appStore.showRuler }"
->
-    <div
-v-if="appStore.showRuler" class="ruler-corner"
-/>
+  <div ref="panelRef"
+class="canvas-panel-root" :class="{ 'ruler-visible': appStore.showRuler }">
+    <div v-if="appStore.showRuler"
+class="ruler-corner" />
 
     <div
       v-if="appStore.showRuler"
@@ -946,9 +943,8 @@ v-if="appStore.showRuler" class="ruler-corner"
         :class="{ major: tick.isMajor }"
         :style="{ left: `${tick.pos}px` }"
       >
-        <span
-v-if="tick.label" class="ruler-label"
->{{ tick.label }}</span>
+        <span v-if="tick.label"
+class="ruler-label">{{ tick.label }}</span>
       </div>
     </div>
 
@@ -964,9 +960,8 @@ v-if="tick.label" class="ruler-label"
         :class="{ major: tick.isMajor }"
         :style="{ top: `${tick.pos}px` }"
       >
-        <span
-v-if="tick.label" class="ruler-label"
->{{ tick.label }}</span>
+        <span v-if="tick.label"
+class="ruler-label">{{ tick.label }}</span>
       </div>
     </div>
 
@@ -1024,9 +1019,8 @@ v-if="tick.label" class="ruler-label"
         </div>
 
         <!-- 框选框 -->
-        <SelectionBox
-:is-selecting="isSelecting" :style="selectionBoxStyle"
-/>
+        <SelectionBox :is-selecting="isSelecting"
+:style="selectionBoxStyle" />
       </div>
     </div>
   </div>

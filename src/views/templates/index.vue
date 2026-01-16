@@ -187,14 +187,10 @@ onMounted(() => {
   <div class="templates-container">
     <!-- 工具栏 -->
     <div class="templates-toolbar">
-      <button
-class="toolbar-btn" @click="goBack"
-title="返回"
->
-        <svg
-viewBox="0 0 24 24" fill="none"
-stroke="currentColor" stroke-width="2"
->
+      <button class="toolbar-btn"
+@click="goBack" title="返回">
+        <svg viewBox="0 0 24 24"
+fill="none" stroke="currentColor" stroke-width="2">
           <path d="M19 12H5M12 19l-7-7 7-7" />
         </svg>
         返回
@@ -202,14 +198,10 @@ stroke="currentColor" stroke-width="2"
 
       <div class="toolbar-spacer" />
 
-      <button
-class="toolbar-btn" @click="triggerFileSelect"
-title="导入模板"
->
-        <svg
-viewBox="0 0 24 24" fill="none"
-stroke="currentColor" stroke-width="2"
->
+      <button class="toolbar-btn"
+@click="triggerFileSelect" title="导入模板">
+        <svg viewBox="0 0 24 24"
+fill="none" stroke="currentColor" stroke-width="2">
           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
           <polyline points="17 8 12 3 7 8" />
           <line
@@ -225,14 +217,10 @@ x1="12" y1="3" x2="12" y2="15" />
         @change="handleFileSelect"
       />
 
-      <button
-class="toolbar-btn primary" @click="openSaveDialog"
-title="保存为模板"
->
-        <svg
-viewBox="0 0 24 24" fill="none"
-stroke="currentColor" stroke-width="2"
->
+      <button class="toolbar-btn primary"
+@click="openSaveDialog" title="保存为模板">
+        <svg viewBox="0 0 24 24"
+fill="none" stroke="currentColor" stroke-width="2">
           <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
           <polyline points="17 21 17 13 7 13 7 21" />
           <polyline points="7 3 7 8 15 8" />
@@ -243,15 +231,13 @@ stroke="currentColor" stroke-width="2"
 
     <!-- 模板列表 -->
     <div class="templates-content">
-      <div
-v-if="isLoading" class="loading-state"
->
+      <div v-if="isLoading"
+class="loading-state">
         <p>加载中...</p>
       </div>
 
-      <div
-v-else-if="templates.length === 0" class="empty-state"
->
+      <div v-else-if="templates.length === 0"
+class="empty-state">
         <svg
           viewBox="0 0 24 24"
           fill="none"
@@ -272,17 +258,13 @@ x1="16" y1="17" x2="8" y2="17" />
         <p class="empty-hint">保存当前设计为模板，或导入已有模板</p>
       </div>
 
-      <div
-v-else class="templates-grid"
->
-        <div v-for="template in templates"
-:key="template.id" class="template-card">
+      <div v-else
+class="templates-grid">
+        <div v-for="template in templates" :key="template.id" class="template-card">
           <!-- 模板预览（占位符） -->
           <div class="template-preview">
-            <svg
-viewBox="0 0 24 24" fill="none"
-stroke="currentColor" stroke-width="1"
->
+            <svg viewBox="0 0 24 24"
+fill="none" stroke="currentColor" stroke-width="1">
               <rect
 x="3" y="3" width="18" height="18" rx="2" ry="2" />
               <line
@@ -294,9 +276,8 @@ x1="9" y1="21" x2="9" y2="9" />
 
           <!-- 模板信息 -->
           <div class="template-info">
-            <div
-class="template-name" :title="template.name"
->
+            <div class="template-name"
+:title="template.name">
               {{ template.name }}
             </div>
             <div class="template-date">创建于 {{ formatDate(template.createdAt) }}</div>
@@ -304,28 +285,20 @@ class="template-name" :title="template.name"
 
           <!-- 模板操作 -->
           <div class="template-actions">
-            <button
-class="action-btn primary" @click="loadTemplate(template.id)"
-title="加载模板"
->
-              <svg
-viewBox="0 0 24 24" fill="none"
-stroke="currentColor" stroke-width="2"
->
+            <button class="action-btn primary"
+@click="loadTemplate(template.id)" title="加载模板">
+              <svg viewBox="0 0 24 24"
+fill="none" stroke="currentColor" stroke-width="2">
                 <polyline points="9 11 12 14 22 4" />
                 <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
               </svg>
               加载
             </button>
 
-            <button
-class="action-btn" @click="exportTemplate(template.id)"
-title="导出模板"
->
-              <svg
-viewBox="0 0 24 24" fill="none"
-stroke="currentColor" stroke-width="2"
->
+            <button class="action-btn"
+@click="exportTemplate(template.id)" title="导出模板">
+              <svg viewBox="0 0 24 24"
+fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                 <polyline points="7 10 12 15 17 10" />
                 <line
@@ -333,27 +306,19 @@ x1="12" y1="15" x2="12" y2="3" />
               </svg>
             </button>
 
-            <button
-class="action-btn" @click="openRenameDialog(template)"
-title="重命名"
->
-              <svg
-viewBox="0 0 24 24" fill="none"
-stroke="currentColor" stroke-width="2"
->
+            <button class="action-btn"
+@click="openRenameDialog(template)" title="重命名">
+              <svg viewBox="0 0 24 24"
+fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
                 <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
               </svg>
             </button>
 
-            <button
-class="action-btn danger" @click="openDeleteDialog(template)"
-title="删除"
->
-              <svg
-viewBox="0 0 24 24" fill="none"
-stroke="currentColor" stroke-width="2"
->
+            <button class="action-btn danger"
+@click="openDeleteDialog(template)" title="删除">
+              <svg viewBox="0 0 24 24"
+fill="none" stroke="currentColor" stroke-width="2">
                 <polyline points="3 6 5 6 21 6" />
                 <path
                   d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
@@ -367,10 +332,8 @@ stroke="currentColor" stroke-width="2"
 
     <!-- 保存对话框 -->
     <Teleport to="body">
-      <div
-v-if="showSaveDialog" class="dialog-overlay"
-@click.self="showSaveDialog = false"
->
+      <div v-if="showSaveDialog"
+class="dialog-overlay" @click.self="showSaveDialog = false">
         <div class="dialog-content">
           <div class="dialog-header">
             <h2>保存为模板</h2>
@@ -401,10 +364,8 @@ class="dialog-btn primary" @click="saveTemplate">保存</button>
 
     <!-- 重命名对话框 -->
     <Teleport to="body">
-      <div
-v-if="showRenameDialog" class="dialog-overlay"
-@click.self="showRenameDialog = false"
->
+      <div v-if="showRenameDialog"
+class="dialog-overlay" @click.self="showRenameDialog = false">
         <div class="dialog-content">
           <div class="dialog-header">
             <h2>重命名模板</h2>
@@ -435,10 +396,8 @@ class="dialog-btn primary" @click="renameTemplate">确定</button>
 
     <!-- 删除确认对话框 -->
     <Teleport to="body">
-      <div
-v-if="showDeleteDialog" class="dialog-overlay"
-@click.self="showDeleteDialog = false"
->
+      <div v-if="showDeleteDialog"
+class="dialog-overlay" @click.self="showDeleteDialog = false">
         <div class="dialog-content">
           <div class="dialog-header">
             <h2>确认删除</h2>

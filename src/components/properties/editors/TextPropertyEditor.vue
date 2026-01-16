@@ -6,7 +6,7 @@ import type { TextElement } from '@/types'
 
 interface Props {
   element: TextElement
-  onUpdate: (key: string, value: any) => void
+  onUpdate: (key: string, value: unknown) => void
 }
 
 const props = defineProps<Props>()
@@ -14,7 +14,7 @@ const props = defineProps<Props>()
 /**
  * 更新属性
  */
-const updateProp = (key: string, value: any) => {
+const updateProp = (key: string, value: unknown) => {
   props.onUpdate(key, value)
 }
 
@@ -68,10 +68,8 @@ const verticalAlignOptions = [
         :value="element.fontFamily"
         @change="updateProp('fontFamily', ($event.target as HTMLSelectElement).value)"
       >
-        <option
-v-for="font in fontFamilies" :key="font.value"
-:value="font.value"
->
+        <option v-for="font in fontFamilies"
+:key="font.value" :value="font.value">
           {{ font.label }}
         </option>
       </select>
@@ -128,10 +126,8 @@ v-for="font in fontFamilies" :key="font.value"
         :value="element.textAlign"
         @change="updateProp('textAlign', ($event.target as HTMLSelectElement).value)"
       >
-        <option
-v-for="align in textAlignOptions" :key="align.value"
-:value="align.value"
->
+        <option v-for="align in textAlignOptions"
+:key="align.value" :value="align.value">
           {{ align.label }}
         </option>
       </select>
@@ -143,10 +139,8 @@ v-for="align in textAlignOptions" :key="align.value"
         :value="element.verticalAlign"
         @change="updateProp('verticalAlign', ($event.target as HTMLSelectElement).value)"
       >
-        <option
-v-for="align in verticalAlignOptions" :key="align.value"
-:value="align.value"
->
+        <option v-for="align in verticalAlignOptions"
+:key="align.value" :value="align.value">
           {{ align.label }}
         </option>
       </select>
