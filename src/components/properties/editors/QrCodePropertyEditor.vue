@@ -38,8 +38,8 @@ const errorCorrectionLevelOptions = [
         type="text"
         class="property-input"
         :value="element.data"
-        @input="updateProp('data', ($event.target as HTMLInputElement).value)"
         placeholder="输入二维码内容或URL"
+        @input="updateProp('data', ($event.target as HTMLInputElement).value)"
       />
     </div>
     <div class="property-row">
@@ -98,9 +98,9 @@ const errorCorrectionLevelOptions = [
         type="number"
         class="property-input"
         :value="element.margin || 1"
-        @input="updateProp('margin', Number(($event.target as HTMLInputElement).value))"
         min="0"
         max="10"
+        @input="updateProp('margin', Number(($event.target as HTMLInputElement).value))"
       />
     </div>
   </div>

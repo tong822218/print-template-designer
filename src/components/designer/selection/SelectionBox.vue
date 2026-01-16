@@ -22,12 +22,13 @@ const boxStyle = computed(() => ({
   backgroundColor: 'rgba(59, 130, 246, 0.1)',
   pointerEvents: 'none' as const,
   zIndex: 1000,
-  display: props.isSelecting ? 'block' : 'none' as const,
+  display: props.isSelecting ? 'block' : ('none' as const),
 }))
 </script>
 
 <template>
-  <div v-if="isSelecting" :style="boxStyle" class="selection-box">
+  <div v-if="isSelecting"
+:style="boxStyle" class="selection-box">
     <!-- 尺寸提示 -->
     <div class="size-tooltip">
       {{ Math.round(Number(style.width) || 0) }} × {{ Math.round(Number(style.height) || 0) }}

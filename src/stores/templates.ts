@@ -152,7 +152,7 @@ export const useTemplatesStore = defineStore('templates', {
         localStorage.removeItem(`template_${id}`)
 
         // 从列表中移除
-        this.templates = this.templates.filter((t) => t.id !== id)
+        this.templates = this.templates.filter(t => t.id !== id)
         this.saveTemplatesList()
 
         return { success: true }
@@ -183,7 +183,7 @@ export const useTemplatesStore = defineStore('templates', {
         localStorage.setItem(`template_${id}`, JSON.stringify(template))
 
         // 更新列表中的元数据
-        const index = this.templates.findIndex((t) => t.id === id)
+        const index = this.templates.findIndex(t => t.id === id)
         if (index !== -1) {
           this.templates[index].name = newName
           this.templates[index].updatedAt = new Date().toISOString()

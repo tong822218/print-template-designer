@@ -28,9 +28,9 @@ const updateProp = (key: string, value: any) => {
         type="number"
         class="property-input"
         :value="element.rows"
-        @input="updateProp('rows', Number(($event.target as HTMLInputElement).value))"
         min="1"
         max="50"
+        @input="updateProp('rows', Number(($event.target as HTMLInputElement).value))"
       />
     </div>
     <div class="property-row">
@@ -39,9 +39,9 @@ const updateProp = (key: string, value: any) => {
         type="number"
         class="property-input"
         :value="element.columns"
-        @input="updateProp('columns', Number(($event.target as HTMLInputElement).value))"
         min="1"
         max="20"
+        @input="updateProp('columns', Number(($event.target as HTMLInputElement).value))"
       />
     </div>
     <div class="property-row">
@@ -50,9 +50,9 @@ const updateProp = (key: string, value: any) => {
         type="number"
         class="property-input"
         :value="element.borderWidth || 0"
-        @input="updateProp('borderWidth', Number(($event.target as HTMLInputElement).value))"
         min="0"
         max="10"
+        @input="updateProp('borderWidth', Number(($event.target as HTMLInputElement).value))"
       />
     </div>
     <div class="property-row">
@@ -78,9 +78,9 @@ const updateProp = (key: string, value: any) => {
         type="number"
         class="property-input"
         :value="element.cellPadding || 4"
-        @input="updateProp('cellPadding', Number(($event.target as HTMLInputElement).value))"
         min="0"
         max="20"
+        @input="updateProp('cellPadding', Number(($event.target as HTMLInputElement).value))"
       />
     </div>
   </div>
@@ -95,10 +95,10 @@ const updateProp = (key: string, value: any) => {
           :checked="element.headerRow || false"
           @change="updateProp('headerRow', ($event.target as HTMLInputElement).checked)"
         />
-        <span class="slider"></span>
+        <span class="slider" />
       </label>
     </div>
-    <div class="property-row" v-if="element.headerRow">
+    <div v-if="element.headerRow" class="property-row">
       <label class="property-label">表头背景色</label>
       <div class="color-picker-wrapper">
         <input
@@ -123,10 +123,10 @@ const updateProp = (key: string, value: any) => {
           :checked="element.zebraStriping || false"
           @change="updateProp('zebraStriping', ($event.target as HTMLInputElement).checked)"
         />
-        <span class="slider"></span>
+        <span class="slider" />
       </label>
     </div>
-    <div class="property-row" v-if="element.zebraStriping">
+    <div v-if="element.zebraStriping" class="property-row">
       <label class="property-label">斑马纹颜色</label>
       <div class="color-picker-wrapper">
         <input

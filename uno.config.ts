@@ -1,12 +1,7 @@
 import { defineConfig, presetAttributify, presetIcons, presetUno, presetWind } from 'unocss'
 
 export default defineConfig({
-  presets: [
-    presetUno(),
-    presetAttributify(),
-    presetWind(),
-    presetIcons(),
-  ],
+  presets: [presetUno(), presetAttributify(), presetWind(), presetIcons()],
   shortcuts: {
     'flex-center': 'flex items-center justify-center',
     'flex-between': 'flex items-center justify-between',

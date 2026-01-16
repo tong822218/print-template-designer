@@ -2,7 +2,7 @@
  * 导出工具函数
  * 支持导出为图片和 PDF
  */
-// @ts-ignore - dom-to-image-more 没有类型定义
+// @ts-expect-error - dom-to-image-more 没有类型定义
 import domtoimage from 'dom-to-image-more'
 import jsPDF from 'jspdf'
 
@@ -153,7 +153,7 @@ export async function exportSelectedAsImage(
     container.style.height = '100%'
     container.style.backgroundColor = 'transparent'
 
-    selectedElements.forEach((el) => {
+    selectedElements.forEach(el => {
       const clone = el.cloneNode(true) as HTMLElement
       container.appendChild(clone)
     })

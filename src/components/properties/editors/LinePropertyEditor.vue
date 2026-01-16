@@ -55,11 +55,7 @@ const strokeStyleOptions = [
         :value="element.strokeStyle"
         @change="updateProp('strokeStyle', ($event.target as HTMLSelectElement).value)"
       >
-        <option
-          v-for="style in strokeStyleOptions"
-          :key="style.value"
-          :value="style.value"
-        >
+        <option v-for="style in strokeStyleOptions" :key="style.value" :value="style.value">
           {{ style.label }}
         </option>
       </select>

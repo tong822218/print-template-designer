@@ -3,7 +3,7 @@
  * 画布面板组件
  * 用于渲染和操作设计元素
  */
-import { ref, computed, onBeforeUnmount } from 'vue'
+import { ref, computed, onBeforeUnmount, onMounted } from 'vue'
 import { useCanvasStore } from '@/stores/canvas'
 import { useAppStore } from '@/stores/app'
 import { ElementType } from '@/types'
@@ -18,6 +18,7 @@ import BarcodeElement from './elements/BarcodeElement.vue'
 import QrCodeElement from './elements/QrCodeElement.vue'
 import SelectionBox from './selection/SelectionBox.vue'
 import { useSelectionBox } from '@/composables/selection/useSelectionBox'
+import { useElementSize } from '@vueuse/core'
 
 const canvasStore = useCanvasStore()
 const appStore = useAppStore()
@@ -33,13 +34,11 @@ const dragOffset = ref({ x: 0, y: 0 })
 const hasClickedElement = ref(false)
 
 // 框选功能
-const {
-  isSelecting,
-  selectionBoxStyle,
-  startSelection,
-  updateSelection,
-  endSelection,
-} = useSelectionBox(canvasRef, computed(() => appStore.zoomScale))
+const { isSelecting, selectionBoxStyle, startSelection, updateSelection, endSelection } =
+  useSelectionBox(
+    canvasRef,
+    computed(() => appStore.zoomScale)
+  )
 
 // 追踪鼠标操作类型
 const lastMouseAction = ref<'click' | 'drag' | 'select' | null>(null)
@@ -53,8 +52,8 @@ const resizeStartSize = ref({
   height: 0,
   x: 0,
   y: 0,
-  directionX: 0,  // 直线方向的单位向量X
-  directionY: 0,  // 直线方向的单位向量Y
+  directionX: 0, // 直线方向的单位向量X
+  directionY: 0, // 直线方向的单位向量Y
 })
 const resizeStartPos = ref({ x: 0, y: 0 })
 
@@ -63,6 +62,218 @@ const isRotating = ref(false)
 const rotateElementId = ref<string>()
 const rotateStartAngle = ref(0)
 const rotateStartRotation = ref(0)
+
+// 标尺相关状态
+const panelRef = ref<HTMLElement>()
+const { width: panelWidth, height: panelHeight } = useElementSize(panelRef)
+const startX = ref(0)
+const startY = ref(0)
+const thick = 20
+
+type TickItem = {
+  pos: number
+  isMajor: boolean
+  label?: string
+}
+
+/**
+ * 生成标尺刻度
+ * - 以画布的左上角为 0,0
+ * - startX/startY 代表画布内容在标尺容器坐标系中的偏移
+ * - 结合 zoomScale 将“画布坐标”映射到“标尺像素坐标”
+ */
+const buildTicks = (axis: 'x' | 'y') => {
+  const zoom = appStore.zoomScale
+  const size = axis === 'x' ? canvasStore.canvas.width : canvasStore.canvas.height
+  const rulerSize = Math.max(
+    0,
+    (axis === 'x' ? panelWidth.value : panelHeight.value) - (appStore.showRuler ? thick : 0)
+  )
+  const start = axis === 'x' ? startX.value : startY.value
+
+  const minorStep = 10
+  const majorStep = 50
+
+  const minUnit = Math.max(0, Math.floor((0 - start) / zoom / minorStep) * minorStep)
+  const maxUnit = Math.min(size, Math.ceil((rulerSize - start) / zoom / minorStep) * minorStep)
+
+  const ticks: TickItem[] = []
+  for (let u = minUnit; u <= maxUnit; u += minorStep) {
+    const pos = start + u * zoom
+    const isMajor = u % majorStep === 0
+    ticks.push({
+      pos,
+      isMajor,
+      label: isMajor ? String(u) : undefined,
+    })
+  }
+
+  return ticks
+}
+
+const horizontalTicks = computed(() => buildTicks('x'))
+const verticalTicks = computed(() => buildTicks('y'))
+
+/**
+ * 辅助线数据（画布坐标系，单位 px）
+ * 存入画布 Store，便于撤销/重做与后续持久化。
+ */
+const guides = computed({
+  get: () => canvasStore.canvas.guides || { h: [], v: [] },
+  set: val => canvasStore.updateGuides(val),
+})
+
+/**
+ * 处理滚动
+ */
+const handleScroll = (e: Event) => {
+  const target = e.currentTarget as HTMLElement
+  // 32 是 canvas-wrapper 的 padding ($spacing-xl)
+  startX.value = 32 - target.scrollLeft
+  startY.value = 32 - target.scrollTop
+}
+
+// 初始化标尺位置
+onMounted(() => {
+  const container = canvasContainerRef.value
+  startX.value = 32 - (container?.scrollLeft || 0)
+  startY.value = 32 - (container?.scrollTop || 0)
+})
+
+/**
+ * 将鼠标 clientX 转换为画布坐标系中的 X
+ * - 需要考虑容器滚动
+ * - 需要扣除 wrapper 的 padding
+ * - 需要考虑 zoomScale
+ */
+const getCanvasXFromClientX = (clientX: number) => {
+  const container = canvasContainerRef.value
+  if (!container) return 0
+
+  const rect = container.getBoundingClientRect()
+  const xInContainer = clientX - rect.left
+  const xInContent = xInContainer + container.scrollLeft
+  const x = (xInContent - 32) / appStore.zoomScale
+  return Math.max(0, Math.min(canvasStore.canvas.width, x))
+}
+
+const getCanvasXFromClientXUnclamped = (clientX: number) => {
+  const container = canvasContainerRef.value
+  if (!container) return 0
+
+  const rect = container.getBoundingClientRect()
+  const xInContainer = clientX - rect.left
+  const xInContent = xInContainer + container.scrollLeft
+  return (xInContent - 32) / appStore.zoomScale
+}
+
+/**
+ * 将鼠标 clientY 转换为画布坐标系中的 Y
+ * 规则同 getCanvasXFromClientX。
+ */
+const getCanvasYFromClientY = (clientY: number) => {
+  const container = canvasContainerRef.value
+  if (!container) return 0
+
+  const rect = container.getBoundingClientRect()
+  const yInContainer = clientY - rect.top
+  const yInContent = yInContainer + container.scrollTop
+  const y = (yInContent - 32) / appStore.zoomScale
+  return Math.max(0, Math.min(canvasStore.canvas.height, y))
+}
+
+const getCanvasYFromClientYUnclamped = (clientY: number) => {
+  const container = canvasContainerRef.value
+  if (!container) return 0
+
+  const rect = container.getBoundingClientRect()
+  const yInContainer = clientY - rect.top
+  const yInContent = yInContainer + container.scrollTop
+  return (yInContent - 32) / appStore.zoomScale
+}
+
+/**
+ * 从水平标尺区域点击新增一条垂直辅助线
+ */
+const addVerticalGuide = (clientX: number) => {
+  const x = Math.round(getCanvasXFromClientX(clientX))
+  const current = guides.value
+  if (current.v.includes(x)) return
+  guides.value = { h: current.h, v: [...current.v, x].sort((a, b) => a - b) }
+}
+
+/**
+ * 从垂直标尺区域点击新增一条水平辅助线
+ */
+const addHorizontalGuide = (clientY: number) => {
+  const y = Math.round(getCanvasYFromClientY(clientY))
+  const current = guides.value
+  if (current.h.includes(y)) return
+  guides.value = { h: [...current.h, y].sort((a, b) => a - b), v: current.v }
+}
+
+const handleRulerMouseDown = (axis: 'x' | 'y', event: MouseEvent) => {
+  if (!appStore.showRuler) return
+  if (event.button !== 0) return
+
+  if (axis === 'x') {
+    addVerticalGuide(event.clientX)
+    return
+  }
+
+  addHorizontalGuide(event.clientY)
+}
+
+const draggingGuide = ref<null | { axis: 'x' | 'y'; index: number }>(null)
+
+const handleGuideMouseDown = (axis: 'x' | 'y', index: number) => {
+  if (!appStore.showRuler) return
+  draggingGuide.value = { axis, index }
+}
+
+const updateGuidePosition = (event: MouseEvent) => {
+  if (!draggingGuide.value) return
+  const current = guides.value
+
+  if (draggingGuide.value.axis === 'x') {
+    const x = Math.round(getCanvasXFromClientXUnclamped(event.clientX))
+    const nextV = [...current.v]
+    nextV[draggingGuide.value.index] = x
+    guides.value = { h: current.h, v: nextV }
+    return
+  }
+
+  const y = Math.round(getCanvasYFromClientYUnclamped(event.clientY))
+  const nextH = [...current.h]
+  nextH[draggingGuide.value.index] = y
+  guides.value = { h: nextH, v: current.v }
+}
+
+const removeGuide = (axis: 'x' | 'y', index: number) => {
+  const current = guides.value
+
+  if (axis === 'x') {
+    const nextV = current.v.filter((_, i) => i !== index)
+    guides.value = { h: current.h, v: nextV }
+    return
+  }
+
+  const nextH = current.h.filter((_, i) => i !== index)
+  guides.value = { h: nextH, v: current.v }
+}
+
+const finishGuideDrag = () => {
+  if (!draggingGuide.value) return
+  const current = guides.value
+
+  const nextH = current.h.filter(y => y >= 0 && y <= canvasStore.canvas.height)
+  const nextV = current.v.filter(x => x >= 0 && x <= canvasStore.canvas.width)
+  guides.value = {
+    h: Array.from(new Set(nextH)).sort((a, b) => a - b),
+    v: Array.from(new Set(nextV)).sort((a, b) => a - b),
+  }
+  draggingGuide.value = null
+}
 
 /**
  * 处理拖拽进入
@@ -140,7 +351,7 @@ const handleElementMouseDown = (event: MouseEvent, elementId: string) => {
   lastMouseAction.value = 'click'
 
   // 检查元素是否被锁定
-  const element = canvasStore.canvas.elements.find((el) => el.id === elementId)
+  const element = canvasStore.canvas.elements.find(el => el.id === elementId)
   if (element?.locked) {
     // 锁定的元素不能被拖拽，但仍可以被选中
     canvasStore.setSelectedElements([elementId])
@@ -175,7 +386,7 @@ const handleResizeStart = (data: {
   startX: number
   startY: number
 }) => {
-  const element = canvasStore.canvas.elements.find((el) => el.id === data.elementId)
+  const element = canvasStore.canvas.elements.find(el => el.id === data.elementId)
   if (!element || element.locked) return
 
   isResizing.value = true
@@ -198,7 +409,7 @@ const handleResizeStart = (data: {
  * 开始旋转
  */
 const handleRotateStart = (data: { elementId: string; startX: number; startY: number }) => {
-  const element = canvasStore.canvas.elements.find((el) => el.id === data.elementId)
+  const element = canvasStore.canvas.elements.find(el => el.id === data.elementId)
   if (!element || element.locked || !canvasRef.value) return
 
   // 计算元素中心点
@@ -221,7 +432,7 @@ const handleRotateStart = (data: { elementId: string; startX: number; startY: nu
  * 处理表格粘贴事件
  */
 const handleTablePaste = (tableData: string[][], elementId: string) => {
-  const element = canvasStore.canvas.elements.find((el) => el.id === elementId)
+  const element = canvasStore.canvas.elements.find(el => el.id === elementId)
 
   if (!element || element.type !== ElementType.TABLE) return
 
@@ -237,6 +448,8 @@ const handleTablePaste = (tableData: string[][], elementId: string) => {
  * 处理全局鼠标移动
  */
 const handleMouseMove = (event: MouseEvent) => {
+  updateGuidePosition(event)
+
   // 处理框选
   if (isSelecting.value && canvasRef.value) {
     lastMouseAction.value = 'select'
@@ -249,8 +462,47 @@ const handleMouseMove = (event: MouseEvent) => {
   // 处理拖拽移动
   if (isDragging.value && dragElementId.value) {
     lastMouseAction.value = 'drag'
-    const newX = event.clientX / appStore.zoomScale - dragOffset.value.x
-    const newY = event.clientY / appStore.zoomScale - dragOffset.value.y
+    let newX = event.clientX / appStore.zoomScale - dragOffset.value.x
+    let newY = event.clientY / appStore.zoomScale - dragOffset.value.y
+
+    // 吸附逻辑
+    const element = canvasStore.canvas.elements.find(el => el.id === dragElementId.value)
+    if (element && appStore.showRuler) {
+      const SNAP_THRESHOLD = 5
+      const { width, height } = element
+
+      // 垂直吸附 (X轴)
+      for (const guideX of guides.value.v) {
+        if (Math.abs(newX - guideX) < SNAP_THRESHOLD) {
+          newX = guideX
+          break
+        }
+        if (Math.abs(newX + width - guideX) < SNAP_THRESHOLD) {
+          newX = guideX - width
+          break
+        }
+        if (Math.abs(newX + width / 2 - guideX) < SNAP_THRESHOLD) {
+          newX = guideX - width / 2
+          break
+        }
+      }
+
+      // 水平吸附 (Y轴)
+      for (const guideY of guides.value.h) {
+        if (Math.abs(newY - guideY) < SNAP_THRESHOLD) {
+          newY = guideY
+          break
+        }
+        if (Math.abs(newY + height - guideY) < SNAP_THRESHOLD) {
+          newY = guideY - height
+          break
+        }
+        if (Math.abs(newY + height / 2 - guideY) < SNAP_THRESHOLD) {
+          newY = guideY - height / 2
+          break
+        }
+      }
+    }
 
     // 所有元素（包括直线）都使用相同的方式更新位置
     canvasStore.updateElement(dragElementId.value, {
@@ -269,13 +521,13 @@ const handleMouseMove = (event: MouseEvent) => {
     const updates: Partial<Element> = {}
 
     // 检查是否是直线元素
-    const element = canvasStore.canvas.elements.find((el) => el.id === resizeElementId.value)
+    const element = canvasStore.canvas.elements.find(el => el.id === resizeElementId.value)
     if (element?.type === ElementType.LINE) {
       // 直线元素：改变长度或位置
       const startWidth = resizeStartSize.value.width
 
       // 计算直线方向的单位向量
-      const angle = (element.rotation || 0) * Math.PI / 180
+      const angle = ((element.rotation || 0) * Math.PI) / 180
       const dirX = Math.cos(angle)
       const dirY = Math.sin(angle)
 
@@ -283,15 +535,60 @@ const handleMouseMove = (event: MouseEvent) => {
       const projection = deltaX * dirX + deltaY * dirY
 
       if (direction === 'start') {
-        // 拖动起点：移动起点，终点保持不变
-        // 新的起点 = 旧的起点 - 投影 * 方向向量
-        const newX = element.x - projection * dirX
-        const newY = element.y - projection * dirY
-        const newWidth = startWidth + projection
+        const canvasWidth = canvasStore.canvas.width
+        const canvasHeight = canvasStore.canvas.height
 
-        updates.x = newX
-        updates.y = newY
-        updates.width = Math.max(10, newWidth) // 最小长度10
+        const lineStartX = resizeStartSize.value.x
+        const lineStartY = resizeStartSize.value.y
+
+        const endX = lineStartX + startWidth * dirX
+        const endY = lineStartY + startWidth * dirY
+
+        const desiredWidth = startWidth - projection
+
+        let tMin = 10
+        let tMax = Infinity
+
+        const applyAxisConstraint = (
+          endCoord: number,
+          dirCoord: number,
+          min: number,
+          max: number
+        ) => {
+          if (dirCoord === 0) {
+            if (endCoord < min || endCoord > max) {
+              tMin = 1
+              tMax = 0
+            }
+            return
+          }
+
+          const a = (endCoord - max) / dirCoord
+          const b = (endCoord - min) / dirCoord
+          const axisMin = Math.min(a, b)
+          const axisMax = Math.max(a, b)
+
+          tMin = Math.max(tMin, axisMin)
+          tMax = Math.min(tMax, axisMax)
+        }
+
+        applyAxisConstraint(endX, dirX, 0, canvasWidth)
+        applyAxisConstraint(endY, dirY, 0, canvasHeight)
+
+        if (tMin <= tMax) {
+          const nextWidth = Math.min(tMax, Math.max(tMin, desiredWidth))
+          updates.width = nextWidth
+          updates.x = endX - nextWidth * dirX
+          updates.y = endY - nextWidth * dirY
+        } else {
+          const newX = lineStartX + projection * dirX
+          const newY = lineStartY + projection * dirY
+          const newWidth = desiredWidth
+
+          updates.x = Math.max(0, Math.min(canvasWidth, newX))
+          updates.y = Math.max(0, Math.min(canvasHeight, newY))
+          updates.width = Math.max(10, newWidth)
+        }
       } else {
         // 拖动终点：起点不变，只改变长度
         updates.width = Math.max(10, startWidth + projection)
@@ -323,7 +620,7 @@ const handleMouseMove = (event: MouseEvent) => {
   // 处理旋转
   if (isRotating.value && rotateElementId.value && canvasRef.value) {
     lastMouseAction.value = 'drag'
-    const element = canvasStore.canvas.elements.find((el) => el.id === rotateElementId.value)
+    const element = canvasStore.canvas.elements.find(el => el.id === rotateElementId.value)
     if (!element) return
 
     let centerX: number
@@ -333,7 +630,7 @@ const handleMouseMove = (event: MouseEvent) => {
     if (element.type === ElementType.LINE) {
       // 计算起点和终点
       const startRotation = element.rotation || 0
-      const angle = startRotation * Math.PI / 180
+      const angle = (startRotation * Math.PI) / 180
       const endX = element.x + element.width * Math.cos(angle)
       const endY = element.y + element.width * Math.sin(angle)
 
@@ -359,15 +656,16 @@ const handleMouseMove = (event: MouseEvent) => {
     const mouseY = (event.clientY - rect.top) / appStore.zoomScale
 
     const currentAngle = Math.atan2(mouseY - centerY, mouseX - centerX)
-    let newRotation = rotateStartRotation.value + ((currentAngle - rotateStartAngle.value) * 180) / Math.PI
+    let newRotation =
+      rotateStartRotation.value + ((currentAngle - rotateStartAngle.value) * 180) / Math.PI
 
     // 标准化角度到 0-360
     newRotation = ((newRotation % 360) + 360) % 360
 
     // 对于直线元素，需要调整起点位置以保持旋转中心不变
     if (element.type === ElementType.LINE) {
-      const oldAngle = (element.rotation || 0) * Math.PI / 180
-      const newAngle = newRotation * Math.PI / 180
+      const oldAngle = ((element.rotation || 0) * Math.PI) / 180
+      const newAngle = (newRotation * Math.PI) / 180
       const width = element.width
 
       // 计算当前的中心点（旋转前的中点）
@@ -393,11 +691,15 @@ const handleMouseMove = (event: MouseEvent) => {
       const newX = newLineCenterX - (width / 2) * Math.cos(newAngle)
       const newY = newLineCenterY - (width / 2) * Math.sin(newAngle)
 
-      canvasStore.updateElement(rotateElementId.value, {
-        rotation: newRotation,
-        x: newX,
-        y: newY,
-      }, true) // skipAutoPosition = true，避免重复调整位置
+      canvasStore.updateElement(
+        rotateElementId.value,
+        {
+          rotation: newRotation,
+          x: newX,
+          y: newY,
+        },
+        true
+      ) // skipAutoPosition = true，避免重复调整位置
     } else {
       canvasStore.updateElement(rotateElementId.value, { rotation: newRotation })
     }
@@ -408,6 +710,8 @@ const handleMouseMove = (event: MouseEvent) => {
  * 处理全局鼠标抬起
  */
 const handleMouseUp = () => {
+  finishGuideDrag()
+
   // 结束框选
   if (isSelecting.value) {
     const selectedIds = endSelection(canvasStore.canvas.elements)
@@ -580,51 +884,208 @@ const sortedElements = computed(() =>
 </script>
 
 <template>
-  <div ref="canvasContainerRef" class="canvas-container">
-    <div class="canvas-wrapper">
-      <div
-        ref="canvasRef"
-        class="canvas"
-        :style="canvasStyle"
-        @dragenter="handleDragEnter"
-        @dragover="handleDragOver"
-        @drop="handleDrop"
-        @mousedown="handleCanvasMouseDown"
-        @click="handleCanvasClick"
-      >
-        <!-- 渲染所有元素（按 zIndex 统一排序） -->
-        <component
-          :is="elementComponentMap[element.type]"
-          v-for="element in sortedElements"
-          :key="element.id"
-          :element="element as any"
-          :is-selected="canvasStore.canvas.selectedElementIds.includes(element.id)"
-          @mousedown="handleElementMouseDown($event, element.id)"
-          @resize-start="handleResizeStart"
-          @rotate-start="handleRotateStart"
-          @update:element="canvasStore.updateElement(element.id, $event)"
-          @paste="handleTablePaste($event, element.id)"
-        />
-      </div>
+  <div ref="panelRef"
+class="canvas-panel-root" :class="{ 'ruler-visible': appStore.showRuler }">
+    <div v-if="appStore.showRuler"
+class="ruler-corner" />
 
-      <!-- 框选框 -->
-      <SelectionBox
-        :is-selecting="isSelecting"
-        :style="selectionBoxStyle"
-      />
+    <div
+      v-if="appStore.showRuler"
+      class="ruler ruler-x"
+      @mousedown.prevent="handleRulerMouseDown('x', $event)"
+    >
+      <div
+        v-for="tick in horizontalTicks"
+        :key="`x-${tick.label || ''}-${tick.pos}`"
+        class="ruler-tick"
+        :class="{ major: tick.isMajor }"
+        :style="{ left: `${tick.pos}px` }"
+      >
+        <span v-if="tick.label"
+class="ruler-label">{{ tick.label }}</span>
+      </div>
+    </div>
+
+    <div
+      v-if="appStore.showRuler"
+      class="ruler ruler-y"
+      @mousedown.prevent="handleRulerMouseDown('y', $event)"
+    >
+      <div
+        v-for="tick in verticalTicks"
+        :key="`y-${tick.label || ''}-${tick.pos}`"
+        class="ruler-tick"
+        :class="{ major: tick.isMajor }"
+        :style="{ top: `${tick.pos}px` }"
+      >
+        <span v-if="tick.label"
+class="ruler-label">{{ tick.label }}</span>
+      </div>
+    </div>
+
+    <div
+      ref="canvasContainerRef"
+      class="canvas-container"
+      :class="{ 'with-ruler': appStore.showRuler }"
+      @scroll="handleScroll"
+    >
+      <div class="canvas-wrapper">
+        <div
+          ref="canvasRef"
+          class="canvas"
+          :style="canvasStyle"
+          @dragenter="handleDragEnter"
+          @dragover="handleDragOver"
+          @drop="handleDrop"
+          @mousedown="handleCanvasMouseDown"
+          @click="handleCanvasClick"
+        >
+          <template v-if="appStore.showRuler">
+            <div
+              v-for="(x, index) in guides.v"
+              :key="`gv-${index}-${x}`"
+              class="guide-line guide-line-v"
+              :style="{ left: `${x}px` }"
+              @mousedown.stop.prevent="handleGuideMouseDown('x', index)"
+              @dblclick.stop.prevent="removeGuide('x', index)"
+              @contextmenu.stop.prevent="removeGuide('x', index)"
+            />
+            <div
+              v-for="(y, index) in guides.h"
+              :key="`gh-${index}-${y}`"
+              class="guide-line guide-line-h"
+              :style="{ top: `${y}px` }"
+              @mousedown.stop.prevent="handleGuideMouseDown('y', index)"
+              @dblclick.stop.prevent="removeGuide('y', index)"
+              @contextmenu.stop.prevent="removeGuide('y', index)"
+            />
+          </template>
+
+          <!-- 渲染所有元素（按 zIndex 统一排序） -->
+          <component
+            :is="elementComponentMap[element.type]"
+            v-for="element in sortedElements"
+            :key="element.id"
+            :element="element as any"
+            :is-selected="canvasStore.canvas.selectedElementIds.includes(element.id)"
+            @mousedown="handleElementMouseDown($event, element.id)"
+            @resize-start="handleResizeStart"
+            @rotate-start="handleRotateStart"
+            @update:element="canvasStore.updateElement(element.id, $event)"
+            @paste="handleTablePaste($event, element.id)"
+          />
+        </div>
+
+        <!-- 框选框 -->
+        <SelectionBox :is-selecting="isSelecting"
+:style="selectionBoxStyle" />
+      </div>
     </div>
   </div>
 </template>
 
 <style scoped lang="scss">
-.canvas-container {
+.canvas-panel-root {
   width: 100%;
   height: 100%;
+  position: relative;
+  overflow: hidden;
+}
+
+.canvas-container {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
   overflow: auto;
   background-color: $bg-tertiary;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  align-items: flex-start; // 改为左上对齐，靠 padding 居中
+  justify-content: flex-start;
+
+  &.with-ruler {
+    left: v-bind("thick + 'px'");
+    top: v-bind("thick + 'px'");
+  }
+}
+
+.ruler-corner {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: v-bind("thick + 'px'");
+  height: v-bind("thick + 'px'");
+  background-color: $bg-primary;
+  border-right: 1px solid $border-color;
+  border-bottom: 1px solid $border-color;
+}
+
+.ruler {
+  position: absolute;
+  background-color: $bg-primary;
+  color: $text-secondary;
+  user-select: none;
+  z-index: 5;
+  overflow: hidden;
+}
+
+.ruler-x {
+  left: v-bind("thick + 'px'");
+  top: 0;
+  right: 0;
+  height: v-bind("thick + 'px'");
+  border-bottom: 1px solid $border-color;
+}
+
+.ruler-y {
+  left: 0;
+  top: v-bind("thick + 'px'");
+  bottom: 0;
+  width: v-bind("thick + 'px'");
+  border-right: 1px solid $border-color;
+}
+
+.ruler-x .ruler-tick {
+  position: absolute;
+  bottom: 0;
+  width: 1px;
+  height: 7px;
+  background-color: $border-color;
+}
+
+.ruler-x .ruler-tick.major {
+  height: 100%;
+}
+
+.ruler-x .ruler-label {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  font-size: 10px;
+  color: $text-tertiary;
+}
+
+.ruler-y .ruler-tick {
+  position: absolute;
+  right: 0;
+  height: 1px;
+  width: 7px;
+  background-color: $border-color;
+}
+
+.ruler-y .ruler-tick.major {
+  width: 100%;
+}
+
+.ruler-y .ruler-label {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  font-size: 10px;
+  color: $text-tertiary;
+  transform-origin: top right;
+  transform: rotate(-90deg) translateX(100%);
 }
 
 .canvas-wrapper {
@@ -637,5 +1098,25 @@ const sortedElements = computed(() =>
   box-shadow: $shadow-lg;
   cursor: default;
   user-select: none;
+}
+
+.guide-line {
+  position: absolute;
+  z-index: 10;
+  background-color: rgba(59, 130, 246, 0.8);
+}
+
+.guide-line-v {
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  cursor: col-resize;
+}
+
+.guide-line-h {
+  left: 0;
+  right: 0;
+  height: 1px;
+  cursor: row-resize;
 }
 </style>

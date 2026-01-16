@@ -45,9 +45,9 @@ const updateProp = (key: string, value: any) => {
         type="number"
         class="property-input"
         :value="element.borderWidth || 0"
-        @input="updateProp('borderWidth', Number(($event.target as HTMLInputElement).value))"
         min="0"
         max="20"
+        @input="updateProp('borderWidth', Number(($event.target as HTMLInputElement).value))"
       />
     </div>
     <div class="property-row">

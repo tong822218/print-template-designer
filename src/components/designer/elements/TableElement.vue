@@ -12,7 +12,10 @@ interface Props {
 }
 
 interface Emits {
-  (e: 'resize-start', data: { elementId: string; direction: string; startX: number; startY: number }): void
+  (
+    e: 'resize-start',
+    data: { elementId: string; direction: string; startX: number; startY: number }
+  ): void
   (e: 'rotate-start', data: { elementId: string; startX: number; startY: number }): void
   (e: 'paste', data: string[][]): void
 }
@@ -151,16 +154,15 @@ const handleRotateStart = (event: MouseEvent) => {
   >
     <!-- 表格 -->
     <div class="table-container">
-      <div
-        v-for="(row, rowIndex) in element.data"
-        :key="rowIndex"
-        class="table-row"
-      >
+      <div v-for="(row, rowIndex) in element.data" :key="rowIndex" class="table-row">
         <div
           v-for="(cell, cellIndex) in row"
           :key="cellIndex"
           class="table-cell"
-          :class="{ 'header-cell': isHeaderRow(rowIndex), 'zebra-cell': shouldApplyZebra(rowIndex) }"
+          :class="{
+            'header-cell': isHeaderRow(rowIndex),
+            'zebra-cell': shouldApplyZebra(rowIndex),
+          }"
           :style="getCellStyle(rowIndex)"
         >
           {{ cell }}
@@ -169,47 +171,48 @@ const handleRotateStart = (event: MouseEvent) => {
     </div>
 
     <!-- 选中时的控制 -->
-    <div v-if="isSelected" class="selection-controls">
+    <div v-if="isSelected"
+class="selection-controls">
       <!-- 边框 -->
-      <div class="selection-border"></div>
+      <div class="selection-border" />
 
       <!-- 调整大小的控制点 -->
       <div
-        class="resize-handle top-left"
-        @mousedown.stop="handleResizeStart($event, 'top-left')"
-      ></div>
+class="resize-handle top-left" @mousedown.stop="handleResizeStart($event, 'top-left')"
+/>
       <div
         class="resize-handle top-center"
         @mousedown.stop="handleResizeStart($event, 'top-center')"
-      ></div>
+      />
       <div
         class="resize-handle top-right"
         @mousedown.stop="handleResizeStart($event, 'top-right')"
-      ></div>
+      />
       <div
         class="resize-handle middle-left"
         @mousedown.stop="handleResizeStart($event, 'middle-left')"
-      ></div>
+      />
       <div
         class="resize-handle middle-right"
         @mousedown.stop="handleResizeStart($event, 'middle-right')"
-      ></div>
+      />
       <div
         class="resize-handle bottom-left"
         @mousedown.stop="handleResizeStart($event, 'bottom-left')"
-      ></div>
+      />
       <div
         class="resize-handle bottom-center"
         @mousedown.stop="handleResizeStart($event, 'bottom-center')"
-      ></div>
+      />
       <div
         class="resize-handle bottom-right"
         @mousedown.stop="handleResizeStart($event, 'bottom-right')"
-      ></div>
+      />
 
       <!-- 旋转控制点 -->
-      <div class="rotate-handle" @mousedown.stop="handleRotateStart($event)"></div>
-      <div class="rotate-line"></div>
+      <div
+class="rotate-handle" @mousedown.stop="handleRotateStart($event)" />
+      <div class="rotate-line" />
     </div>
   </div>
 </template>

@@ -40,8 +40,8 @@ const formatOptions = [
         type="text"
         class="property-input"
         :value="element.data"
-        @input="updateProp('data', ($event.target as HTMLInputElement).value)"
         placeholder="输入条形码数据"
+        @input="updateProp('data', ($event.target as HTMLInputElement).value)"
       />
     </div>
     <div class="property-row">
@@ -51,7 +51,8 @@ const formatOptions = [
         :value="element.format"
         @change="updateProp('format', ($event.target as HTMLSelectElement).value)"
       >
-        <option v-for="format in formatOptions" :key="format.value" :value="format.value">
+        <option v-for="format in formatOptions"
+:key="format.value" :value="format.value">
           {{ format.label }}
         </option>
       </select>
@@ -62,9 +63,9 @@ const formatOptions = [
         type="number"
         class="property-input"
         :value="element.barWidth"
-        @input="updateProp('barWidth', Number(($event.target as HTMLInputElement).value))"
         min="1"
         max="10"
+        @input="updateProp('barWidth', Number(($event.target as HTMLInputElement).value))"
       />
     </div>
     <div class="property-row">
@@ -73,9 +74,9 @@ const formatOptions = [
         type="number"
         class="property-input"
         :value="element.barHeight"
-        @input="updateProp('barHeight', Number(($event.target as HTMLInputElement).value))"
         min="10"
         max="200"
+        @input="updateProp('barHeight', Number(($event.target as HTMLInputElement).value))"
       />
     </div>
     <div class="property-row">
@@ -92,9 +93,9 @@ const formatOptions = [
         type="number"
         class="property-input"
         :value="element.fontSize || 12"
-        @input="updateProp('fontSize', Number(($event.target as HTMLInputElement).value))"
         min="8"
         max="48"
+        @input="updateProp('fontSize', Number(($event.target as HTMLInputElement).value))"
       />
     </div>
     <div class="property-row">
@@ -137,9 +138,9 @@ const formatOptions = [
         type="number"
         class="property-input"
         :value="element.margin || 10"
-        @input="updateProp('margin', Number(($event.target as HTMLInputElement).value))"
         min="0"
         max="50"
+        @input="updateProp('margin', Number(($event.target as HTMLInputElement).value))"
       />
     </div>
   </div>

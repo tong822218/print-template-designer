@@ -5,14 +5,14 @@
 import type { Element } from '@/types'
 
 export type AlignmentType =
-  | 'left'        // 左对齐
-  | 'center-h'    // 水平居中
-  | 'right'       // 右对齐
-  | 'top'         // 顶部对齐
-  | 'center-v'    // 垂直居中
-  | 'bottom'      // 底部对齐
-  | 'dist-h'      // 水平分布
-  | 'dist-v'      // 垂直分布
+  | 'left' // 左对齐
+  | 'center-h' // 水平居中
+  | 'right' // 右对齐
+  | 'top' // 顶部对齐
+  | 'center-v' // 垂直居中
+  | 'bottom' // 底部对齐
+  | 'dist-h' // 水平分布
+  | 'dist-v' // 垂直分布
 
 /**
  * 对齐工具类
@@ -23,7 +23,7 @@ export class AlignmentService {
    */
   static alignLeft(elements: Element[]): Partial<Element>[] {
     if (elements.length < 2) return []
-    const minX = Math.min(...elements.map((el) => el.x))
+    const minX = Math.min(...elements.map(el => el.x))
     return elements.map(() => ({ x: minX }))
   }
 
@@ -45,8 +45,8 @@ export class AlignmentService {
    */
   static alignRight(elements: Element[]): Partial<Element>[] {
     if (elements.length < 2) return []
-    const maxX = Math.max(...elements.map((el) => el.x + el.width))
-    return elements.map((element) => ({ x: maxX - element.width }))
+    const maxX = Math.max(...elements.map(el => el.x + el.width))
+    return elements.map(element => ({ x: maxX - element.width }))
   }
 
   /**
@@ -54,7 +54,7 @@ export class AlignmentService {
    */
   static alignTop(elements: Element[]): Partial<Element>[] {
     if (elements.length < 2) return []
-    const minY = Math.min(...elements.map((el) => el.y))
+    const minY = Math.min(...elements.map(el => el.y))
     return elements.map(() => ({ y: minY }))
   }
 
@@ -76,8 +76,8 @@ export class AlignmentService {
    */
   static alignBottom(elements: Element[]): Partial<Element>[] {
     if (elements.length < 2) return []
-    const maxY = Math.max(...elements.map((el) => el.y + el.height))
-    return elements.map((element) => ({ y: maxY - element.height }))
+    const maxY = Math.max(...elements.map(el => el.y + el.height))
+    return elements.map(element => ({ y: maxY - element.height }))
   }
 
   /**
@@ -108,14 +108,14 @@ export class AlignmentService {
     })
 
     // 为原始元素数组生成更新
-    elements.forEach((element) => {
+    elements.forEach(element => {
       const newX = positions.get(element.id)
       if (newX !== undefined && newX !== element.x) {
         updates.push({ id: element.id, x: newX })
       }
     })
 
-    return updates.map((u) => ({ x: (u as any).x }))
+    return updates.map(u => ({ x: (u as any).x }))
   }
 
   /**
@@ -146,14 +146,14 @@ export class AlignmentService {
     })
 
     // 为原始元素数组生成更新
-    elements.forEach((element) => {
+    elements.forEach(element => {
       const newY = positions.get(element.id)
       if (newY !== undefined && newY !== element.y) {
         updates.push({ id: element.id, y: newY })
       }
     })
 
-    return updates.map((u) => ({ y: (u as any).y }))
+    return updates.map(u => ({ y: (u as any).y }))
   }
 
   /**

@@ -41,7 +41,7 @@ class PropertyEditorRegistry {
    * 批量注册编辑器
    */
   registerAll(editors: PropertyEditorMeta[]): void {
-    editors.forEach((editor) => this.register(editor))
+    editors.forEach(editor => this.register(editor))
   }
 
   /**

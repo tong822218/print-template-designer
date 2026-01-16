@@ -12,7 +12,11 @@ interface Props {
 }
 
 interface Emits {
-  (e: 'resize-start', data: { elementId: string; direction: string; startX: number; startY: number }): void
+  (e: 'update:element', element: ImageElement): void
+  (
+    e: 'resize-start',
+    data: { elementId: string; direction: string; startX: number; startY: number }
+  ): void
   (e: 'rotate-start', data: { elementId: string; startX: number; startY: number }): void
 }
 
@@ -92,12 +96,13 @@ const handleFileChange = (event: Event) => {
 
   // 创建预览 URL
   const reader = new FileReader()
-  reader.onload = (e) => {
+  reader.onload = e => {
     const result = e.target?.result as string
-    // 这里需要通知父组件更新 src
-    // 暂时直接修改元素（实际应该通过事件通知父组件）
     if (result) {
-      props.element.src = result
+      emit('update:element', {
+        ...props.element,
+        src: result,
+      })
     }
   }
   reader.readAsDataURL(file)
@@ -141,10 +146,12 @@ const handleRotateStart = (event: MouseEvent) => {
     @mouseup="handleElementMouseUp"
   >
     <!-- 图片 -->
-    <img v-if="element.src" :src="element.src" :style="imageStyle" alt="" />
+    <img
+v-if="element.src" :src="element.src" :style="imageStyle" alt="" />
 
     <!-- 占位符（没有图片时） -->
-    <div v-else class="image-placeholder">
+    <div v-else
+class="image-placeholder">
       <div class="placeholder-icon">🖼️</div>
       <div class="placeholder-text">点击上传图片</div>
     </div>
@@ -159,50 +166,52 @@ const handleRotateStart = (event: MouseEvent) => {
     />
 
     <!-- 选中时的控制 -->
-    <div v-if="isSelected" class="selection-controls">
+    <div v-if="isSelected"
+class="selection-controls">
       <!-- 边框 -->
-      <div class="selection-border"></div>
+      <div class="selection-border" />
 
       <!-- 调整大小的控制点 -->
       <div
-        class="resize-handle top-left"
-        @mousedown.stop="handleResizeStart($event, 'top-left')"
-      ></div>
+class="resize-handle top-left" @mousedown.stop="handleResizeStart($event, 'top-left')"
+/>
       <div
         class="resize-handle top-center"
         @mousedown.stop="handleResizeStart($event, 'top-center')"
-      ></div>
+      />
       <div
         class="resize-handle top-right"
         @mousedown.stop="handleResizeStart($event, 'top-right')"
-      ></div>
+      />
       <div
         class="resize-handle middle-left"
         @mousedown.stop="handleResizeStart($event, 'middle-left')"
-      ></div>
+      />
       <div
         class="resize-handle middle-right"
         @mousedown.stop="handleResizeStart($event, 'middle-right')"
-      ></div>
+      />
       <div
         class="resize-handle bottom-left"
         @mousedown.stop="handleResizeStart($event, 'bottom-left')"
-      ></div>
+      />
       <div
         class="resize-handle bottom-center"
         @mousedown.stop="handleResizeStart($event, 'bottom-center')"
-      ></div>
+      />
       <div
         class="resize-handle bottom-right"
         @mousedown.stop="handleResizeStart($event, 'bottom-right')"
-      ></div>
+      />
 
       <!-- 旋转控制点 -->
-      <div class="rotate-handle" @mousedown.stop="handleRotateStart($event)"></div>
-      <div class="rotate-line"></div>
+      <div
+class="rotate-handle" @mousedown.stop="handleRotateStart($event)" />
+      <div class="rotate-line" />
 
       <!-- 上传按钮 -->
-      <div class="upload-button" @click="triggerFileSelect">更换图片</div>
+      <div
+class="upload-button" @click="triggerFileSelect">更换图片</div>
     </div>
   </div>
 </template>

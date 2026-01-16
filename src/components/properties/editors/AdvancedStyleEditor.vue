@@ -33,24 +33,16 @@ const opacity = computed({
   <div class="advanced-style-editor">
     <!-- 透明度 -->
     <div class="style-section">
-      <div class="section-title">透明度</div>
+      <div class="section-title">
+透明度
+</div>
       <div class="control-row">
         <label class="control-label">不透明度</label>
         <div class="control-group">
           <input
-            type="range"
-            v-model.number="opacity"
-            min="0"
-            max="100"
-            class="slider-input"
-          />
+v-model.number="opacity" type="range" min="0" max="100" class="slider-input" />
           <input
-            type="number"
-            v-model.number="opacity"
-            min="0"
-            max="100"
-            class="number-input"
-          />
+v-model.number="opacity" type="number" min="0" max="100" class="number-input" />
           <span class="unit">%</span>
         </div>
       </div>

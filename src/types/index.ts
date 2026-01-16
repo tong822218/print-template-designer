@@ -180,6 +180,10 @@ export interface CanvasState {
   backgroundColor: string
   elements: Element[]
   selectedElementIds: string[]
+  guides?: {
+    h: number[]
+    v: number[]
+  }
 }
 
 /**

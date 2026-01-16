@@ -13,7 +13,10 @@ interface Props {
 
 interface Emits {
   (e: 'mousedown', event: MouseEvent): void
-  (e: 'resize-start', data: { elementId: string; direction: string; startX: number; startY: number }): void
+  (
+    e: 'resize-start',
+    data: { elementId: string; direction: string; startX: number; startY: number }
+  ): void
   (e: 'rotate-start', data: { elementId: string; startX: number; startY: number }): void
 }
 
@@ -30,7 +33,7 @@ const startPoint = computed(() => ({
 
 const endPoint = computed(() => {
   // 根据旋转角度计算终点
-  const angle = (props.element.rotation || 0) * Math.PI / 180
+  const angle = ((props.element.rotation || 0) * Math.PI) / 180
   const width = props.element.width
   return {
     x: props.element.x + width * Math.cos(angle),
@@ -106,9 +109,12 @@ const lineStrokeStyle = computed(() => {
   return {
     stroke: props.element.strokeColor,
     strokeWidth: `${strokeWidth}px`,
-    strokeDasharray: props.element.strokeStyle === 'dashed' ? `${strokeWidth * 3},${strokeWidth}`
-                  : props.element.strokeStyle === 'dotted' ? `${strokeWidth},${strokeWidth}`
-                  : 'none',
+    strokeDasharray:
+      props.element.strokeStyle === 'dashed'
+        ? `${strokeWidth * 3},${strokeWidth}`
+        : props.element.strokeStyle === 'dotted'
+          ? `${strokeWidth},${strokeWidth}`
+          : 'none',
   }
 })
 
@@ -151,12 +157,14 @@ const handleMouseDown = (event: MouseEvent) => {
 </script>
 
 <template>
-  <div :style="containerStyle" class="line-element" @mousedown="handleMouseDown">
+  <div :style="containerStyle"
+class="line-element" @mousedown="handleMouseDown">
     <!-- 透明点击区域，使整条直线都容易点击 -->
-    <div class="line-hitbox"></div>
+    <div class="line-hitbox" />
 
     <!-- SVG 直线 -->
-    <svg class="line-svg" :width="containerStyle.width" :height="containerStyle.height">
+    <svg class="line-svg"
+:width="containerStyle.width" :height="containerStyle.height">
       <line
         :x1="relativeStartPoint.x"
         :y1="relativeStartPoint.y"
@@ -178,12 +186,14 @@ const handleMouseDown = (event: MouseEvent) => {
           left: `${relativeStartPoint.x}px`,
           top: `${relativeStartPoint.y}px`,
         }"
-        @mousedown.stop="emit('resize-start', {
-          elementId: element.id,
-          direction: 'start',
-          startX: $event.clientX,
-          startY: $event.clientY,
-        })"
+        @mousedown.stop="
+          emit('resize-start', {
+            elementId: element.id,
+            direction: 'start',
+            startX: $event.clientX,
+            startY: $event.clientY,
+          })
+        "
       />
 
       <!-- 终点手柄 -->
@@ -193,27 +203,38 @@ const handleMouseDown = (event: MouseEvent) => {
           left: `${relativeEndPoint.x}px`,
           top: `${relativeEndPoint.y}px`,
         }"
-        @mousedown.stop="emit('resize-start', {
-          elementId: element.id,
-          direction: 'end',
-          startX: $event.clientX,
-          startY: $event.clientY,
-        })"
+        @mousedown.stop="
+          emit('resize-start', {
+            elementId: element.id,
+            direction: 'end',
+            startX: $event.clientX,
+            startY: $event.clientY,
+          })
+        "
       />
 
       <!-- 旋转手柄 -->
       <div
         class="rotate-handle"
         :style="rotateHandleStyle"
-        @mousedown.stop="emit('rotate-start', {
-          elementId: element.id,
-          startX: $event.clientX,
-          startY: $event.clientY,
-        })"
+        @mousedown.stop="
+          emit('rotate-start', {
+            elementId: element.id,
+            startX: $event.clientX,
+            startY: $event.clientY,
+          })
+        "
       >
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
-          <path d="M3 3v5h5"></path>
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+          <path d="M3 3v5h5" />
         </svg>
       </div>
     </template>

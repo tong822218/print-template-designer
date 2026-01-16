@@ -23,9 +23,7 @@ const canvasStore = useCanvasStore()
  */
 const selectedElement = computed(() => {
   if (canvasStore.canvas.selectedElementIds.length === 0) return null
-  return canvasStore.canvas.elements.find(
-    (el) => el.id === canvasStore.canvas.selectedElementIds[0]
-  )
+  return canvasStore.canvas.elements.find(el => el.id === canvasStore.canvas.selectedElementIds[0])
 })
 
 /**
@@ -89,7 +87,7 @@ const editorComponents = computed(() => {
   if (!configs) return []
 
   // 按优先级排序
-  return configs.sort((a, b) => b.priority - a.priority).map((config) => config.component)
+  return configs.sort((a, b) => b.priority - a.priority).map(config => config.component)
 })
 
 /**
@@ -103,21 +101,32 @@ const updateProp = (key: string, value: any) => {
 
 <template>
   <div class="properties-panel">
-    <div v-if="!selectedElement" class="panel-empty">
-      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-        <circle cx="8.5" cy="8.5" r="1.5"></circle>
-        <polyline points="21 15 16 10 5 21"></polyline>
+    <div v-if="!selectedElement"
+class="panel-empty">
+      <svg
+        width="48"
+        height="48"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+      >
+        <rect
+x="3" y="3" width="18" height="18" rx="2" ry="2" />
+        <circle
+cx="8.5" cy="8.5" r="1.5" />
+        <polyline points="21 15 16 10 5 21" />
       </svg>
       <p>请选择一个元素</p>
     </div>
 
-    <div v-else class="panel-content">
+    <div v-else
+class="panel-content">
       <!-- 动态渲染所有适用的属性编辑器 -->
       <component
+        :is="EditorComponent"
         v-for="EditorComponent in editorComponents"
         :key="EditorComponent.__name || EditorComponent.name"
-        :is="EditorComponent"
         :element="selectedElement"
         :on-update="updateProp"
       />

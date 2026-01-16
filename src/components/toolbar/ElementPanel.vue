@@ -17,104 +17,134 @@ interface ElementItem {
 }
 
 // 图标组件
-const TextIcon = () => h('svg', {
-  width: '24',
-  height: '24',
-  viewBox: '0 0 24 24',
-  fill: 'none',
-  stroke: 'currentColor',
-  'stroke-width': '2'
-}, [
-  h('path', { d: 'M4 7V4h16v3' }),
-  h('path', { d: 'M9 20h6' }),
-  h('path', { d: 'M12 4v16' })
-])
+const TextIcon = () =>
+  h(
+    'svg',
+    {
+      width: '24',
+      height: '24',
+      viewBox: '0 0 24 24',
+      fill: 'none',
+      stroke: 'currentColor',
+      'stroke-width': '2',
+    },
+    [h('path', { d: 'M4 7V4h16v3' }), h('path', { d: 'M9 20h6' }), h('path', { d: 'M12 4v16' })]
+  )
 
-const ImageIcon = () => h('svg', {
-  width: '24',
-  height: '24',
-  viewBox: '0 0 24 24',
-  fill: 'none',
-  stroke: 'currentColor',
-  'stroke-width': '2'
-}, [
-  h('rect', { x: '3', y: '3', width: '18', height: '18', rx: '2', ry: '2' }),
-  h('circle', { cx: '8.5', cy: '8.5', r: '1.5' }),
-  h('polyline', { points: '21 15 16 10 5 21' })
-])
+const ImageIcon = () =>
+  h(
+    'svg',
+    {
+      width: '24',
+      height: '24',
+      viewBox: '0 0 24 24',
+      fill: 'none',
+      stroke: 'currentColor',
+      'stroke-width': '2',
+    },
+    [
+      h('rect', { x: '3', y: '3', width: '18', height: '18', rx: '2', ry: '2' }),
+      h('circle', { cx: '8.5', cy: '8.5', r: '1.5' }),
+      h('polyline', { points: '21 15 16 10 5 21' }),
+    ]
+  )
 
-const TableIcon = () => h('svg', {
-  width: '24',
-  height: '24',
-  viewBox: '0 0 24 24',
-  fill: 'none',
-  stroke: 'currentColor',
-  'stroke-width': '2'
-}, [
-  h('path', { d: 'M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4m-12 0V3m0 6v18m0-18h10m-10 18H5a2 2 0 0 1-2-2v-4m18 4v-4M3 13v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4' }),
-  h('line', { x1: '9', y1: '9', x2: '9', y2: '21' })
-])
+const TableIcon = () =>
+  h(
+    'svg',
+    {
+      width: '24',
+      height: '24',
+      viewBox: '0 0 24 24',
+      fill: 'none',
+      stroke: 'currentColor',
+      'stroke-width': '2',
+    },
+    [
+      h('path', {
+        d: 'M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4m-12 0V3m0 6v18m0-18h10m-10 18H5a2 2 0 0 1-2-2v-4m18 4v-4M3 13v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4',
+      }),
+      h('line', { x1: '9', y1: '9', x2: '9', y2: '21' }),
+    ]
+  )
 
-const RectangleIcon = () => h('svg', {
-  width: '24',
-  height: '24',
-  viewBox: '0 0 24 24',
-  fill: 'none',
-  stroke: 'currentColor',
-  'stroke-width': '2'
-}, [
-  h('rect', { x: '3', y: '3', width: '18', height: '18', rx: '2', ry: '2' })
-])
+const RectangleIcon = () =>
+  h(
+    'svg',
+    {
+      width: '24',
+      height: '24',
+      viewBox: '0 0 24 24',
+      fill: 'none',
+      stroke: 'currentColor',
+      'stroke-width': '2',
+    },
+    [h('rect', { x: '3', y: '3', width: '18', height: '18', rx: '2', ry: '2' })]
+  )
 
-const CircleIcon = () => h('svg', {
-  width: '24',
-  height: '24',
-  viewBox: '0 0 24 24',
-  fill: 'none',
-  stroke: 'currentColor',
-  'stroke-width': '2'
-}, [
-  h('circle', { cx: '12', cy: '12', r: '10' })
-])
+const CircleIcon = () =>
+  h(
+    'svg',
+    {
+      width: '24',
+      height: '24',
+      viewBox: '0 0 24 24',
+      fill: 'none',
+      stroke: 'currentColor',
+      'stroke-width': '2',
+    },
+    [h('circle', { cx: '12', cy: '12', r: '10' })]
+  )
 
-const LineIcon = () => h('svg', {
-  width: '24',
-  height: '24',
-  viewBox: '0 0 24 24',
-  fill: 'none',
-  stroke: 'currentColor',
-  'stroke-width': '2'
-}, [
-  h('line', { x1: '5', y1: '12', x2: '19', y2: '12' })
-])
+const LineIcon = () =>
+  h(
+    'svg',
+    {
+      width: '24',
+      height: '24',
+      viewBox: '0 0 24 24',
+      fill: 'none',
+      stroke: 'currentColor',
+      'stroke-width': '2',
+    },
+    [h('line', { x1: '5', y1: '12', x2: '19', y2: '12' })]
+  )
 
-const BarcodeIcon = () => h('svg', {
-  width: '24',
-  height: '24',
-  viewBox: '0 0 24 24',
-  fill: 'none',
-  stroke: 'currentColor',
-  'stroke-width': '2'
-}, [
-  h('path', { d: 'M3 5v14h18V5H3zm2 2h2v10H5V7zm4 0h2v10H9V7zm4 0h2v10h-2V7zm4 0h2v10h-2V7z' })
-])
+const BarcodeIcon = () =>
+  h(
+    'svg',
+    {
+      width: '24',
+      height: '24',
+      viewBox: '0 0 24 24',
+      fill: 'none',
+      stroke: 'currentColor',
+      'stroke-width': '2',
+    },
+    [h('path', { d: 'M3 5v14h18V5H3zm2 2h2v10H5V7zm4 0h2v10H9V7zm4 0h2v10h-2V7zm4 0h2v10h-2V7z' })]
+  )
 
-const QrCodeIcon = () => h('svg', {
-  width: '24',
-  height: '24',
-  viewBox: '0 0 24 24',
-  fill: 'none',
-  stroke: 'currentColor',
-  'stroke-width': '2'
-}, [
-  h('rect', { x: '3', y: '3', width: '7', height: '7' }),
-  h('rect', { x: '14', y: '3', width: '7', height: '7' }),
-  h('rect', { x: '14', y: '14', width: '7', height: '7' }),
-  h('rect', { x: '3', y: '14', width: '7', height: '7' }),
-  h('rect', { x: '7', y: '7', width: '2', height: '2' }),
-  h('rect', { x: '11', y: '7', width: '2', height: '2' }),
-  h('rect', { x: '7', y: '11', width: '2', height: '2' }),
-])
+const QrCodeIcon = () =>
+  h(
+    'svg',
+    {
+      width: '24',
+      height: '24',
+      viewBox: '0 0 24 24',
+      fill: 'none',
+      stroke: 'currentColor',
+      'stroke-width': '2',
+    },
+    [
+      h('rect', { x: '3', y: '3', width: '7', height: '7' }),
+      h('rect', { x: '14', y: '3', width: '7', height: '7' }),
+      h('rect', { x: '14', y: '14', width: '7', height: '7' }),
+      h('rect', { x: '3', y: '14', width: '7', height: '7' }),
+      h('rect', { x: '7', y: '7', width: '2', height: '2' }),
+      h('rect', { x: '11', y: '7', width: '2', height: '2' }),
+      h('rect', { x: '7', y: '11', width: '2', height: '2' }),
+    ]
+  )
 
 // 可用的元素列表
 const elements = ref<ElementItem[]>([
@@ -197,8 +227,12 @@ const handleDragStart = (event: DragEvent, type: ElementType) => {
           <component :is="element.icon" />
         </div>
         <div class="element-info">
-          <div class="element-label">{{ element.label }}</div>
-          <div class="element-description">{{ element.description }}</div>
+          <div class="element-label">
+            {{ element.label }}
+          </div>
+          <div class="element-description">
+            {{ element.description }}
+          </div>
         </div>
       </div>
     </div>
@@ -278,7 +312,11 @@ const handleDragStart = (event: DragEvent, type: ElementType) => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, rgba($primary-color, 0.1) 0%, rgba($primary-color, 0.05) 100%);
+  background: linear-gradient(
+    135deg,
+    rgba($primary-color, 0.1) 0%,
+    rgba($primary-color, 0.05) 100%
+  );
   border-radius: $border-radius-md;
   margin-right: $spacing-md;
   color: $primary-color;

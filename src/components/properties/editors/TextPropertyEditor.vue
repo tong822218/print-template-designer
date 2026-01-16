@@ -68,7 +68,8 @@ const verticalAlignOptions = [
         :value="element.fontFamily"
         @change="updateProp('fontFamily', ($event.target as HTMLSelectElement).value)"
       >
-        <option v-for="font in fontFamilies" :key="font.value" :value="font.value">
+        <option v-for="font in fontFamilies"
+:key="font.value" :value="font.value">
           {{ font.label }}
         </option>
       </select>
@@ -79,9 +80,9 @@ const verticalAlignOptions = [
         type="number"
         class="property-input"
         :value="element.fontSize"
-        @input="updateProp('fontSize', Number(($event.target as HTMLInputElement).value))"
         min="8"
         max="200"
+        @input="updateProp('fontSize', Number(($event.target as HTMLInputElement).value))"
       />
     </div>
     <div class="property-row">
@@ -125,7 +126,8 @@ const verticalAlignOptions = [
         :value="element.textAlign"
         @change="updateProp('textAlign', ($event.target as HTMLSelectElement).value)"
       >
-        <option v-for="align in textAlignOptions" :key="align.value" :value="align.value">
+        <option v-for="align in textAlignOptions"
+:key="align.value" :value="align.value">
           {{ align.label }}
         </option>
       </select>
@@ -137,7 +139,8 @@ const verticalAlignOptions = [
         :value="element.verticalAlign"
         @change="updateProp('verticalAlign', ($event.target as HTMLSelectElement).value)"
       >
-        <option v-for="align in verticalAlignOptions" :key="align.value" :value="align.value">
+        <option v-for="align in verticalAlignOptions"
+:key="align.value" :value="align.value">
           {{ align.label }}
         </option>
       </select>

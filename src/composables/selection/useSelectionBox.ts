@@ -106,7 +106,7 @@ export function useSelectionBox(
 
     // 找出所有与框选区域相交的元素
     const selectedIds: string[] = []
-    elements.forEach((element) => {
+    elements.forEach(element => {
       if (isElementInSelection(element, x, y, width, height)) {
         selectedIds.push(element.id)
       }

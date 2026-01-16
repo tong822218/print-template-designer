@@ -5,7 +5,16 @@
 import { defineStore } from 'pinia'
 import type { CanvasState, Element, HistoryState } from '@/types'
 import { ElementType } from '@/types'
-import type { TextElement, ImageElement, RectangleElement, CircleElement, TableElement, LineElement, BarcodeElement, QrCodeElement } from '@/types'
+import type {
+  TextElement,
+  ImageElement,
+  RectangleElement,
+  CircleElement,
+  TableElement,
+  LineElement,
+  BarcodeElement,
+  QrCodeElement,
+} from '@/types'
 
 const defaultCanvasState: CanvasState = {
   width: 794, // A4 宽度 (96 DPI)
@@ -13,6 +22,7 @@ const defaultCanvasState: CanvasState = {
   backgroundColor: '#ffffff',
   elements: [],
   selectedElementIds: [],
+  guides: { h: [], v: [] },
 }
 
 export const useCanvasStore = defineStore('canvas', {
@@ -35,9 +45,7 @@ export const useCanvasStore = defineStore('canvas', {
      * 获取选中的元素
      */
     selectedElements(): Element[] {
-      return this.present.elements.filter((el) =>
-        this.present.selectedElementIds.includes(el.id)
-      )
+      return this.present.elements.filter(el => this.present.selectedElementIds.includes(el.id))
     },
 
     /**
@@ -105,6 +113,14 @@ export const useCanvasStore = defineStore('canvas', {
     },
 
     /**
+     * 更新辅助线
+     */
+    updateGuides(guides: { h: number[]; v: number[] }) {
+      this.saveToHistory()
+      this.present.guides = guides
+    },
+
+    /**
      * 添加元素到画布
      */
     addElement(element: Element) {
@@ -112,7 +128,7 @@ export const useCanvasStore = defineStore('canvas', {
 
       // 自动分配 zIndex
       if (element.zIndex === undefined) {
-        const maxZIndex = Math.max(0, ...this.present.elements.map((el) => el.zIndex || 0))
+        const maxZIndex = Math.max(0, ...this.present.elements.map(el => el.zIndex || 0))
         element.zIndex = maxZIndex + 1
       }
 
@@ -126,7 +142,7 @@ export const useCanvasStore = defineStore('canvas', {
     deleteSelectedElements() {
       this.saveToHistory()
       this.present.elements = this.present.elements.filter(
-        (el) => !this.present.selectedElementIds.includes(el.id)
+        el => !this.present.selectedElementIds.includes(el.id)
       )
       this.present.selectedElementIds = []
     },
@@ -137,14 +153,19 @@ export const useCanvasStore = defineStore('canvas', {
      */
     updateElement(id: string, updates: Partial<Element>, skipAutoPosition = false) {
       this.saveToHistory()
-      const index = this.present.elements.findIndex((el) => el.id === id)
+      const index = this.present.elements.findIndex(el => el.id === id)
       if (index !== -1) {
         const element = this.present.elements[index]
 
         // 对于直线元素，如果更新了旋转角度且不是拖动旋转，需要调整起点位置以保持中点不变
-        if (!skipAutoPosition && element.type === ElementType.LINE && updates.rotation !== undefined && updates.rotation !== element.rotation) {
-          const oldAngle = (element.rotation || 0) * Math.PI / 180
-          const newAngle = updates.rotation * Math.PI / 180
+        if (
+          !skipAutoPosition &&
+          element.type === ElementType.LINE &&
+          updates.rotation !== undefined &&
+          updates.rotation !== element.rotation
+        ) {
+          const oldAngle = ((element.rotation || 0) * Math.PI) / 180
+          const newAngle = (updates.rotation * Math.PI) / 180
           const width = element.width
 
           // 计算当前的中点
@@ -301,7 +322,7 @@ export const useCanvasStore = defineStore('canvas', {
         x,
         y,
         width: 200,
-        height: 2,  // 线条粗细
+        height: 2, // 线条粗细
         rotation: 0,
         strokeColor: '#000000',
         strokeStyle: 'solid',
@@ -362,12 +383,12 @@ export const useCanvasStore = defineStore('canvas', {
       if (this.present.selectedElementIds.length === 0) return
 
       // 查找选中的元素
-      const selectedElements = this.present.elements.filter((el) =>
+      const selectedElements = this.present.elements.filter(el =>
         this.present.selectedElementIds.includes(el.id)
       )
 
       // 深拷贝元素到剪贴板
-      this.clipboard = selectedElements.map((el) => ({ ...el }))
+      this.clipboard = selectedElements.map(el => ({ ...el }))
     },
 
     /**
@@ -380,7 +401,7 @@ export const useCanvasStore = defineStore('canvas', {
       const newElementIds: string[] = []
 
       // 粘贴所有剪贴板中的元素
-      this.clipboard.forEach((element) => {
+      this.clipboard.forEach(element => {
         // 创建新元素，ID 和位置偏移
         const newElement = {
           ...element,
