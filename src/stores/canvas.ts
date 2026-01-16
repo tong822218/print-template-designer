@@ -133,15 +133,42 @@ export const useCanvasStore = defineStore('canvas', {
 
     /**
      * 更新元素属性
+     * @param skipAutoPosition 如果为 true，跳过直线元素的自动位置调整（用于拖动旋转时）
      */
-    updateElement(id: string, updates: Partial<Element>) {
+    updateElement(id: string, updates: Partial<Element>, skipAutoPosition = false) {
       this.saveToHistory()
       const index = this.present.elements.findIndex((el) => el.id === id)
       if (index !== -1) {
-        this.present.elements[index] = {
-          ...this.present.elements[index],
-          ...updates,
-        } as Element
+        const element = this.present.elements[index]
+
+        // 对于直线元素，如果更新了旋转角度且不是拖动旋转，需要调整起点位置以保持中点不变
+        if (!skipAutoPosition && element.type === ElementType.LINE && updates.rotation !== undefined && updates.rotation !== element.rotation) {
+          const oldAngle = (element.rotation || 0) * Math.PI / 180
+          const newAngle = updates.rotation * Math.PI / 180
+          const width = element.width
+
+          // 计算当前的中点
+          const oldEndX = element.x + width * Math.cos(oldAngle)
+          const oldEndY = element.y + width * Math.sin(oldAngle)
+          const centerX = (element.x + oldEndX) / 2
+          const centerY = (element.y + oldEndY) / 2
+
+          // 计算新的起点，使得中点保持不变
+          const newX = centerX - (width / 2) * Math.cos(newAngle)
+          const newY = centerY - (width / 2) * Math.sin(newAngle)
+
+          // 创建一个新对象以确保 Vue 的响应式系统能正确追踪变化
+          this.present.elements[index] = {
+            ...element,
+            ...updates,
+            x: newX,
+            y: newY,
+          } as Element
+        } else {
+          // 创建一个新对象以确保 Vue 的响应式系统能正确追踪变化
+          // 使用展开运算符合并现有属性和更新
+          this.present.elements[index] = { ...this.present.elements[index], ...updates } as Element
+        }
       }
     },
 
@@ -274,15 +301,10 @@ export const useCanvasStore = defineStore('canvas', {
         x,
         y,
         width: 200,
-        height: 2,
+        height: 2,  // 线条粗细
         rotation: 0,
         strokeColor: '#000000',
-        strokeWidth: 2,
         strokeStyle: 'solid',
-        startX: x,
-        startY: y,
-        endX: x + 200,
-        endY: y,
       }
       this.addElement(lineElement)
     },

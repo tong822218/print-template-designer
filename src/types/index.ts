@@ -122,16 +122,12 @@ export interface CircleElement extends DesignerElement {
 
 /**
  * 直线元素属性
+ * 使用 x, y 作为起点，width 作为长度，height 作为线条粗细，rotation 作为旋转角度
  */
 export interface LineElement extends DesignerElement {
   type: ElementType.LINE
   strokeColor: string
-  strokeWidth: number
   strokeStyle: 'solid' | 'dashed' | 'dotted'
-  startX: number
-  startY: number
-  endX: number
-  endY: number
 }
 
 /**

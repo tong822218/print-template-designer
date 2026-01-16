@@ -8,7 +8,6 @@ import { useCanvasStore } from '@/stores/canvas'
 import { useAppStore } from '@/stores/app'
 import { ElementType } from '@/types'
 import type { Element } from '@/types'
-import type { LineElement as LineElementType } from '@/types'
 import TextElement from './elements/TextElement.vue'
 import ImageElement from './elements/ImageElement.vue'
 import RectangleElement from './elements/RectangleElement.vue'
@@ -54,10 +53,8 @@ const resizeStartSize = ref({
   height: 0,
   x: 0,
   y: 0,
-  startX: 0,
-  startY: 0,
-  endX: 0,
-  endY: 0,
+  directionX: 0,  // 直线方向的单位向量X
+  directionY: 0,  // 直线方向的单位向量Y
 })
 const resizeStartPos = ref({ x: 0, y: 0 })
 
@@ -185,30 +182,13 @@ const handleResizeStart = (data: {
   resizeElementId.value = data.elementId
   resizeDirection.value = data.direction
 
-  // 检查是否是直线元素
-  if (element.type === ElementType.LINE) {
-    const lineElement = element as LineElementType
-    resizeStartSize.value = {
-      width: element.width,
-      height: element.height,
-      x: element.x,
-      y: element.y,
-      startX: lineElement.startX || 0,
-      startY: lineElement.startY || 0,
-      endX: lineElement.endX || 0,
-      endY: lineElement.endY || 0,
-    }
-  } else {
-    resizeStartSize.value = {
-      width: element.width,
-      height: element.height,
-      x: element.x,
-      y: element.y,
-      startX: 0,
-      startY: 0,
-      endX: 0,
-      endY: 0,
-    }
+  resizeStartSize.value = {
+    width: element.width,
+    height: element.height,
+    x: element.x,
+    y: element.y,
+    directionX: 0,
+    directionY: 0,
   }
 
   resizeStartPos.value = { x: data.startX, y: data.startY }
@@ -272,35 +252,11 @@ const handleMouseMove = (event: MouseEvent) => {
     const newX = event.clientX / appStore.zoomScale - dragOffset.value.x
     const newY = event.clientY / appStore.zoomScale - dragOffset.value.y
 
-    const element = canvasStore.canvas.elements.find((el) => el.id === dragElementId.value)
-
-    // 检查是否是直线元素
-    if (element?.type === ElementType.LINE) {
-      // 直线元素需要同时更新端点坐标
-      const deltaX = newX - element.x
-      const deltaY = newY - element.y
-
-      const lineElement = element as LineElementType
-      const lineUpdates: Partial<LineElementType> = {
-        x: newX,
-        y: newY,
-        startX: (lineElement.startX || 0) + deltaX,
-        startY: (lineElement.startY || 0) + deltaY,
-        endX: (lineElement.endX || 0) + deltaX,
-        endY: (lineElement.endY || 0) + deltaY,
-      }
-
-      // 将 LineElementType 的更新合并到 Element 类型
-      const updates: Partial<Element> = {}
-      Object.assign(updates, lineUpdates)
-      canvasStore.updateElement(dragElementId.value, updates)
-    } else {
-      // 常规元素只更新位置
-      canvasStore.updateElement(dragElementId.value, {
-        x: newX,
-        y: newY,
-      })
-    }
+    // 所有元素（包括直线）都使用相同的方式更新位置
+    canvasStore.updateElement(dragElementId.value, {
+      x: newX,
+      y: newY,
+    })
   }
 
   // 处理调整大小
@@ -315,60 +271,31 @@ const handleMouseMove = (event: MouseEvent) => {
     // 检查是否是直线元素
     const element = canvasStore.canvas.elements.find((el) => el.id === resizeElementId.value)
     if (element?.type === ElementType.LINE) {
-      // 直线元素使用 startX/startY 和 endX/endY
-      const lineUpdates: Partial<LineElementType> = {}
+      // 直线元素：改变长度或位置
+      const startWidth = resizeStartSize.value.width
 
-      // 计算直线的方向单位向量
-      const startStartX = resizeStartSize.value.startX || 0
-      const startStartY = resizeStartSize.value.startY || 0
-      const startEndX = resizeStartSize.value.endX || 0
-      const startEndY = resizeStartSize.value.endY || 0
-
-      // 计算直线方向
-      let dirX: number, dirY: number
-
-      if (direction === 'start') {
-        // 拖动起点，固定点在终点
-        dirX = startStartX - startEndX
-        dirY = startStartY - startEndY
-      } else {
-        // 拖动终点，固定点在起点
-        dirX = startEndX - startStartX
-        dirY = startEndY - startStartY
-      }
-
-      // 归一化方向向量
-      const length = Math.sqrt(dirX * dirX + dirY * dirY)
-      if (length > 0) {
-        dirX /= length
-        dirY /= length
-      }
+      // 计算直线方向的单位向量
+      const angle = (element.rotation || 0) * Math.PI / 180
+      const dirX = Math.cos(angle)
+      const dirY = Math.sin(angle)
 
       // 将鼠标移动投影到直线方向上
       const projection = deltaX * dirX + deltaY * dirY
 
-      // 计算新的端点坐标
       if (direction === 'start') {
-        lineUpdates.startX = startStartX + projection * dirX
-        lineUpdates.startY = startStartY + projection * dirY
+        // 拖动起点：移动起点，终点保持不变
+        // 新的起点 = 旧的起点 - 投影 * 方向向量
+        const newX = element.x - projection * dirX
+        const newY = element.y - projection * dirY
+        const newWidth = startWidth + projection
+
+        updates.x = newX
+        updates.y = newY
+        updates.width = Math.max(10, newWidth) // 最小长度10
       } else {
-        lineUpdates.endX = startEndX + projection * dirX
-        lineUpdates.endY = startEndY + projection * dirY
+        // 拖动终点：起点不变，只改变长度
+        updates.width = Math.max(10, startWidth + projection)
       }
-
-      // 计算更新后的端点坐标
-      const newStartX = direction === 'start' ? (lineUpdates.startX || 0) : startStartX
-      const newStartY = direction === 'start' ? (lineUpdates.startY || 0) : startStartY
-      const newEndX = direction === 'end' ? (lineUpdates.endX || 0) : startEndX
-      const newEndY = direction === 'end' ? (lineUpdates.endY || 0) : startEndY
-
-      // 更新直线的边界框
-      lineUpdates.x = Math.min(newStartX, newEndX)
-      lineUpdates.y = Math.min(newStartY, newEndY)
-      lineUpdates.width = Math.abs(newEndX - newStartX)
-      lineUpdates.height = Math.abs(newEndY - newStartY)
-
-      Object.assign(updates, lineUpdates)
     } else {
       // 常规元素调整大小
       // 根据方向调整大小和位置
@@ -402,11 +329,26 @@ const handleMouseMove = (event: MouseEvent) => {
     let centerX: number
     let centerY: number
 
-    // 直线元素使用端点中点作为旋转中心
+    // 直线元素使用旋转按钮的位置作为旋转中心
     if (element.type === ElementType.LINE) {
-      const lineElement = element as LineElementType
-      centerX = ((lineElement.startX || 0) + (lineElement.endX || 0)) / 2
-      centerY = ((lineElement.startY || 0) + (lineElement.endY || 0)) / 2
+      // 计算起点和终点
+      const startRotation = element.rotation || 0
+      const angle = startRotation * Math.PI / 180
+      const endX = element.x + element.width * Math.cos(angle)
+      const endY = element.y + element.width * Math.sin(angle)
+
+      // 直线中点
+      const lineCenterX = (element.x + endX) / 2
+      const lineCenterY = (element.y + endY) / 2
+
+      // 旋转按钮在直线中点上方30px的位置，沿直线方向向上
+      // 向量方向：沿直线的反方向（向上）
+      const dirX = Math.cos(angle)
+      const dirY = Math.sin(angle)
+
+      // 旋转按钮位置 = 中点 - 30px * 方向向量
+      centerX = lineCenterX - 30 * dirX
+      centerY = lineCenterY - 30 * dirY
     } else {
       centerX = element.x + element.width / 2
       centerY = element.y + element.height / 2
@@ -417,12 +359,48 @@ const handleMouseMove = (event: MouseEvent) => {
     const mouseY = (event.clientY - rect.top) / appStore.zoomScale
 
     const currentAngle = Math.atan2(mouseY - centerY, mouseX - centerX)
-    let rotation = rotateStartRotation.value + ((currentAngle - rotateStartAngle.value) * 180) / Math.PI
+    let newRotation = rotateStartRotation.value + ((currentAngle - rotateStartAngle.value) * 180) / Math.PI
 
     // 标准化角度到 0-360
-    rotation = ((rotation % 360) + 360) % 360
+    newRotation = ((newRotation % 360) + 360) % 360
 
-    canvasStore.updateElement(rotateElementId.value, { rotation })
+    // 对于直线元素，需要调整起点位置以保持旋转中心不变
+    if (element.type === ElementType.LINE) {
+      const oldAngle = (element.rotation || 0) * Math.PI / 180
+      const newAngle = newRotation * Math.PI / 180
+      const width = element.width
+
+      // 计算当前的中心点（旋转前的中点）
+      const oldEndX = element.x + width * Math.cos(oldAngle)
+      const oldEndY = element.y + width * Math.sin(oldAngle)
+      const oldLineCenterX = (element.x + oldEndX) / 2
+      const oldLineCenterY = (element.y + oldEndY) / 2
+
+      // 旋转按钮位置（旋转中心）
+      const oldDirX = Math.cos(oldAngle)
+      const oldDirY = Math.sin(oldAngle)
+      const rotateCenterX = oldLineCenterX - 30 * oldDirX
+      const rotateCenterY = oldLineCenterY - 30 * oldDirY
+
+      // 计算新的直线中点，使得旋转按钮位置保持不变
+      // 新的直线中点 = 旋转中心 + 30px * 新方向
+      const newDirX = Math.cos(newAngle)
+      const newDirY = Math.sin(newAngle)
+      const newLineCenterX = rotateCenterX + 30 * newDirX
+      const newLineCenterY = rotateCenterY + 30 * newDirY
+
+      // 计算新的起点，使得新的中点保持在计算的位置
+      const newX = newLineCenterX - (width / 2) * Math.cos(newAngle)
+      const newY = newLineCenterY - (width / 2) * Math.sin(newAngle)
+
+      canvasStore.updateElement(rotateElementId.value, {
+        rotation: newRotation,
+        x: newX,
+        y: newY,
+      }, true) // skipAutoPosition = true，避免重复调整位置
+    } else {
+      canvasStore.updateElement(rotateElementId.value, { rotation: newRotation })
+    }
   }
 }
 

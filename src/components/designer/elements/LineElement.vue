@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * 直线元素组件
- * 使用端点坐标系统，支持拖拽和调整大小
+ * 使用 x, y 作为起点，width 作为长度，height 作为线条粗细，rotation 作为旋转角度
  */
 import { computed } from 'vue'
 import type { LineElement } from '@/types'
@@ -21,30 +21,39 @@ const props = defineProps<Props>()
 const emit = defineEmits<Emits>()
 
 /**
+ * 计算起点和终点坐标
+ */
+const startPoint = computed(() => ({
+  x: props.element.x,
+  y: props.element.y,
+}))
+
+const endPoint = computed(() => {
+  // 根据旋转角度计算终点
+  const angle = (props.element.rotation || 0) * Math.PI / 180
+  const width = props.element.width
+  return {
+    x: props.element.x + width * Math.cos(angle),
+    y: props.element.y + width * Math.sin(angle),
+  }
+})
+
+/**
  * 计算容器的位置和大小
  * 容器应该包含整个直线，包括两个端点
  */
 const containerStyle = computed(() => {
-  const startX = props.element.startX || 0
-  const startY = props.element.startY || 0
-  const endX = props.element.endX || 0
-  const endY = props.element.endY || 0
+  const start = startPoint.value
+  const end = endPoint.value
 
   // 计算包含两个端点的矩形区域
-  const minX = Math.min(startX, endX)
-  const minY = Math.min(startY, endY)
-  const maxX = Math.max(startX, endX)
-  const maxY = Math.max(startY, endY)
+  const minX = Math.min(start.x, end.x)
+  const minY = Math.min(start.y, end.y)
+  const maxX = Math.max(start.x, end.x)
+  const maxY = Math.max(start.y, end.y)
 
-  // 添加一些padding确保手柄完全可见
+  // 添加padding确保手柄完全可见
   const padding = 10
-
-  // 计算容器中心
-  const containerCenterX = (minX + maxX) / 2
-  const containerCenterY = (minY + maxY) / 2
-
-  // 计算旋转角度
-  const rotation = props.element.rotation || 0
 
   return {
     position: 'absolute' as const,
@@ -54,57 +63,81 @@ const containerStyle = computed(() => {
     height: `${maxY - minY + padding * 2}px`,
     pointerEvents: 'auto' as const,
     cursor: 'move',
-    transform: `rotate(${rotation}deg)`,
-    transformOrigin: `${containerCenterX - (minX - padding)}px ${containerCenterY - (minY - padding)}px`,
+    opacity: (props.element.opacity ?? 100) / 100,
   }
 })
 
 /**
  * 计算相对于容器的端点坐标
  */
-const startPoint = computed(() => {
-  const startX = props.element.startX || 0
-  const startY = props.element.startY || 0
-  const endX = props.element.endX || 0
-  const endY = props.element.endY || 0
+const relativeStartPoint = computed(() => {
+  const start = startPoint.value
+  const end = endPoint.value
 
-  const minX = Math.min(startX, endX)
-  const minY = Math.min(startY, endY)
+  const minX = Math.min(start.x, end.x)
+  const minY = Math.min(start.y, end.y)
   const padding = 10
 
   return {
-    x: startX - minX + padding,
-    y: startY - minY + padding,
+    x: start.x - minX + padding,
+    y: start.y - minY + padding,
   }
 })
 
-const endPoint = computed(() => {
-  const startX = props.element.startX || 0
-  const startY = props.element.startY || 0
-  const endX = props.element.endX || 0
-  const endY = props.element.endY || 0
+const relativeEndPoint = computed(() => {
+  const start = startPoint.value
+  const end = endPoint.value
 
-  const minX = Math.min(startX, endX)
-  const minY = Math.min(startY, endY)
+  const minX = Math.min(start.x, end.x)
+  const minY = Math.min(start.y, end.y)
   const padding = 10
 
   return {
-    x: endX - minX + padding,
-    y: endY - minY + padding,
+    x: end.x - minX + padding,
+    y: end.y - minY + padding,
   }
 })
 
 /**
  * 直线样式
  */
-const strokeStyle = computed(() => {
-  const { strokeColor, strokeWidth, strokeStyle } = props.element
+const lineStrokeStyle = computed(() => {
+  const strokeWidth = Math.max(1, props.element.height) // 使用 height 作为线条粗细
   return {
-    stroke: strokeColor,
-    strokeWidth: strokeWidth,
-    strokeDasharray: strokeStyle === 'dashed' ? `${strokeWidth * 3},${strokeWidth}`
-                  : strokeStyle === 'dotted' ? `${strokeWidth},${strokeWidth}`
+    stroke: props.element.strokeColor,
+    strokeWidth: `${strokeWidth}px`,
+    strokeDasharray: props.element.strokeStyle === 'dashed' ? `${strokeWidth * 3},${strokeWidth}`
+                  : props.element.strokeStyle === 'dotted' ? `${strokeWidth},${strokeWidth}`
                   : 'none',
+  }
+})
+
+/**
+ * 计算旋转按钮的位置和旋转
+ * 旋转按钮应该在直线中点上方，并跟随直线旋转
+ */
+const rotateHandleStyle = computed(() => {
+  const start = startPoint.value
+  const end = endPoint.value
+
+  // 计算直线中点
+  const centerX = (start.x + end.x) / 2
+  const centerY = (start.y + end.y) / 2
+
+  // 计算中点相对于容器的位置
+  const minX = Math.min(start.x, end.x)
+  const minY = Math.min(start.y, end.y)
+  const padding = 10
+  const relativeCenterX = centerX - minX + padding
+  const relativeCenterY = centerY - minY + padding
+
+  // 旋转角度
+  const rotation = props.element.rotation || 0
+
+  return {
+    left: `${relativeCenterX}px`,
+    top: `${relativeCenterY}px`,
+    transform: `translate(-50%, -50%) rotate(${rotation}deg) translateY(-30px)`,
   }
 })
 
@@ -125,11 +158,13 @@ const handleMouseDown = (event: MouseEvent) => {
     <!-- SVG 直线 -->
     <svg class="line-svg" :width="containerStyle.width" :height="containerStyle.height">
       <line
-        :x1="startPoint.x"
-        :y1="startPoint.y"
-        :x2="endPoint.x"
-        :y2="endPoint.y"
-        v-bind="strokeStyle"
+        :x1="relativeStartPoint.x"
+        :y1="relativeStartPoint.y"
+        :x2="relativeEndPoint.x"
+        :y2="relativeEndPoint.y"
+        :stroke="lineStrokeStyle.stroke"
+        :stroke-width="lineStrokeStyle.strokeWidth"
+        :stroke-dasharray="lineStrokeStyle.strokeDasharray"
         stroke-linecap="round"
       />
     </svg>
@@ -140,8 +175,8 @@ const handleMouseDown = (event: MouseEvent) => {
       <div
         class="endpoint-handle start-point"
         :style="{
-          left: `${startPoint.x}px`,
-          top: `${startPoint.y}px`,
+          left: `${relativeStartPoint.x}px`,
+          top: `${relativeStartPoint.y}px`,
         }"
         @mousedown.stop="emit('resize-start', {
           elementId: element.id,
@@ -155,8 +190,8 @@ const handleMouseDown = (event: MouseEvent) => {
       <div
         class="endpoint-handle end-point"
         :style="{
-          left: `${endPoint.x}px`,
-          top: `${endPoint.y}px`,
+          left: `${relativeEndPoint.x}px`,
+          top: `${relativeEndPoint.y}px`,
         }"
         @mousedown.stop="emit('resize-start', {
           elementId: element.id,
@@ -169,6 +204,7 @@ const handleMouseDown = (event: MouseEvent) => {
       <!-- 旋转手柄 -->
       <div
         class="rotate-handle"
+        :style="rotateHandleStyle"
         @mousedown.stop="emit('rotate-start', {
           elementId: element.id,
           startX: $event.clientX,
@@ -231,9 +267,6 @@ const handleMouseDown = (event: MouseEvent) => {
 
 .rotate-handle {
   position: absolute;
-  top: -30px;
-  left: 50%;
-  transform: translateX(-50%);
   width: 24px;
   height: 24px;
   background-color: #fff;

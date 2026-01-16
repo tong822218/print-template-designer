@@ -49,17 +49,6 @@ const strokeStyleOptions = [
       </div>
     </div>
     <div class="property-row">
-      <label class="property-label">线条宽度</label>
-      <input
-        type="number"
-        class="property-input"
-        :value="element.strokeWidth"
-        @input="updateProp('strokeWidth', Number(($event.target as HTMLInputElement).value))"
-        min="1"
-        max="20"
-      />
-    </div>
-    <div class="property-row">
       <label class="property-label">线条样式</label>
       <select
         class="property-select"
@@ -74,42 +63,6 @@ const strokeStyleOptions = [
           {{ style.label }}
         </option>
       </select>
-    </div>
-    <div class="property-row">
-      <label class="property-label">起点X</label>
-      <input
-        type="number"
-        class="property-input"
-        :value="Math.round(element.startX)"
-        @input="updateProp('startX', Number(($event.target as HTMLInputElement).value))"
-      />
-    </div>
-    <div class="property-row">
-      <label class="property-label">起点Y</label>
-      <input
-        type="number"
-        class="property-input"
-        :value="Math.round(element.startY)"
-        @input="updateProp('startY', Number(($event.target as HTMLInputElement).value))"
-      />
-    </div>
-    <div class="property-row">
-      <label class="property-label">终点X</label>
-      <input
-        type="number"
-        class="property-input"
-        :value="Math.round(element.endX)"
-        @input="updateProp('endX', Number(($event.target as HTMLInputElement).value))"
-      />
-    </div>
-    <div class="property-row">
-      <label class="property-label">终点Y</label>
-      <input
-        type="number"
-        class="property-input"
-        :value="Math.round(element.endY)"
-        @input="updateProp('endY', Number(($event.target as HTMLInputElement).value))"
-      />
     </div>
   </div>
 </template>
