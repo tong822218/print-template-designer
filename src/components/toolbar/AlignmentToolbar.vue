@@ -69,8 +69,10 @@ const alignButtons = [
           :title="btn.label"
           @click="handleAlign(btn.type)"
         >
-          <svg viewBox="0 0 24 24"
-fill="none" stroke="currentColor" stroke-width="2">
+          <svg
+viewBox="0 0 24 24" fill="none"
+stroke="currentColor" stroke-width="2"
+>
             <path :d="btn.icon" />
           </svg>
         </button>

@@ -51,8 +51,10 @@ const formatOptions = [
         :value="element.format"
         @change="updateProp('format', ($event.target as HTMLSelectElement).value)"
       >
-        <option v-for="format in formatOptions"
-:key="format.value" :value="format.value">
+        <option
+v-for="format in formatOptions" :key="format.value"
+:value="format.value"
+>
           {{ format.label }}
         </option>
       </select>

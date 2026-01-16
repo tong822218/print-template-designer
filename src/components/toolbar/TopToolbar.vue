@@ -230,8 +230,10 @@ const onPresetChange = () => {
     </div>
 
     <div class="toolbar-right">
-      <button class="toolbar-btn"
-:disabled="!canUndo" title="撤销 (Ctrl+Z)" @click="handleUndo">
+      <button
+class="toolbar-btn" :disabled="!canUndo"
+title="撤销 (Ctrl+Z)" @click="handleUndo"
+>
         <svg
           width="16"
           height="16"
@@ -268,8 +270,9 @@ const onPresetChange = () => {
 
       <div class="toolbar-divider" />
 
-      <button class="toolbar-btn"
-@click="handleSave">
+      <button
+class="toolbar-btn" @click="handleSave"
+>
         <svg
           width="16"
           height="16"
@@ -310,8 +313,9 @@ const onPresetChange = () => {
         <span>标尺</span>
       </button>
 
-      <button class="toolbar-btn"
-@click="handleLoad">
+      <button
+class="toolbar-btn" @click="handleLoad"
+>
         <svg
           width="16"
           height="16"
@@ -328,8 +332,9 @@ x1="12" y1="15" x2="12" y2="3" />
         <span>加载</span>
       </button>
 
-      <button class="toolbar-btn"
-@click="showAdjustSizeDialog">
+      <button
+class="toolbar-btn" @click="showAdjustSizeDialog"
+>
         <svg
           width="16"
           height="16"
@@ -346,8 +351,9 @@ x1="9" y1="3" x2="9" y2="21" />
         <span>调整画布大小</span>
       </button>
 
-      <button class="toolbar-btn"
-@click="showExportOptions">
+      <button
+class="toolbar-btn" @click="showExportOptions"
+>
         <svg
           width="16"
           height="16"
@@ -364,8 +370,9 @@ x1="12" y1="15" x2="12" y2="3" />
         <span>导出</span>
       </button>
 
-      <button class="toolbar-btn"
-@click="handlePreview">
+      <button
+class="toolbar-btn" @click="handlePreview"
+>
         <svg
           width="16"
           height="16"
@@ -381,8 +388,9 @@ cx="12" cy="12" r="3" />
         <span>预览</span>
       </button>
 
-      <button class="toolbar-btn"
-@click="handleTemplates">
+      <button
+class="toolbar-btn" @click="handleTemplates"
+>
         <svg
           width="16"
           height="16"
@@ -402,8 +410,10 @@ x1="16" y1="17" x2="8" y2="17" />
         <span>模板管理</span>
       </button>
 
-      <button class="toolbar-btn"
-@click="showShortcutsHelp" title="快捷键帮助 (Ctrl+/)">
+      <button
+class="toolbar-btn" @click="showShortcutsHelp"
+title="快捷键帮助 (Ctrl+/)"
+>
         <svg
           width="16"
           height="16"
@@ -458,8 +468,10 @@ x1="12" y1="17" x2="12.01" y2="17" />
 
   <!-- 导出对话框 -->
   <Teleport to="body">
-    <div v-if="showExportDialog"
-class="dialog-overlay" @click.self="showExportDialog = false">
+    <div
+v-if="showExportDialog" class="dialog-overlay"
+@click.self="showExportDialog = false"
+>
       <div class="dialog-content">
         <div class="dialog-header">
           <h2>导出模板</h2>
@@ -555,8 +567,10 @@ x1="12" y1="8" x2="12.01" y2="8" />
           >
             取消
           </button>
-          <button class="btn btn-primary"
-@click="handleExport" :disabled="isExporting">
+          <button
+class="btn btn-primary" @click="handleExport"
+:disabled="isExporting"
+>
             {{ isExporting ? '导出中...' : '导出' }}
           </button>
         </div>
@@ -566,8 +580,10 @@ x1="12" y1="8" x2="12.01" y2="8" />
 
   <!-- 调整画布大小对话框 -->
   <Teleport to="body">
-    <div v-if="showSizeDialog"
-class="dialog-overlay" @click.self="showSizeDialog = false">
+    <div
+v-if="showSizeDialog" class="dialog-overlay"
+@click.self="showSizeDialog = false"
+>
       <div class="dialog-content">
         <div class="dialog-header">
           <h2>调整画布大小</h2>
@@ -578,10 +594,14 @@ class="close-btn" @click="showSizeDialog = false">×</button>
         <div class="dialog-body">
           <div class="form-group">
             <label class="form-label">预设纸张</label>
-            <select v-model="selectedPreset"
-class="form-select" @change="onPresetChange">
-              <option v-for="paper in presetPapers"
-:key="paper.name" :value="paper.name">
+            <select
+v-model="selectedPreset" class="form-select"
+@change="onPresetChange"
+>
+              <option
+v-for="paper in presetPapers" :key="paper.name"
+:value="paper.name"
+>
                 {{ paper.name }} ({{ paper.width }} x {{ paper.height }} px)
               </option>
               <option value="custom">自定义</option>

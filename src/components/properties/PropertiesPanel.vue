@@ -101,8 +101,9 @@ const updateProp = (key: string, value: any) => {
 
 <template>
   <div class="properties-panel">
-    <div v-if="!selectedElement"
-class="panel-empty">
+    <div
+v-if="!selectedElement" class="panel-empty"
+>
       <svg
         width="48"
         height="48"
@@ -120,8 +121,9 @@ cx="8.5" cy="8.5" r="1.5" />
       <p>请选择一个元素</p>
     </div>
 
-    <div v-else
-class="panel-content">
+    <div
+v-else class="panel-content"
+>
       <!-- 动态渲染所有适用的属性编辑器 -->
       <component
         :is="EditorComponent"

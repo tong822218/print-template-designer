@@ -98,7 +98,8 @@ const updateProp = (key: string, value: any) => {
         <span class="slider" />
       </label>
     </div>
-    <div v-if="element.headerRow" class="property-row">
+    <div v-if="element.headerRow"
+class="property-row">
       <label class="property-label">表头背景色</label>
       <div class="color-picker-wrapper">
         <input
@@ -126,7 +127,8 @@ const updateProp = (key: string, value: any) => {
         <span class="slider" />
       </label>
     </div>
-    <div v-if="element.zebraStriping" class="property-row">
+    <div v-if="element.zebraStriping"
+class="property-row">
       <label class="property-label">斑马纹颜色</label>
       <div class="color-picker-wrapper">
         <input

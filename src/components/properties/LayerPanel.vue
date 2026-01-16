@@ -152,8 +152,10 @@ const canMoveDown = (index: number) => {
       >
         <!-- 元素图标 -->
         <div class="layer-icon">
-          <svg viewBox="0 0 24 24"
-fill="none" stroke="currentColor" stroke-width="2">
+          <svg
+viewBox="0 0 24 24" fill="none"
+stroke="currentColor" stroke-width="2"
+>
             <path :d="getElementIcon(element.type)" />
           </svg>
         </div>
@@ -164,8 +166,9 @@ fill="none" stroke="currentColor" stroke-width="2">
         </div>
 
         <!-- 操作按钮 -->
-        <div class="layer-actions"
-@click.stop>
+        <div
+class="layer-actions" @click.stop
+>
           <!-- 上移按钮 -->
           <button
             class="action-btn"
@@ -173,8 +176,10 @@ fill="none" stroke="currentColor" stroke-width="2">
             title="上移图层"
             @click="moveLayerUp(index)"
           >
-            <svg viewBox="0 0 24 24"
-fill="none" stroke="currentColor" stroke-width="2">
+            <svg
+viewBox="0 0 24 24" fill="none"
+stroke="currentColor" stroke-width="2"
+>
               <path d="M8 14l4-4 4 4M8 18l4-4 4 4" />
             </svg>
           </button>
@@ -186,8 +191,10 @@ fill="none" stroke="currentColor" stroke-width="2">
             title="下移图层"
             @click="moveLayerDown(index)"
           >
-            <svg viewBox="0 0 24 24"
-fill="none" stroke="currentColor" stroke-width="2">
+            <svg
+viewBox="0 0 24 24" fill="none"
+stroke="currentColor" stroke-width="2"
+>
               <path d="M8 6l4 4 4-4M8 10l4 4 4-4" />
             </svg>
           </button>
@@ -199,8 +206,10 @@ fill="none" stroke="currentColor" stroke-width="2">
             title="显示/隐藏"
             @click="toggleVisibility(element.id, element.visible !== false)"
           >
-            <svg viewBox="0 0 24 24"
-fill="none" stroke="currentColor" stroke-width="2">
+            <svg
+viewBox="0 0 24 24" fill="none"
+stroke="currentColor" stroke-width="2"
+>
               <path
                 v-if="element.visible !== false"
                 d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z
@@ -222,27 +231,38 @@ fill="none" stroke="currentColor" stroke-width="2">
             title="锁定/解锁"
             @click="toggleLock(element.id, element.locked || false)"
           >
-            <svg viewBox="0 0 24 24"
-fill="none" stroke="currentColor" stroke-width="2">
-              <rect v-if="element.locked"
-x="3" y="11" width="18" height="11" rx="2" ry="2" />
-              <path v-if="element.locked"
-d="M7 11V7a5 5 0 0110 0v4" />
+            <svg
+viewBox="0 0 24 24" fill="none"
+stroke="currentColor" stroke-width="2"
+>
+              <rect
+v-if="element.locked" x="3"
+y="11" width="18" height="11" rx="2" ry="2"
+/>
+              <path
+v-if="element.locked" d="M7 11V7a5 5 0 0110 0v4"
+/>
 
-              <rect v-if="!element.locked"
-x="3" y="11" width="18" height="11" rx="2" ry="2" />
-              <path v-if="!element.locked"
-d="M7 11V7a5 5 0 019.9-1" />
+              <rect
+v-if="!element.locked" x="3"
+y="11" width="18" height="11" rx="2" ry="2"
+/>
+              <path
+v-if="!element.locked" d="M7 11V7a5 5 0 019.9-1"
+/>
             </svg>
           </button>
         </div>
       </div>
 
       <!-- 空状态 -->
-      <div v-if="elements.length === 0"
-class="empty-state">
-        <svg viewBox="0 0 24 24"
-fill="none" stroke="currentColor" stroke-width="2">
+      <div
+v-if="elements.length === 0" class="empty-state"
+>
+        <svg
+viewBox="0 0 24 24" fill="none"
+stroke="currentColor" stroke-width="2"
+>
           <path d="M4 4h16v16H4V4zm2 2v12h12V6H6z" />
         </svg>
         <p>暂无图层</p>

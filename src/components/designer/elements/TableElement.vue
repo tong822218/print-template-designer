@@ -154,7 +154,8 @@ const handleRotateStart = (event: MouseEvent) => {
   >
     <!-- 表格 -->
     <div class="table-container">
-      <div v-for="(row, rowIndex) in element.data" :key="rowIndex" class="table-row">
+      <div v-for="(row, rowIndex) in element.data"
+:key="rowIndex" class="table-row">
         <div
           v-for="(cell, cellIndex) in row"
           :key="cellIndex"
@@ -171,15 +172,14 @@ const handleRotateStart = (event: MouseEvent) => {
     </div>
 
     <!-- 选中时的控制 -->
-    <div v-if="isSelected"
-class="selection-controls">
+    <div
+v-if="isSelected" class="selection-controls"
+>
       <!-- 边框 -->
       <div class="selection-border" />
 
       <!-- 调整大小的控制点 -->
-      <div
-class="resize-handle top-left" @mousedown.stop="handleResizeStart($event, 'top-left')"
-/>
+      <div class="resize-handle top-left" @mousedown.stop="handleResizeStart($event, 'top-left')" />
       <div
         class="resize-handle top-center"
         @mousedown.stop="handleResizeStart($event, 'top-center')"

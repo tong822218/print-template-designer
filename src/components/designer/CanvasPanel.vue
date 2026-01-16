@@ -32,6 +32,7 @@ const isDragging = ref(false)
 const dragElementId = ref<string>()
 const dragOffset = ref({ x: 0, y: 0 })
 const hasClickedElement = ref(false)
+const hasSavedDragHistory = ref(false)
 
 // 框选功能
 const { isSelecting, selectionBoxStyle, startSelection, updateSelection, endSelection } =
@@ -56,12 +57,14 @@ const resizeStartSize = ref({
   directionY: 0, // 直线方向的单位向量Y
 })
 const resizeStartPos = ref({ x: 0, y: 0 })
+const hasSavedResizeHistory = ref(false)
 
 // 旋转相关状态
 const isRotating = ref(false)
 const rotateElementId = ref<string>()
 const rotateStartAngle = ref(0)
 const rotateStartRotation = ref(0)
+const hasSavedRotateHistory = ref(false)
 
 // 标尺相关状态
 const panelRef = ref<HTMLElement>()
@@ -225,28 +228,36 @@ const handleRulerMouseDown = (axis: 'x' | 'y', event: MouseEvent) => {
 }
 
 const draggingGuide = ref<null | { axis: 'x' | 'y'; index: number }>(null)
+const hasSavedGuideHistory = ref(false)
 
 const handleGuideMouseDown = (axis: 'x' | 'y', index: number) => {
   if (!appStore.showRuler) return
   draggingGuide.value = { axis, index }
+  hasSavedGuideHistory.value = false
 }
 
 const updateGuidePosition = (event: MouseEvent) => {
   if (!draggingGuide.value) return
+
+  if (!hasSavedGuideHistory.value) {
+    canvasStore.saveToHistory()
+    hasSavedGuideHistory.value = true
+  }
+
   const current = guides.value
 
   if (draggingGuide.value.axis === 'x') {
     const x = Math.round(getCanvasXFromClientXUnclamped(event.clientX))
     const nextV = [...current.v]
     nextV[draggingGuide.value.index] = x
-    guides.value = { h: current.h, v: nextV }
+    canvasStore.updateGuidesWithoutHistory({ h: current.h, v: nextV })
     return
   }
 
   const y = Math.round(getCanvasYFromClientYUnclamped(event.clientY))
   const nextH = [...current.h]
   nextH[draggingGuide.value.index] = y
-  guides.value = { h: nextH, v: current.v }
+  canvasStore.updateGuidesWithoutHistory({ h: nextH, v: current.v })
 }
 
 const removeGuide = (axis: 'x' | 'y', index: number) => {
@@ -264,15 +275,22 @@ const removeGuide = (axis: 'x' | 'y', index: number) => {
 
 const finishGuideDrag = () => {
   if (!draggingGuide.value) return
+
+  if (!hasSavedGuideHistory.value) {
+    draggingGuide.value = null
+    return
+  }
+
   const current = guides.value
 
   const nextH = current.h.filter(y => y >= 0 && y <= canvasStore.canvas.height)
   const nextV = current.v.filter(x => x >= 0 && x <= canvasStore.canvas.width)
-  guides.value = {
+  canvasStore.updateGuidesWithoutHistory({
     h: Array.from(new Set(nextH)).sort((a, b) => a - b),
     v: Array.from(new Set(nextV)).sort((a, b) => a - b),
-  }
+  })
   draggingGuide.value = null
+  hasSavedGuideHistory.value = false
 }
 
 /**
@@ -367,6 +385,7 @@ const handleElementMouseDown = (event: MouseEvent, elementId: string) => {
   // 记录拖拽状态
   isDragging.value = true
   dragElementId.value = elementId
+  hasSavedDragHistory.value = false
 
   // 计算鼠标相对于元素的偏移
   if (element) {
@@ -392,6 +411,7 @@ const handleResizeStart = (data: {
   isResizing.value = true
   resizeElementId.value = data.elementId
   resizeDirection.value = data.direction
+  hasSavedResizeHistory.value = false
 
   resizeStartSize.value = {
     width: element.width,
@@ -426,6 +446,7 @@ const handleRotateStart = (data: { elementId: string; startX: number; startY: nu
   rotateElementId.value = data.elementId
   rotateStartAngle.value = startAngle
   rotateStartRotation.value = element.rotation || 0
+  hasSavedRotateHistory.value = false
 }
 
 /**
@@ -462,6 +483,12 @@ const handleMouseMove = (event: MouseEvent) => {
   // 处理拖拽移动
   if (isDragging.value && dragElementId.value) {
     lastMouseAction.value = 'drag'
+
+    if (!hasSavedDragHistory.value) {
+      canvasStore.saveToHistory()
+      hasSavedDragHistory.value = true
+    }
+
     let newX = event.clientX / appStore.zoomScale - dragOffset.value.x
     let newY = event.clientY / appStore.zoomScale - dragOffset.value.y
 
@@ -505,7 +532,7 @@ const handleMouseMove = (event: MouseEvent) => {
     }
 
     // 所有元素（包括直线）都使用相同的方式更新位置
-    canvasStore.updateElement(dragElementId.value, {
+    canvasStore.updateElementWithoutHistory(dragElementId.value, {
       x: newX,
       y: newY,
     })
@@ -514,6 +541,12 @@ const handleMouseMove = (event: MouseEvent) => {
   // 处理调整大小
   if (isResizing.value && resizeElementId.value && resizeDirection.value) {
     lastMouseAction.value = 'drag'
+
+    if (!hasSavedResizeHistory.value) {
+      canvasStore.saveToHistory()
+      hasSavedResizeHistory.value = true
+    }
+
     const deltaX = (event.clientX - resizeStartPos.value.x) / appStore.zoomScale
     const deltaY = (event.clientY - resizeStartPos.value.y) / appStore.zoomScale
 
@@ -614,12 +647,18 @@ const handleMouseMove = (event: MouseEvent) => {
       }
     }
 
-    canvasStore.updateElement(resizeElementId.value, updates)
+    canvasStore.updateElementWithoutHistory(resizeElementId.value, updates)
   }
 
   // 处理旋转
   if (isRotating.value && rotateElementId.value && canvasRef.value) {
     lastMouseAction.value = 'drag'
+
+    if (!hasSavedRotateHistory.value) {
+      canvasStore.saveToHistory()
+      hasSavedRotateHistory.value = true
+    }
+
     const element = canvasStore.canvas.elements.find(el => el.id === rotateElementId.value)
     if (!element) return
 
@@ -691,7 +730,7 @@ const handleMouseMove = (event: MouseEvent) => {
       const newX = newLineCenterX - (width / 2) * Math.cos(newAngle)
       const newY = newLineCenterY - (width / 2) * Math.sin(newAngle)
 
-      canvasStore.updateElement(
+      canvasStore.updateElementWithoutHistory(
         rotateElementId.value,
         {
           rotation: newRotation,
@@ -701,7 +740,7 @@ const handleMouseMove = (event: MouseEvent) => {
         true
       ) // skipAutoPosition = true，避免重复调整位置
     } else {
-      canvasStore.updateElement(rotateElementId.value, { rotation: newRotation })
+      canvasStore.updateElementWithoutHistory(rotateElementId.value, { rotation: newRotation })
     }
   }
 }
@@ -723,11 +762,14 @@ const handleMouseUp = () => {
   // 重置所有状态
   isDragging.value = false
   dragElementId.value = undefined
+  hasSavedDragHistory.value = false
   isResizing.value = false
   resizeElementId.value = undefined
   resizeDirection.value = undefined
+  hasSavedResizeHistory.value = false
   isRotating.value = false
   rotateElementId.value = undefined
+  hasSavedRotateHistory.value = false
   // hasClickedElement 和 lastMouseAction 将在 click 事件中清除
 }
 
@@ -884,10 +926,13 @@ const sortedElements = computed(() =>
 </script>
 
 <template>
-  <div ref="panelRef"
-class="canvas-panel-root" :class="{ 'ruler-visible': appStore.showRuler }">
-    <div v-if="appStore.showRuler"
-class="ruler-corner" />
+  <div
+ref="panelRef" class="canvas-panel-root"
+:class="{ 'ruler-visible': appStore.showRuler }"
+>
+    <div
+v-if="appStore.showRuler" class="ruler-corner"
+/>
 
     <div
       v-if="appStore.showRuler"
@@ -901,8 +946,9 @@ class="ruler-corner" />
         :class="{ major: tick.isMajor }"
         :style="{ left: `${tick.pos}px` }"
       >
-        <span v-if="tick.label"
-class="ruler-label">{{ tick.label }}</span>
+        <span
+v-if="tick.label" class="ruler-label"
+>{{ tick.label }}</span>
       </div>
     </div>
 
@@ -918,8 +964,9 @@ class="ruler-label">{{ tick.label }}</span>
         :class="{ major: tick.isMajor }"
         :style="{ top: `${tick.pos}px` }"
       >
-        <span v-if="tick.label"
-class="ruler-label">{{ tick.label }}</span>
+        <span
+v-if="tick.label" class="ruler-label"
+>{{ tick.label }}</span>
       </div>
     </div>
 
@@ -977,8 +1024,9 @@ class="ruler-label">{{ tick.label }}</span>
         </div>
 
         <!-- 框选框 -->
-        <SelectionBox :is-selecting="isSelecting"
-:style="selectionBoxStyle" />
+        <SelectionBox
+:is-selecting="isSelecting" :style="selectionBoxStyle"
+/>
       </div>
     </div>
   </div>
