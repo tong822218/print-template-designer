@@ -146,7 +146,7 @@ const handleItemClick = (action: string) => {
             'menu-item-danger': item.danger,
             'menu-divider': item.type === 'divider',
           }"
-          @click="!item.disabled && item.type !== 'divider' && handleItemClick(item.action)"
+          @click="!item.disabled && item.type !== 'divider' && item.action && handleItemClick(item.action)"
         >
           <template v-if="item.type !== 'divider'">
             <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

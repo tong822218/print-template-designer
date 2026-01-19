@@ -751,5 +751,97 @@ export const useCanvasStore = defineStore('canvas', {
     deleteSelected() {
       this.deleteSelectedElements()
     },
+
+    /**
+     * 将选中元素移到最上层
+     */
+    bringToFront() {
+      const selectedIds = this.present.selectedElementIds
+      if (selectedIds.length === 0) return
+
+      this.saveToHistory()
+
+      // 获取当前最大的 zIndex
+      const maxZIndex = Math.max(0, ...this.present.elements.map(el => el.zIndex || 0))
+
+      // 更新所有选中元素的 zIndex
+      this.present.elements.forEach(element => {
+        if (selectedIds.includes(element.id)) {
+          element.zIndex = maxZIndex + 1
+        }
+      })
+    },
+
+    /**
+     * 将选中元素向上移动一层
+     */
+    bringForward() {
+      const selectedIds = this.present.selectedElementIds
+      if (selectedIds.length === 0) return
+
+      this.saveToHistory()
+
+      // 获取所有元素的 zIndex 并排序
+      const zIndices = this.present.elements
+        .map(el => el.zIndex || 0)
+        .sort((a, b) => a - b)
+
+      // 为每个选中元素增加 zIndex
+      this.present.elements.forEach(element => {
+        if (selectedIds.includes(element.id)) {
+          const currentZ = element.zIndex || 0
+          const currentIndex = zIndices.indexOf(currentZ)
+          if (currentIndex < zIndices.length - 1) {
+            element.zIndex = zIndices[currentIndex + 1]
+          }
+        }
+      })
+    },
+
+    /**
+     * 将选中元素向下移动一层
+     */
+    sendBackward() {
+      const selectedIds = this.present.selectedElementIds
+      if (selectedIds.length === 0) return
+
+      this.saveToHistory()
+
+      // 获取所有元素的 zIndex 并排序
+      const zIndices = this.present.elements
+        .map(el => el.zIndex || 0)
+        .sort((a, b) => a - b)
+
+      // 为每个选中元素减少 zIndex
+      this.present.elements.forEach(element => {
+        if (selectedIds.includes(element.id)) {
+          const currentZ = element.zIndex || 0
+          const currentIndex = zIndices.indexOf(currentZ)
+          if (currentIndex > 0) {
+            element.zIndex = zIndices[currentIndex - 1]
+          }
+        }
+      })
+    },
+
+    /**
+     * 将选中元素移到最下层
+     */
+    sendToBack() {
+      const selectedIds = this.present.selectedElementIds
+      if (selectedIds.length === 0) return
+
+      this.saveToHistory()
+
+      // 获取当前最小的 zIndex
+      const minZIndex = Math.min(0, ...this.present.elements.map(el => el.zIndex || 0))
+
+      // 更新所有选中元素的 zIndex
+      this.present.elements.forEach(element => {
+        if (selectedIds.includes(element.id)) {
+          element.zIndex = minZIndex - 1
+        }
+      })
+    },
   },
 })

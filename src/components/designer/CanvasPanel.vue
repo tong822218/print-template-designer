@@ -18,6 +18,7 @@ import BarcodeElement from './elements/BarcodeElement.vue'
 import QrCodeElement from './elements/QrCodeElement.vue'
 import SelectionBox from './selection/SelectionBox.vue'
 import MultiSelectionBox from './selection/MultiSelectionBox.vue'
+import ContextMenu from './contextmenu/ContextMenu.vue'
 import { useSelectionBox } from '@/composables/selection/useSelectionBox'
 import { useElementSize } from '@vueuse/core'
 
@@ -27,6 +28,12 @@ const appStore = useAppStore()
 // 画布容器引用
 const canvasContainerRef = ref<HTMLElement>()
 const canvasRef = ref<HTMLElement>()
+
+// 右键菜单状态
+const contextMenuVisible = ref(false)
+const contextMenuX = ref(0)
+const contextMenuY = ref(0)
+const contextMenuElement = ref<Element | null>(null)
 
 // 拖拽相关状态
 const isDragging = ref(false)
@@ -1047,6 +1054,69 @@ const handleCanvasClick = () => {
 
   // 同时清空所有表格的单元格选中状态
   canvasStore.clearAllTableCellSelections()
+
+  // 关闭右键菜单
+  closeContextMenu()
+}
+
+/**
+ * 关闭右键菜单
+ */
+const closeContextMenu = () => {
+  contextMenuVisible.value = false
+  contextMenuElement.value = null
+}
+
+/**
+ * 处理元素右键菜单
+ */
+const handleElementContextMenu = (event: MouseEvent, elementId: string) => {
+  event.preventDefault()
+  event.stopPropagation()
+
+  const element = canvasStore.canvas.elements.find(el => el.id === elementId)
+  if (!element) return
+
+  // 如果右键的元素没有被选中，选中它
+  if (!canvasStore.canvas.selectedElementIds.includes(elementId)) {
+    canvasStore.setSelectedElements([elementId])
+  }
+
+  contextMenuElement.value = element
+  contextMenuX.value = event.clientX
+  contextMenuY.value = event.clientY
+  contextMenuVisible.value = true
+}
+
+/**
+ * 处理右键菜单操作
+ */
+const handleContextMenuCopy = () => {
+  canvasStore.copySelectedElements()
+}
+
+const handleContextMenuPaste = () => {
+  canvasStore.pasteElements()
+}
+
+const handleContextMenuDelete = () => {
+  canvasStore.deleteSelected()
+}
+
+const handleContextMenuBringToFront = () => {
+  canvasStore.bringToFront()
+}
+
+const handleContextMenuBringForward = () => {
+  canvasStore.bringForward()
+}
+
+const handleContextMenuSendBackward = () => {
+  canvasStore.sendBackward()
+}
+
+const handleContextMenuSendToBack = () => {
+  canvasStore.sendToBack()
 }
 
 /**
@@ -1123,6 +1193,12 @@ if (typeof window !== 'undefined') {
   window.addEventListener('mousemove', handleMouseMove)
   window.addEventListener('mouseup', handleMouseUp)
   window.addEventListener('keydown', handleKeydown)
+  window.addEventListener('click', () => {
+    // 点击其他地方时关闭右键菜单
+    if (contextMenuVisible.value) {
+      closeContextMenu()
+    }
+  })
 }
 
 // 组件卸载时移除事件监听
@@ -1254,6 +1330,7 @@ const sortedElements = computed(() =>
               selectedElements.length <= 1
             "
             @mousedown="handleElementMouseDown($event, element.id)"
+            @contextmenu="handleElementContextMenu($event, element.id)"
             @resize-start="handleResizeStart"
             @rotate-start="handleRotateStart"
             @update:element="canvasStore.updateElement(element.id, $event)"
@@ -1277,6 +1354,24 @@ const sortedElements = computed(() =>
         </div>
       </div>
     </div>
+
+    <!-- 右键菜单 -->
+    <ContextMenu
+      :visible="contextMenuVisible"
+      :x="contextMenuX"
+      :y="contextMenuY"
+      :element="contextMenuElement"
+      :selected-count="selectedElements.length"
+      :has-clipboard="canvasStore.clipboard.length > 0"
+      @close="closeContextMenu"
+      @copy="handleContextMenuCopy"
+      @paste="handleContextMenuPaste"
+      @delete="handleContextMenuDelete"
+      @bring-to-front="handleContextMenuBringToFront"
+      @bring-forward="handleContextMenuBringForward"
+      @send-backward="handleContextMenuSendBackward"
+      @send-to-back="handleContextMenuSendToBack"
+    />
   </div>
 </template>
 
