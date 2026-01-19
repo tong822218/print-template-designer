@@ -75,15 +75,12 @@ const handleRotateStart = (event: MouseEvent) => {
 <template>
   <div class="rectangle-element" :class="{ 'is-selected': isSelected }" :style="elementStyle">
     <!-- 选中时的控制 -->
-    <div v-if="isSelected"
-class="selection-controls">
+    <div v-if="isSelected" class="selection-controls">
       <!-- 边框 -->
       <div class="selection-border" />
 
       <!-- 调整大小的控制点 -->
-      <div
-class="resize-handle top-left" @mousedown.stop="handleResizeStart($event, 'top-left')"
-/>
+      <div class="resize-handle top-left" @mousedown.stop="handleResizeStart($event, 'top-left')" />
       <div
         class="resize-handle top-center"
         @mousedown.stop="handleResizeStart($event, 'top-center')"
@@ -114,8 +111,7 @@ class="resize-handle top-left" @mousedown.stop="handleResizeStart($event, 'top-l
       />
 
       <!-- 旋转控制点 -->
-      <div
-class="rotate-handle" @mousedown.stop="handleRotateStart($event)" />
+      <div class="rotate-handle" @mousedown.stop="handleRotateStart($event)" />
       <div class="rotate-line" />
     </div>
   </div>

@@ -110,8 +110,7 @@ const updateProp = (key: string, value: unknown) => {
 
 <template>
   <div class="properties-panel">
-    <div v-if="!selectedElement"
-class="panel-empty">
+    <div v-if="!selectedElement" class="panel-empty">
       <svg
         width="48"
         height="48"
@@ -120,18 +119,17 @@ class="panel-empty">
         stroke="currentColor"
         stroke-width="1.5"
       >
-        <rect
-x="3" y="3" width="18" height="18" rx="2" ry="2" />
-        <circle
-cx="8.5" cy="8.5" r="1.5" />
+        <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+        <circle cx="8.5" cy="8.5" r="1.5" />
         <polyline points="21 15 16 10 5 21" />
       </svg>
-      <p v-if="isMultiSelection">已选中 {{ canvasStore.canvas.selectedElementIds.length }} 个元素</p>
+      <p v-if="isMultiSelection">
+        已选中 {{ canvasStore.canvas.selectedElementIds.length }} 个元素
+      </p>
       <p v-else>请选择一个元素</p>
     </div>
 
-    <div v-else
-class="panel-content">
+    <div v-else class="panel-content">
       <!-- 动态渲染所有适用的属性编辑器 -->
       <component
         :is="EditorComponent"

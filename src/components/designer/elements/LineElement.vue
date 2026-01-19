@@ -157,14 +157,12 @@ const handleMouseDown = (event: MouseEvent) => {
 </script>
 
 <template>
-  <div :style="containerStyle"
-class="line-element" @mousedown="handleMouseDown">
+  <div :style="containerStyle" class="line-element" @mousedown="handleMouseDown">
     <!-- 透明点击区域，使整条直线都容易点击 -->
     <div class="line-hitbox" />
 
     <!-- SVG 直线 -->
-    <svg class="line-svg"
-:width="containerStyle.width" :height="containerStyle.height">
+    <svg class="line-svg" :width="containerStyle.width" :height="containerStyle.height">
       <line
         :x1="relativeStartPoint.x"
         :y1="relativeStartPoint.y"

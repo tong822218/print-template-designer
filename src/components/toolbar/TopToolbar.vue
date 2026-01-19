@@ -9,7 +9,6 @@ import { useCanvasStore } from '@/stores/canvas'
 import { useAppStore } from '@/stores/app'
 import { exportAsImage, exportAsPDF } from '@/utils/export'
 import { useAutoSave } from '@/composables/autoSave/useAutoSave'
-import AlignmentToolbar from './AlignmentToolbar.vue'
 import KeyboardShortcuts from '@/components/help/KeyboardShortcuts.vue'
 import type { CanvasState } from '@/types'
 
@@ -228,7 +227,6 @@ const onPresetChange = () => {
   <div class="top-toolbar">
     <div class="toolbar-left">
       <h1 class="toolbar-title">打印模板设计器</h1>
-      <AlignmentToolbar />
     </div>
 
     <div class="toolbar-right">

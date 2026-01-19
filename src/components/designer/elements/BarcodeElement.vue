@@ -106,13 +106,11 @@ const handleMouseDown = (event: MouseEvent) => {
 </script>
 
 <template>
-  <div :style="barcodeStyle"
-class="barcode-element" @mousedown="handleMouseDown">
+  <div :style="barcodeStyle" class="barcode-element" @mousedown="handleMouseDown">
     <svg ref="barcodeRef" />
 
     <!-- 选中时的边框 -->
-    <div
-v-if="isSelected" class="selection-border" />
+    <div v-if="isSelected" class="selection-border" />
 
     <!-- 调整大小手柄 -->
     <template v-if="isSelected">

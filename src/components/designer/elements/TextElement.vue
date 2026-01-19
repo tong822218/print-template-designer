@@ -175,21 +175,17 @@ const handleRotateStart = (event: MouseEvent) => {
     />
 
     <!-- 显示模式 -->
-    <div v-else
-class="text-content" :style="textContainerStyle">
+    <div v-else class="text-content" :style="textContainerStyle">
       {{ element.content }}
     </div>
 
     <!-- 选中时的控制 -->
-    <div v-if="isSelected && !isEditing"
-class="selection-controls">
+    <div v-if="isSelected && !isEditing" class="selection-controls">
       <!-- 边框 -->
       <div class="selection-border" />
 
       <!-- 调整大小的控制点 -->
-      <div
-class="resize-handle top-left" @mousedown.stop="handleResizeStart($event, 'top-left')"
-/>
+      <div class="resize-handle top-left" @mousedown.stop="handleResizeStart($event, 'top-left')" />
       <div
         class="resize-handle top-center"
         @mousedown.stop="handleResizeStart($event, 'top-center')"
@@ -220,9 +216,7 @@ class="resize-handle top-left" @mousedown.stop="handleResizeStart($event, 'top-l
       />
 
       <!-- 旋转控制点 -->
-      <div class="rotate-handle"
-@mousedown.stop="handleRotateStart($event)"
-/>
+      <div class="rotate-handle" @mousedown.stop="handleRotateStart($event)" />
       <div class="rotate-line" />
     </div>
   </div>

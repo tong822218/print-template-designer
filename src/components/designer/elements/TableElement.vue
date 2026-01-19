@@ -52,14 +52,8 @@ interface Emits {
       [key: string]: any
     }
   ): void
-  (
-    e: 'column-resize-start',
-    data: { elementId: string; columnIndex: number; startX: number }
-  ): void
-  (
-    e: 'row-resize-start',
-    data: { elementId: string; rowIndex: number; startY: number }
-  ): void
+  (e: 'column-resize-start', data: { elementId: string; columnIndex: number; startX: number }): void
+  (e: 'row-resize-start', data: { elementId: string; rowIndex: number; startY: number }): void
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -204,8 +198,12 @@ const getCellStyle = (rowIndex: number, cellIndex: number) => {
     // 只显示右边框和下边框，避免重叠（最后一列/行补全四边）
     borderTop: `${props.element.borderWidth}px solid ${props.element.borderColor}`,
     borderLeft: `${props.element.borderWidth}px solid ${props.element.borderColor}`,
-    borderRight: isLastColumn ? `${props.element.borderWidth}px solid ${props.element.borderColor}` : 'none',
-    borderBottom: isLastRow ? `${props.element.borderWidth}px solid ${props.element.borderColor}` : 'none',
+    borderRight: isLastColumn
+      ? `${props.element.borderWidth}px solid ${props.element.borderColor}`
+      : 'none',
+    borderBottom: isLastRow
+      ? `${props.element.borderWidth}px solid ${props.element.borderColor}`
+      : 'none',
     padding: `${props.element.cellPadding || 4}px`,
     // CSS Grid 定位
     gridColumn: `${gridColumnStart} / ${gridColumnEnd}`,
@@ -259,9 +257,7 @@ const getCellSpans = (rowIndex: number, cellIndex: number) => {
   if (!props.element.mergedCells) return { colspan: 1, rowspan: 1 }
 
   // 查找以当前单元格为起点的合并单元格
-  const merged = props.element.mergedCells.find(
-    mc => mc.row === rowIndex && mc.col === cellIndex
-  )
+  const merged = props.element.mergedCells.find(mc => mc.row === rowIndex && mc.col === cellIndex)
 
   return {
     colspan: merged?.colSpan || 1,
@@ -457,10 +453,7 @@ const selectSingleCell = (row: number, col: number) => {
 /**
  * 选中单元格范围
  */
-const selectRange = (
-  start: { row: number; col: number },
-  end: { row: number; col: number }
-) => {
+const selectRange = (start: { row: number; col: number }, end: { row: number; col: number }) => {
   const range: TableCellRange = {
     startRow: Math.min(start.row, end.row),
     startCol: Math.min(start.col, end.col),
@@ -718,25 +711,22 @@ const handleRowResizeStart = (rowIndex: number, event: MouseEvent) => {
         <button class="toolbar-btn" @click.stop="handleVerticalAlign('top')" title="顶部对齐">
           <AlignTopIcon />
         </button>
-        <button
-          class="toolbar-btn"
-          @click.stop="handleVerticalAlign('middle')"
-          title="垂直居中"
-        >
+        <button class="toolbar-btn" @click.stop="handleVerticalAlign('middle')" title="垂直居中">
           <AlignMiddleIcon />
         </button>
-        <button
-          class="toolbar-btn"
-          @click.stop="handleVerticalAlign('bottom')"
-          title="底部对齐"
-        >
+        <button class="toolbar-btn" @click.stop="handleVerticalAlign('bottom')" title="底部对齐">
           <AlignBottomIcon />
         </button>
       </div>
     </div>
 
     <!-- 表格 -->
-    <div class="table-container" :style="tableContainerStyle" @mousedown.stop="handleTableContainerClick" @click.stop>
+    <div
+      class="table-container"
+      :style="tableContainerStyle"
+      @mousedown.stop="handleTableContainerClick"
+      @click.stop
+    >
       <!-- 行高调整手柄（每行底部） -->
       <template v-if="!isPreview">
         <div
@@ -787,11 +777,7 @@ const handleRowResizeStart = (rowIndex: number, event: MouseEvent) => {
     </div>
 
     <!-- 拖动手柄（始终显示，用于选中和拖动表格） -->
-    <div
-      v-if="showDragHandle"
-      class="drag-handle"
-      @mousedown.stop="handleDragHandleMouseDown"
-    />
+    <div v-if="showDragHandle" class="drag-handle" @mousedown.stop="handleDragHandleMouseDown" />
 
     <!-- 选中时显示的旋转控制点 -->
     <template v-if="isSelected && !isPreview">

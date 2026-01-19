@@ -228,7 +228,8 @@ export const useCanvasStore = defineStore('canvas', {
         ;(element as import('@/types').TableElement).selectedCell = selection.selectedCell
       }
       if (selection.selectedCells !== undefined) {
-        ;(element as import('@/types').TableElement).selectedCells = selection.selectedCells || undefined
+        ;(element as import('@/types').TableElement).selectedCells =
+          selection.selectedCells || undefined
       }
     },
 
@@ -309,11 +310,7 @@ export const useCanvasStore = defineStore('canvas', {
     /**
      * 添加表格行
      */
-    addTableRow(
-      elementId: string,
-      position: 'above' | 'below',
-      rowIndex: number
-    ) {
+    addTableRow(elementId: string, position: 'above' | 'below', rowIndex: number) {
       const element = this.present.elements.find(
         el => el.id === elementId
       ) as import('@/types').TableElement
@@ -389,11 +386,7 @@ export const useCanvasStore = defineStore('canvas', {
     /**
      * 添加表格列
      */
-    addTableColumn(
-      elementId: string,
-      position: 'before' | 'after',
-      colIndex: number
-    ) {
+    addTableColumn(elementId: string, position: 'before' | 'after', colIndex: number) {
       const element = this.present.elements.find(
         el => el.id === elementId
       ) as import('@/types').TableElement

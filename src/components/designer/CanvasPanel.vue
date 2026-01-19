@@ -541,12 +541,7 @@ const handleTableCellOperation = (data: {
       canvasStore.deleteTableColumn(data.elementId, data.colIndex)
       break
     case 'align':
-      canvasStore.updateCellAlignment(
-        data.elementId,
-        data.range,
-        data.alignType,
-        data.value
-      )
+      canvasStore.updateCellAlignment(data.elementId, data.range, data.alignType, data.value)
       break
   }
 }
@@ -591,11 +586,7 @@ const handleColumnResizeStart = (data: {
 /**
  * 处理行高调整开始
  */
-const handleRowResizeStart = (data: {
-  elementId: string
-  rowIndex: number
-  startY: number
-}) => {
+const handleRowResizeStart = (data: { elementId: string; rowIndex: number; startY: number }) => {
   const element = canvasStore.canvas.elements.find(
     el => el.id === data.elementId
   ) as import('@/types').TableElement
