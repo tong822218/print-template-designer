@@ -211,7 +211,7 @@ class="rotate-handle" @mousedown.stop="handleRotateStart($event)" />
 
       <!-- 上传按钮 -->
       <div
-class="upload-button" @click="triggerFileSelect">更换图片</div>
+class="upload-button" @mousedown.stop @click.stop="triggerFileSelect">更换图片</div>
     </div>
   </div>
 </template>
