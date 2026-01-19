@@ -111,6 +111,12 @@ export interface CellStyle {
   verticalAlign?: 'top' | 'middle' | 'bottom'
   backgroundColor?: string
   fontWeight?: string
+  // 文本相关属性
+  fontSize?: number
+  fontFamily?: string
+  color?: string
+  fontStyle?: string
+  textDecoration?: string
 }
 
 /**

@@ -3,6 +3,8 @@
  * 通用位置和尺寸编辑器
  * 所有元素类型都会使用此编辑器
  */
+import { computed } from 'vue'
+import { ElementType } from '@/types'
 import type { Element } from '@/types'
 
 interface Props {
@@ -18,13 +20,18 @@ const props = defineProps<Props>()
 const updateProp = (key: string, value: unknown) => {
   props.onUpdate(key, value)
 }
+
+/**
+ * 判断是否支持旋转（表格不支持旋转）
+ */
+const supportRotation = computed(() => {
+  return props.element.type !== ElementType.TABLE
+})
 </script>
 
 <template>
   <div class="property-group">
-    <div class="group-title">
-位置和尺寸
-</div>
+    <div class="group-title">位置和尺寸</div>
     <div class="property-row">
       <label class="property-label">X 坐标</label>
       <input
@@ -32,7 +39,7 @@ const updateProp = (key: string, value: unknown) => {
         class="property-input"
         :value="Math.round(element.x)"
         @input="updateProp('x', Number(($event.target as HTMLInputElement).value))"
-      >
+      />
     </div>
     <div class="property-row">
       <label class="property-label">Y 坐标</label>
@@ -41,7 +48,7 @@ const updateProp = (key: string, value: unknown) => {
         class="property-input"
         :value="Math.round(element.y)"
         @input="updateProp('y', Number(($event.target as HTMLInputElement).value))"
-      >
+      />
     </div>
     <div class="property-row">
       <label class="property-label">宽度</label>
@@ -50,7 +57,7 @@ const updateProp = (key: string, value: unknown) => {
         class="property-input"
         :value="Math.round(element.width)"
         @input="updateProp('width', Number(($event.target as HTMLInputElement).value))"
-      >
+      />
     </div>
     <div class="property-row">
       <label class="property-label">高度</label>
@@ -59,28 +66,30 @@ const updateProp = (key: string, value: unknown) => {
         class="property-input"
         :value="Math.round(element.height)"
         @input="updateProp('height', Number(($event.target as HTMLInputElement).value))"
-      >
+      />
     </div>
-    <div class="property-row">
-      <label class="property-label">旋转角度</label>
-    </div>
-    <div class="property-row row-slider">
-      <input
-        type="range"
-        class="property-slider"
-        :value="element.rotation || 0"
-        min="0"
-        max="360"
-        step="1"
-        @input="updateProp('rotation', Number(($event.target as HTMLInputElement).value))"
-      >
-      <input
-        type="number"
-        class="property-input small"
-        :value="element.rotation || 0"
-        @input="updateProp('rotation', Number(($event.target as HTMLInputElement).value))"
-      >
-    </div>
+    <template v-if="supportRotation">
+      <div class="property-row">
+        <label class="property-label">旋转角度</label>
+      </div>
+      <div class="property-row row-slider">
+        <input
+          type="range"
+          class="property-slider"
+          :value="element.rotation || 0"
+          min="0"
+          max="360"
+          step="1"
+          @input="updateProp('rotation', Number(($event.target as HTMLInputElement).value))"
+        />
+        <input
+          type="number"
+          class="property-input small"
+          :value="element.rotation || 0"
+          @input="updateProp('rotation', Number(($event.target as HTMLInputElement).value))"
+        />
+      </div>
+    </template>
   </div>
 </template>
 

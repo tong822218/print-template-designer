@@ -57,6 +57,9 @@ const { isSelecting, selectionBoxStyle, startSelection, updateSelection, endSele
 // 追踪鼠标操作类型
 const lastMouseAction = ref<'click' | 'drag' | 'select' | null>(null)
 
+// 画布鼠标按下初始位置（用于判断是否为拖动操作）
+const canvasMouseDownStart = ref<{ x: number; y: number; time: number } | null>(null)
+
 // 调整大小相关状态
 const isResizing = ref(false)
 const resizeElementId = ref<string>()
@@ -613,6 +616,24 @@ const handleRowResizeStart = (data: { elementId: string; rowIndex: number; start
 const handleMouseMove = (event: MouseEvent) => {
   updateGuidePosition(event)
 
+  // 检查是否应该开始框选（只有鼠标移动超过阈值才开始）
+  if (canvasMouseDownStart.value && !isSelecting.value) {
+    const rect = canvasRef.value?.getBoundingClientRect()
+    if (rect) {
+      const currentX = event.clientX - rect.left
+      const currentY = event.clientY - rect.top
+      const deltaX = Math.abs(currentX - canvasMouseDownStart.value.x)
+      const deltaY = Math.abs(currentY - canvasMouseDownStart.value.y)
+
+      // 只有移动超过 5 像素才开始框选
+      if (deltaX > 5 || deltaY > 5) {
+        startSelection(canvasMouseDownStart.value.x, canvasMouseDownStart.value.y)
+        lastMouseAction.value = 'select'
+        canvasMouseDownStart.value = null // 清除初始位置，避免重复触发
+      }
+    }
+  }
+
   // 处理框选
   if (isSelecting.value && canvasRef.value) {
     lastMouseAction.value = 'select'
@@ -1018,6 +1039,9 @@ const handleMouseUp = () => {
     hasSavedResizeHistory.value = false
   }
 
+  // 清除画布鼠标按下初始位置
+  canvasMouseDownStart.value = null
+
   // hasClickedElement 和 lastMouseAction 将在 click 事件中清除
 }
 
@@ -1025,15 +1049,20 @@ const handleMouseUp = () => {
  * 处理画布鼠标按下（开始框选）
  */
 const handleCanvasMouseDown = (event: MouseEvent) => {
-  // 重置点击标记，确保可以正常框选
-  // 如果点击的是画布本身（不是元素），开始框选
+  // 重置点击标记
+  lastMouseAction.value = null
+
+  // 记录鼠标按下的初始位置，用于后续判断是否为拖动操作
   if (!isDragging.value && !isResizing.value && !isRotating.value) {
     const rect = canvasRef.value?.getBoundingClientRect()
     if (!rect) return
 
-    const startX = event.clientX - rect.left
-    const startY = event.clientY - rect.top
-    startSelection(startX, startY)
+    // 暂时不立即开始框选，等待鼠标移动后再判断
+    canvasMouseDownStart.value = {
+      x: event.clientX - rect.left,
+      y: event.clientY - rect.top,
+      time: Date.now()
+    }
   }
 }
 
@@ -1049,11 +1078,8 @@ const handleCanvasClick = () => {
     return
   }
 
-  // 如果点击的是画布本身，取消选择
+  // 如果没有进行框选操作，只是点击了画布，取消选择
   canvasStore.setSelectedElements([])
-
-  // 同时清空所有表格的单元格选中状态
-  canvasStore.clearAllTableCellSelections()
 
   // 关闭右键菜单
   closeContextMenu()
@@ -1198,6 +1224,18 @@ if (typeof window !== 'undefined') {
     if (contextMenuVisible.value) {
       closeContextMenu()
     }
+  })
+  window.addEventListener('update-cell-style', (e: Event) => {
+    const customEvent = e as CustomEvent<{
+      elementId: string
+      cells: Array<{ row: number; col: number }>
+      style: Partial<import('@/types').CellStyle>
+    }>
+    canvasStore.updateCellStyle(
+      customEvent.detail.elementId,
+      customEvent.detail.cells,
+      customEvent.detail.style
+    )
   })
 }
 

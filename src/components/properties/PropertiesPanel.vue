@@ -68,7 +68,7 @@ const editorConfigs: Record<ElementType, EditorConfig[]> = {
   [ElementType.TABLE]: [
     { component: markRaw(PositionEditor), priority: 100 },
     { component: markRaw(TablePropertyEditor), priority: 90 },
-    { component: markRaw(AdvancedStyleEditor), priority: 80 },
+    // 表格不支持透明度设置
   ],
   [ElementType.LINE]: [
     { component: markRaw(PositionEditor), priority: 100 },
@@ -169,6 +169,7 @@ const updateProp = (key: string, value: unknown) => {
   flex: 1;
   overflow-y: auto;
   padding: $spacing-md;
+  padding-bottom: $spacing-xl; // 增加底部内边距，确保最后一个属性完全可见
 
   // 自定义滚动条
   &::-webkit-scrollbar {

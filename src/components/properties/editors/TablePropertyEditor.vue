@@ -3,6 +3,7 @@
  * 表格元素属性编辑器
  */
 import type { TableElement } from '@/types'
+import TableCellStyleEditor from './TableCellStyleEditor.vue'
 
 interface Props {
   element: TableElement
@@ -145,12 +146,8 @@ const updateProp = (key: string, value: unknown) => {
     </div>
   </div>
 
-  <div class="property-group">
-    <div class="group-title">数据导入</div>
-    <div class="help-text">
-      <p>💡 从 Excel 或其他表格应用中复制数据，选中表格后按 Ctrl+V 粘贴</p>
-    </div>
-  </div>
+  <!-- 单元格文本属性编辑器 -->
+  <TableCellStyleEditor :element="element" :on-update="onUpdate" />
 </template>
 
 <style scoped lang="scss">

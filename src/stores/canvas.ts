@@ -223,7 +223,7 @@ export const useCanvasStore = defineStore('canvas', {
       const element = this.present.elements.find(el => el.id === elementId)
       if (!element || element.type !== ElementType.TABLE) return
 
-      // 直接更新选中状态，不保存历史记录（因为选中状态变化太频繁）
+      // 先更新单元格选中状态
       if (selection.selectedCell !== undefined) {
         ;(element as import('@/types').TableElement).selectedCell = selection.selectedCell
       }
@@ -231,6 +231,17 @@ export const useCanvasStore = defineStore('canvas', {
         ;(element as import('@/types').TableElement).selectedCells =
           selection.selectedCells || undefined
       }
+
+      // 自动选中表格元素（使用 setSelectedElements 以触发智能清除逻辑）
+      const currentIds = this.present.selectedElementIds
+      if (!currentIds.includes(elementId)) {
+        // 表格未被选中，选中它
+        this.setSelectedElements([elementId])
+      } else if (currentIds.length > 1) {
+        // 如果当前是多选状态，切换为只选该表格
+        this.setSelectedElements([elementId])
+      }
+      // 如果已经只选中了该表格，不需要重新调用 setSelectedElements
     },
 
     /**
@@ -496,6 +507,37 @@ export const useCanvasStore = defineStore('canvas', {
       }
     },
 
+    /**
+     * 更新单元格样式（通用方法）
+     */
+    updateCellStyle(
+      elementId: string,
+      cells: Array<{ row: number; col: number }>,
+      style: Partial<import('@/types').CellStyle>
+    ) {
+      const element = this.present.elements.find(
+        el => el.id === elementId
+      ) as import('@/types').TableElement
+      if (!element || element.type !== ElementType.TABLE) return
+
+      this.saveToHistory()
+
+      // 初始化单元格样式
+      if (!element.cellStyles) {
+        element.cellStyles = {}
+      }
+
+      // 应用样式到所有指定单元格
+      cells.forEach(cell => {
+        const cellKey = `${cell.row}-${cell.col}`
+        if (!element.cellStyles![cellKey]) {
+          element.cellStyles![cellKey] = {}
+        }
+        // 合并样式
+        Object.assign(element.cellStyles![cellKey], style)
+      })
+    },
+
     setCanvasSize(width: number, height: number, saveHistory = true) {
       if (saveHistory) this.saveToHistory()
       this.present.width = width
@@ -506,7 +548,36 @@ export const useCanvasStore = defineStore('canvas', {
      * 设置选中的元素（不保存历史记录）
      */
     setSelectedElements(ids: string[]) {
+      // 检查是否切换了元素（选中了不同的元素，或者从单个元素切换到多个/反之）
+      const previousIds = this.present.selectedElementIds
+      const hasChanged =
+        ids.length !== previousIds.length ||
+        ids.some(id => !previousIds.includes(id)) ||
+        previousIds.some(id => !ids.includes(id))
+
       this.present.selectedElementIds = ids
+
+      // 只有在切换元素时才清除表格单元格选中状态
+      // 如果是同一个表格，保持单元格选中状态
+      if (hasChanged) {
+        // 如果只选中了一个表格元素，不清除该表格的单元格选中状态
+        if (ids.length === 1) {
+          const element = this.present.elements.find(el => el.id === ids[0])
+          if (element?.type === ElementType.TABLE) {
+            // 对于表格元素，只清除其他表格的单元格选中状态
+            this.present.elements.forEach(el => {
+              if (el.type === ElementType.TABLE && el.id !== ids[0]) {
+                ;(el as import('@/types').TableElement).selectedCell = null
+                ;(el as import('@/types').TableElement).selectedCells = undefined
+              }
+            })
+            return
+          }
+        }
+
+        // 其他情况，清除所有表格的单元格选中状态
+        this.clearAllTableCellSelections()
+      }
     },
 
     /**
@@ -782,9 +853,7 @@ export const useCanvasStore = defineStore('canvas', {
       this.saveToHistory()
 
       // 获取所有元素的 zIndex 并排序
-      const zIndices = this.present.elements
-        .map(el => el.zIndex || 0)
-        .sort((a, b) => a - b)
+      const zIndices = this.present.elements.map(el => el.zIndex || 0).sort((a, b) => a - b)
 
       // 为每个选中元素增加 zIndex
       this.present.elements.forEach(element => {
@@ -808,9 +877,7 @@ export const useCanvasStore = defineStore('canvas', {
       this.saveToHistory()
 
       // 获取所有元素的 zIndex 并排序
-      const zIndices = this.present.elements
-        .map(el => el.zIndex || 0)
-        .sort((a, b) => a - b)
+      const zIndices = this.present.elements.map(el => el.zIndex || 0).sort((a, b) => a - b)
 
       // 为每个选中元素减少 zIndex
       this.present.elements.forEach(element => {

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * 表格元素组件
- * 渲染单个表格元素，支持调整大小、旋转和Excel粘贴
+ * 渲染单个表格元素，支持调整大小和Excel粘贴
  */
 import { ref, computed } from 'vue'
 import type { TableElement, TableCellRange } from '@/types'
@@ -32,7 +32,6 @@ interface Emits {
     e: 'resize-start',
     data: { elementId: string; direction: string; startX: number; startY: number }
   ): void
-  (e: 'rotate-start', data: { elementId: string; startX: number; startY: number }): void
   (e: 'paste', data: string[][]): void
   (
     e: 'update-cell-selection',
@@ -109,15 +108,11 @@ const tableContainerStyle = computed(() => {
  * 元素样式
  */
 const elementStyle = computed(() => {
-  const rotation = props.element.rotation || 0
-  const opacity = props.element.opacity ?? 100
   return {
     left: `${props.element.x}px`,
     top: `${props.element.y}px`,
     width: `${props.element.width}px`,
     height: `${props.element.height}px`,
-    transform: `rotate(${rotation}deg)`,
-    opacity: opacity / 100,
   }
 })
 
@@ -247,6 +242,22 @@ const getCellStyle = (rowIndex: number, cellIndex: number) => {
     if (cellStyle.fontWeight) {
       styles.fontWeight = cellStyle.fontWeight
     }
+    // 文本相关属性
+    if (cellStyle.fontSize) {
+      styles.fontSize = `${cellStyle.fontSize}px`
+    }
+    if (cellStyle.fontFamily) {
+      styles.fontFamily = cellStyle.fontFamily
+    }
+    if (cellStyle.color) {
+      styles.color = cellStyle.color
+    }
+    if (cellStyle.fontStyle) {
+      styles.fontStyle = cellStyle.fontStyle
+    }
+    if (cellStyle.textDecoration) {
+      styles.textDecoration = cellStyle.textDecoration
+    }
   }
 
   return styles
@@ -318,18 +329,6 @@ const handleResizeStart = (event: MouseEvent, direction: string) => {
   emit('resize-start', {
     elementId: props.element.id,
     direction,
-    startX: event.clientX,
-    startY: event.clientY,
-  })
-}
-
-/**
- * 开始旋转
- */
-const handleRotateStart = (event: MouseEvent) => {
-  event.stopPropagation()
-  emit('rotate-start', {
-    elementId: props.element.id,
     startX: event.clientX,
     startY: event.clientY,
   })
@@ -409,7 +408,9 @@ const getCellClasses = (rowIndex: number, cellIndex: number) => {
 const handleCellMouseDown = (row: number, col: number, event: MouseEvent) => {
   if (event.button !== 0) return // 只响应左键
 
+  // 阻止事件冒泡和默认行为，防止触发表格拖动
   event.stopPropagation()
+  event.preventDefault()
 
   if (event.shiftKey && props.element.selectedCell) {
     // Shift+Click: 扩展选择范围
@@ -420,6 +421,9 @@ const handleCellMouseDown = (row: number, col: number, event: MouseEvent) => {
     dragStartCell.value = { row, col }
     selectSingleCell(row, col)
   }
+
+  // 不再触发表格元素的 mousedown 事件，避免触发拖动
+  // 表格会通过其他方式被选中（例如通过单元格选择状态）
 }
 
 /**
@@ -753,7 +757,7 @@ const handleRowResizeStart = (rowIndex: number, event: MouseEvent) => {
           class="table-cell"
           :class="getCellClasses(rowIndex, cellIndex)"
           :style="getCellStyle(rowIndex, cellIndex)"
-          @mousedown.stop="handleCellMouseDown(rowIndex, cellIndex, $event)"
+          @mousedown="handleCellMouseDown(rowIndex, cellIndex, $event)"
           @mouseenter="handleCellMouseEnter(rowIndex, cellIndex)"
           @mouseup="handleCellMouseUp"
         >
@@ -780,12 +784,6 @@ const handleRowResizeStart = (rowIndex: number, event: MouseEvent) => {
 
     <!-- 拖动手柄（始终显示，用于选中和拖动表格） -->
     <div v-if="showDragHandle" class="drag-handle" @mousedown.stop="handleDragHandleMouseDown" />
-
-    <!-- 选中时显示的旋转控制点 -->
-    <template v-if="isSelected && !isPreview">
-      <div class="rotate-handle" @mousedown.stop="handleRotateStart($event)" />
-      <div class="rotate-line" />
-    </template>
   </div>
 </template>
 
@@ -1006,47 +1004,6 @@ const handleRowResizeStart = (rowIndex: number, event: MouseEvent) => {
   }
 }
 
-.rotate-line {
-  position: absolute;
-  top: -30px;
-  left: 50%;
-  width: 2px;
-  height: 30px;
-  background-color: $primary-color;
-  transform: translateX(-50%);
-  pointer-events: none;
-}
-
-.rotate-handle {
-  position: absolute;
-  top: -36px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 12px;
-  height: 12px;
-  background-color: #fff;
-  border: 2px solid $primary-color;
-  border-radius: 50%;
-  cursor: grab;
-  pointer-events: auto;
-  z-index: 1;
-
-  &:active {
-    cursor: grabbing;
-  }
-
-  &::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 6px;
-    height: 6px;
-    background-color: $primary-color;
-    border-radius: 50%;
-  }
-}
 
 .drag-handle {
   position: absolute;

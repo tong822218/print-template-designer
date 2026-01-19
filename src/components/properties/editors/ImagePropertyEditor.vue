@@ -49,8 +49,7 @@ const imageFitOptions = [
         :value="element.fit"
         @change="updateProp('fit', ($event.target as HTMLSelectElement).value)"
       >
-        <option v-for="fit in imageFitOptions"
-:key="fit.value" :value="fit.value">
+        <option v-for="fit in imageFitOptions" :key="fit.value" :value="fit.value">
           {{ fit.label }}
         </option>
       </select>
