@@ -194,10 +194,18 @@ const getCellStyle = (rowIndex: number, cellIndex: number) => {
   const gridRowStart = rowIndex + 1
   const gridRowEnd = rowIndex + spans.rowspan + 1
 
+  // 判断是否是最后一列或最后一行
+  const isLastColumn = cellIndex + spans.colspan >= props.element.columns
+  const isLastRow = rowIndex + spans.rowspan >= props.element.rows
+
   const styles: Record<string, string> = {
     width: `${totalWidth}px`,
     height: `${totalHeight}px`,
-    border: `${props.element.borderWidth}px solid ${props.element.borderColor}`,
+    // 只显示右边框和下边框，避免重叠（最后一列/行补全四边）
+    borderTop: `${props.element.borderWidth}px solid ${props.element.borderColor}`,
+    borderLeft: `${props.element.borderWidth}px solid ${props.element.borderColor}`,
+    borderRight: isLastColumn ? `${props.element.borderWidth}px solid ${props.element.borderColor}` : 'none',
+    borderBottom: isLastRow ? `${props.element.borderWidth}px solid ${props.element.borderColor}` : 'none',
     padding: `${props.element.cellPadding || 4}px`,
     // CSS Grid 定位
     gridColumn: `${gridColumnStart} / ${gridColumnEnd}`,
