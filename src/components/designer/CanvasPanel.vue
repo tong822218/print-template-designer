@@ -17,6 +17,7 @@ import LineElement from './elements/LineElement.vue'
 import BarcodeElement from './elements/BarcodeElement.vue'
 import QrCodeElement from './elements/QrCodeElement.vue'
 import SelectionBox from './selection/SelectionBox.vue'
+import MultiSelectionBox from './selection/MultiSelectionBox.vue'
 import { useSelectionBox } from '@/composables/selection/useSelectionBox'
 import { useElementSize } from '@vueuse/core'
 
@@ -33,6 +34,11 @@ const dragElementId = ref<string>()
 const dragOffset = ref({ x: 0, y: 0 })
 const hasClickedElement = ref(false)
 const hasSavedDragHistory = ref(false)
+
+// 多选拖拽相关状态
+const isDraggingMultiple = ref(false)
+const multiDragOffset = ref<{ x: number; y: number }[]>([]) // 每个元素的偏移量
+const hasSavedMultiDragHistory = ref(false)
 
 // 框选功能
 const { isSelecting, selectionBoxStyle, startSelection, updateSelection, endSelection } =
@@ -125,6 +131,11 @@ const guides = computed({
   get: () => canvasStore.canvas.guides || { h: [], v: [] },
   set: val => canvasStore.updateGuides(val),
 })
+
+/**
+ * 当前选中的元素列表
+ */
+const selectedElements = computed(() => canvasStore.selectedElements)
 
 /**
  * 处理滚动
@@ -397,6 +408,30 @@ const handleElementMouseDown = (event: MouseEvent, elementId: string) => {
 }
 
 /**
+ * 处理多选拖拽开始
+ */
+const handleMultiDragStart = (event: MouseEvent) => {
+  event.stopPropagation()
+  event.preventDefault()
+
+  const selectedElements = canvasStore.selectedElements
+  if (selectedElements.length === 0) return
+
+  // 检查是否有锁定的元素
+  const hasLockedElement = selectedElements.some(el => el.locked)
+  if (hasLockedElement) return
+
+  isDraggingMultiple.value = true
+  hasSavedMultiDragHistory.value = false
+
+  // 计算每个元素相对于鼠标的偏移
+  multiDragOffset.value = selectedElements.map(element => ({
+    x: event.clientX / appStore.zoomScale - element.x,
+    y: event.clientY / appStore.zoomScale - element.y,
+  }))
+}
+
+/**
  * 开始调整大小
  */
 const handleResizeStart = (data: {
@@ -644,6 +679,32 @@ const handleMouseMove = (event: MouseEvent) => {
     canvasStore.updateElementWithoutHistory(dragElementId.value, {
       x: newX,
       y: newY,
+    })
+  }
+
+  // 处理多选拖拽移动
+  if (isDraggingMultiple.value) {
+    lastMouseAction.value = 'drag'
+
+    if (!hasSavedMultiDragHistory.value) {
+      canvasStore.saveToHistory()
+      hasSavedMultiDragHistory.value = true
+    }
+
+    const selectedElements = canvasStore.selectedElements
+
+    // 批量更新所有选中元素的位置
+    selectedElements.forEach((element, index) => {
+      const offset = multiDragOffset.value[index]
+      if (!offset) return
+
+      const newX = event.clientX / appStore.zoomScale - offset.x
+      const newY = event.clientY / appStore.zoomScale - offset.y
+
+      canvasStore.updateElementWithoutHistory(element.id, {
+        x: newX,
+        y: newY,
+      })
     })
   }
 
@@ -938,6 +999,9 @@ const handleMouseUp = () => {
   isDragging.value = false
   dragElementId.value = undefined
   hasSavedDragHistory.value = false
+  isDraggingMultiple.value = false
+  multiDragOffset.value = []
+  hasSavedMultiDragHistory.value = false
   isResizing.value = false
   resizeElementId.value = undefined
   resizeDirection.value = undefined
@@ -1194,7 +1258,10 @@ const sortedElements = computed(() =>
             v-for="element in sortedElements"
             :key="element.id"
             :element="element as any"
-            :is-selected="canvasStore.canvas.selectedElementIds.includes(element.id)"
+            :is-selected="
+              canvasStore.canvas.selectedElementIds.includes(element.id) &&
+              selectedElements.length <= 1
+            "
             @mousedown="handleElementMouseDown($event, element.id)"
             @resize-start="handleResizeStart"
             @rotate-start="handleRotateStart"
@@ -1205,10 +1272,18 @@ const sortedElements = computed(() =>
             @column-resize-start="handleColumnResizeStart"
             @row-resize-start="handleRowResizeStart"
           />
-        </div>
 
-        <!-- 框选框 -->
-        <SelectionBox :is-selecting="isSelecting" :style="selectionBoxStyle" />
+          <!-- 框选框 -->
+          <SelectionBox :is-selecting="isSelecting" :style="selectionBoxStyle" />
+
+          <!-- 多选包围盒 -->
+          <MultiSelectionBox
+            v-if="selectedElements.length > 1"
+            :elements="selectedElements"
+            :zoom-scale="appStore.zoomScale"
+            @drag-start="handleMultiDragStart"
+          />
+        </div>
       </div>
     </div>
   </div>

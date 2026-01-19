@@ -23,7 +23,16 @@ const canvasStore = useCanvasStore()
  */
 const selectedElement = computed(() => {
   if (canvasStore.canvas.selectedElementIds.length === 0) return null
+  // 多选时不显示单个元素的属性
+  if (canvasStore.canvas.selectedElementIds.length > 1) return null
   return canvasStore.canvas.elements.find(el => el.id === canvasStore.canvas.selectedElementIds[0])
+})
+
+/**
+ * 是否为多选状态
+ */
+const isMultiSelection = computed(() => {
+  return canvasStore.canvas.selectedElementIds.length > 1
 })
 
 /**
@@ -117,7 +126,8 @@ x="3" y="3" width="18" height="18" rx="2" ry="2" />
 cx="8.5" cy="8.5" r="1.5" />
         <polyline points="21 15 16 10 5 21" />
       </svg>
-      <p>请选择一个元素</p>
+      <p v-if="isMultiSelection">已选中 {{ canvasStore.canvas.selectedElementIds.length }} 个元素</p>
+      <p v-else>请选择一个元素</p>
     </div>
 
     <div v-else
