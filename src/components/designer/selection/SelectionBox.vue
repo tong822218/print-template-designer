@@ -31,7 +31,7 @@ const boxStyle = computed(() => ({
 :style="boxStyle" class="selection-box">
     <!-- 尺寸提示 -->
     <div class="size-tooltip">
-      {{ Math.round(Number(style.width) || 0) }} × {{ Math.round(Number(style.height) || 0) }}
+      {{ Math.round(parseFloat(style.width) || 0) }} × {{ Math.round(parseFloat(style.height) || 0) }}
     </div>
   </div>
 </template>
