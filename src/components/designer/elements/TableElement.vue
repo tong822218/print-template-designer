@@ -110,12 +110,14 @@ const tableContainerStyle = computed(() => {
  */
 const elementStyle = computed(() => {
   const rotation = props.element.rotation || 0
+  const opacity = props.element.opacity ?? 100
   return {
     left: `${props.element.x}px`,
     top: `${props.element.y}px`,
     width: `${props.element.width}px`,
     height: `${props.element.height}px`,
     transform: `rotate(${rotation}deg)`,
+    opacity: opacity / 100,
   }
 })
 

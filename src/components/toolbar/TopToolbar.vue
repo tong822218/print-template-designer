@@ -55,6 +55,20 @@ const isExporting = ref(false)
 const canUndo = computed(() => canvasStore.canUndo)
 const canRedo = computed(() => canvasStore.canRedo)
 
+/**
+ * 当前纸张信息
+ */
+const currentPaperInfo = computed(() => {
+  const { width, height } = canvasStore.canvas
+  const matchedPreset = presetPapers.find(p => p.width === width && p.height === height)
+  return {
+    name: matchedPreset?.name || '自定义',
+    width,
+    height,
+    isPreset: !!matchedPreset,
+  }
+})
+
 // 预设纸张尺寸
 const presetPapers = [
   { name: 'A4', width: 794, height: 1123 },
@@ -225,13 +239,27 @@ const onPresetChange = () => {
 
 <template>
   <div class="top-toolbar">
+    <!-- 左侧：标题和画布信息 -->
     <div class="toolbar-left">
-      <h1 class="toolbar-title">打印模板设计器</h1>
+      <div class="app-info">
+        <h1 class="toolbar-title">打印模板设计器</h1>
+      </div>
+
+      <!-- 画布信息 -->
+      <div class="canvas-info">
+        <div class="info-badge">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+            <line x1="9" y1="3" x2="9" y2="21" />
+          </svg>
+          <span class="paper-name">{{ currentPaperInfo.name }}</span>
+          <span class="paper-dimensions">{{ currentPaperInfo.width }} × {{ currentPaperInfo.height }} px</span>
+        </div>
+      </div>
     </div>
 
     <div class="toolbar-right">
-      <button class="toolbar-btn"
-:disabled="!canUndo" title="撤销 (Ctrl+Z)" @click="handleUndo">
+      <button class="toolbar-btn" :disabled="!canUndo" title="撤销 (Ctrl+Z)" @click="handleUndo">
         <svg
           width="16"
           height="16"
@@ -268,8 +296,7 @@ const onPresetChange = () => {
 
       <div class="toolbar-divider" />
 
-      <button class="toolbar-btn"
-@click="handleSave">
+      <button class="toolbar-btn" @click="handleSave">
         <svg
           width="16"
           height="16"
@@ -310,8 +337,7 @@ const onPresetChange = () => {
         <span>标尺</span>
       </button>
 
-      <button class="toolbar-btn"
-@click="handleLoad">
+      <button class="toolbar-btn" @click="handleLoad">
         <svg
           width="16"
           height="16"
@@ -322,14 +348,12 @@ const onPresetChange = () => {
         >
           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
           <polyline points="7 10 12 15 17 10" />
-          <line
-x1="12" y1="15" x2="12" y2="3" />
+          <line x1="12" y1="15" x2="12" y2="3" />
         </svg>
         <span>加载</span>
       </button>
 
-      <button class="toolbar-btn"
-@click="showAdjustSizeDialog">
+      <button class="toolbar-btn" @click="showAdjustSizeDialog">
         <svg
           width="16"
           height="16"
@@ -338,16 +362,13 @@ x1="12" y1="15" x2="12" y2="3" />
           stroke="currentColor"
           stroke-width="2"
         >
-          <rect
-x="3" y="3" width="18" height="18" rx="2" ry="2" />
-          <line
-x1="9" y1="3" x2="9" y2="21" />
+          <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+          <line x1="9" y1="3" x2="9" y2="21" />
         </svg>
         <span>调整画布大小</span>
       </button>
 
-      <button class="toolbar-btn"
-@click="showExportOptions">
+      <button class="toolbar-btn" @click="showExportOptions">
         <svg
           width="16"
           height="16"
@@ -358,14 +379,12 @@ x1="9" y1="3" x2="9" y2="21" />
         >
           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
           <polyline points="7 10 12 15 17 10" />
-          <line
-x1="12" y1="15" x2="12" y2="3" />
+          <line x1="12" y1="15" x2="12" y2="3" />
         </svg>
         <span>导出</span>
       </button>
 
-      <button class="toolbar-btn"
-@click="handlePreview">
+      <button class="toolbar-btn" @click="handlePreview">
         <svg
           width="16"
           height="16"
@@ -375,14 +394,12 @@ x1="12" y1="15" x2="12" y2="3" />
           stroke-width="2"
         >
           <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-          <circle
-cx="12" cy="12" r="3" />
+          <circle cx="12" cy="12" r="3" />
         </svg>
         <span>预览</span>
       </button>
 
-      <button class="toolbar-btn"
-@click="handleTemplates">
+      <button class="toolbar-btn" @click="handleTemplates">
         <svg
           width="16"
           height="16"
@@ -393,17 +410,14 @@ cx="12" cy="12" r="3" />
         >
           <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
           <polyline points="14 2 14 8 20 8" />
-          <line
-x1="16" y1="13" x2="8" y2="13" />
-          <line
-x1="16" y1="17" x2="8" y2="17" />
+          <line x1="16" y1="13" x2="8" y2="13" />
+          <line x1="16" y1="17" x2="8" y2="17" />
           <polyline points="10 9 9 9 8 9" />
         </svg>
         <span>模板管理</span>
       </button>
 
-      <button class="toolbar-btn"
-@click="showShortcutsHelp" title="快捷键帮助 (Ctrl+/)">
+      <button class="toolbar-btn" @click="showShortcutsHelp" title="快捷键帮助 (Ctrl+/)">
         <svg
           width="16"
           height="16"
@@ -412,11 +426,9 @@ x1="16" y1="17" x2="8" y2="17" />
           stroke="currentColor"
           stroke-width="2"
         >
-          <circle
-cx="12" cy="12" r="10" />
+          <circle cx="12" cy="12" r="10" />
           <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
-          <line
-x1="12" y1="17" x2="12.01" y2="17" />
+          <line x1="12" y1="17" x2="12.01" y2="17" />
         </svg>
         <span>帮助</span>
       </button>
@@ -458,13 +470,11 @@ x1="12" y1="17" x2="12.01" y2="17" />
 
   <!-- 导出对话框 -->
   <Teleport to="body">
-    <div v-if="showExportDialog"
-class="dialog-overlay" @click.self="showExportDialog = false">
+    <div v-if="showExportDialog" class="dialog-overlay" @click.self="showExportDialog = false">
       <div class="dialog-content">
         <div class="dialog-header">
           <h2>导出模板</h2>
-          <button
-class="close-btn" @click="showExportDialog = false">×</button>
+          <button class="close-btn" @click="showExportDialog = false">×</button>
         </div>
 
         <div class="dialog-body">
@@ -472,9 +482,7 @@ class="close-btn" @click="showExportDialog = false">×</button>
             <label class="form-label">导出格式</label>
             <div class="export-format-options">
               <label class="format-option">
-                <input v-model="exportFormat"
-type="radio" value="image" :disabled="isExporting"
-/>
+                <input v-model="exportFormat" type="radio" value="image" :disabled="isExporting" />
                 <div class="format-option-content">
                   <svg
                     width="24"
@@ -484,10 +492,8 @@ type="radio" value="image" :disabled="isExporting"
                     stroke="currentColor"
                     stroke-width="2"
                   >
-                    <rect
-x="3" y="3" width="18" height="18" rx="2" ry="2" />
-                    <circle
-cx="8.5" cy="8.5" r="1.5" />
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
                     <polyline points="21 15 16 10 5 21" />
                   </svg>
                   <div>
@@ -498,9 +504,7 @@ cx="8.5" cy="8.5" r="1.5" />
               </label>
 
               <label class="format-option">
-                <input v-model="exportFormat"
-type="radio" value="pdf" :disabled="isExporting"
-/>
+                <input v-model="exportFormat" type="radio" value="pdf" :disabled="isExporting" />
                 <div class="format-option-content">
                   <svg
                     width="24"
@@ -512,10 +516,8 @@ type="radio" value="pdf" :disabled="isExporting"
                   >
                     <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                     <polyline points="14 2 14 8 20 8" />
-                    <line
-x1="16" y1="13" x2="8" y2="13" />
-                    <line
-x1="16" y1="17" x2="8" y2="17" />
+                    <line x1="16" y1="13" x2="8" y2="13" />
+                    <line x1="16" y1="17" x2="8" y2="17" />
                     <polyline points="10 9 9 9 8 9" />
                   </svg>
                   <div>
@@ -536,12 +538,9 @@ x1="16" y1="17" x2="8" y2="17" />
               stroke="currentColor"
               stroke-width="2"
             >
-              <circle
-cx="12" cy="12" r="10" />
-              <line
-x1="12" y1="16" x2="12" y2="12" />
-              <line
-x1="12" y1="8" x2="12.01" y2="8" />
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="16" x2="12" y2="12" />
+              <line x1="12" y1="8" x2="12.01" y2="8" />
             </svg>
             <span>导出的文件将包含当前画布的所有元素</span>
           </div>
@@ -555,8 +554,7 @@ x1="12" y1="8" x2="12.01" y2="8" />
           >
             取消
           </button>
-          <button class="btn btn-primary"
-@click="handleExport" :disabled="isExporting">
+          <button class="btn btn-primary" @click="handleExport" :disabled="isExporting">
             {{ isExporting ? '导出中...' : '导出' }}
           </button>
         </div>
@@ -566,22 +564,18 @@ x1="12" y1="8" x2="12.01" y2="8" />
 
   <!-- 调整画布大小对话框 -->
   <Teleport to="body">
-    <div v-if="showSizeDialog"
-class="dialog-overlay" @click.self="showSizeDialog = false">
+    <div v-if="showSizeDialog" class="dialog-overlay" @click.self="showSizeDialog = false">
       <div class="dialog-content">
         <div class="dialog-header">
           <h2>调整画布大小</h2>
-          <button
-class="close-btn" @click="showSizeDialog = false">×</button>
+          <button class="close-btn" @click="showSizeDialog = false">×</button>
         </div>
 
         <div class="dialog-body">
           <div class="form-group">
             <label class="form-label">预设纸张</label>
-            <select v-model="selectedPreset"
-class="form-select" @change="onPresetChange">
-              <option v-for="paper in presetPapers"
-:key="paper.name" :value="paper.name">
+            <select v-model="selectedPreset" class="form-select" @change="onPresetChange">
+              <option v-for="paper in presetPapers" :key="paper.name" :value="paper.name">
                 {{ paper.name }} ({{ paper.width }} x {{ paper.height }} px)
               </option>
               <option value="custom">自定义</option>
@@ -621,22 +615,17 @@ class="form-select" @change="onPresetChange">
               stroke="currentColor"
               stroke-width="2"
             >
-              <circle
-cx="12" cy="12" r="10" />
-              <line
-x1="12" y1="16" x2="12" y2="12" />
-              <line
-x1="12" y1="8" x2="12.01" y2="8" />
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="16" x2="12" y2="12" />
+              <line x1="12" y1="8" x2="12.01" y2="8" />
             </svg>
             <span>1 mm ≈ 3.78 px (96 DPI)</span>
           </div>
         </div>
 
         <div class="dialog-footer">
-          <button
-class="btn btn-secondary" @click="showSizeDialog = false">取消</button>
-          <button
-class="btn btn-primary" @click="applyCanvasSize">应用</button>
+          <button class="btn btn-secondary" @click="showSizeDialog = false">取消</button>
+          <button class="btn btn-primary" @click="applyCanvasSize">应用</button>
         </div>
       </div>
     </div>
@@ -648,23 +637,74 @@ class="btn btn-primary" @click="applyCanvasSize">应用</button>
 
 <style scoped lang="scss">
 .top-toolbar {
+  width: 100%;
   height: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 0 $spacing-md;
+  background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+  border-bottom: 1px solid $border-color;
 }
 
 .toolbar-left {
   display: flex;
   align-items: center;
+  gap: $spacing-lg;
+}
+
+.app-info {
+  display: flex;
+  align-items: center;
 }
 
 .toolbar-title {
-  font-size: 18px;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 700;
   color: $text-primary;
   margin: 0;
+  letter-spacing: -0.3px;
+}
+
+.canvas-info {
+  display: flex;
+  align-items: center;
+}
+
+.info-badge {
+  display: flex;
+  align-items: center;
+  gap: $spacing-xs;
+  padding: 6px 12px;
+  background-color: rgba($primary-color, 0.08);
+  border: 1px solid rgba($primary-color, 0.2);
+  border-radius: $border-radius-lg;
+  font-size: 13px;
+  color: $text-secondary;
+  transition: all 0.2s ease;
+
+  svg {
+    flex-shrink: 0;
+    color: $primary-color;
+  }
+
+  .paper-name {
+    font-weight: 600;
+    color: $primary-color;
+    padding: 0 4px;
+  }
+
+  .paper-dimensions {
+    font-size: 12px;
+    color: $text-tertiary;
+    padding-left: 4px;
+    border-left: 1px solid rgba($primary-color, 0.2);
+  }
+
+  &:hover {
+    background-color: rgba($primary-color, 0.12);
+    border-color: rgba($primary-color, 0.3);
+  }
 }
 
 .toolbar-right {
@@ -677,26 +717,36 @@ class="btn btn-primary" @click="applyCanvasSize">应用</button>
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 12px;
-  background-color: $bg-primary;
-  border: 1px solid $border-color;
+  padding: 8px 14px;
+  background-color: transparent;
+  border: 1px solid transparent;
   border-radius: $border-radius-md;
   color: $text-primary;
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.15s ease;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  transition: all 0.2s ease;
+
+  svg {
+    flex-shrink: 0;
+    stroke-width: 2;
+    width: 16px;
+    height: 16px;
+  }
+
+  span {
+    font-weight: 500;
+  }
 
   &:hover:not(:disabled) {
-    background-color: $bg-secondary;
-    border-color: $primary-color;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    background-color: rgba($primary-color, 0.08);
+    border-color: rgba($primary-color, 0.15);
+    color: $primary-color;
   }
 
   &:active:not(:disabled) {
     transform: translateY(1px);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    background-color: rgba($primary-color, 0.12);
   }
 
   &.active {
@@ -706,13 +756,8 @@ class="btn btn-primary" @click="applyCanvasSize">应用</button>
   }
 
   &:disabled {
-    opacity: 0.4;
+    opacity: 0.35;
     cursor: not-allowed;
-  }
-
-  svg {
-    flex-shrink: 0;
-    stroke-width: 2;
   }
 }
 
@@ -720,11 +765,12 @@ class="btn btn-primary" @click="applyCanvasSize">应用</button>
   display: flex;
   align-items: center;
   gap: $spacing-xs;
-  padding: $spacing-xs $spacing-sm;
-  color: $text-secondary;
+  padding: 8px 12px;
+  background-color: rgba($bg-secondary, 0.5);
+  border-radius: $border-radius-md;
   font-size: 12px;
-  border-radius: $border-radius-sm;
-  transition: all 0.15s ease;
+  color: $text-secondary;
+  transition: all 0.2s ease;
 
   .saved-icon {
     color: #22c55e;
@@ -737,10 +783,12 @@ class="btn btn-primary" @click="applyCanvasSize">应用</button>
 
   .save-text {
     white-space: nowrap;
+    font-weight: 500;
   }
 
   &.is-saving {
     color: $primary-color;
+    background-color: rgba($primary-color, 0.08);
   }
 }
 
@@ -755,7 +803,7 @@ class="btn btn-primary" @click="applyCanvasSize">应用</button>
 
 .toolbar-divider {
   width: 1px;
-  height: 24px;
+  height: 20px;
   background-color: $border-color;
   margin: 0 $spacing-xs;
 }

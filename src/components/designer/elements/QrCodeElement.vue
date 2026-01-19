@@ -30,22 +30,26 @@ const qrCodeDataUrl = ref<string>('')
 /**
  * 二维码样式
  */
-const qrCodeStyle = computed(() => ({
-  position: 'absolute' as const,
-  left: `${props.element.x}px`,
-  top: `${props.element.y}px`,
-  width: `${props.element.width}px`,
-  height: `${props.element.height}px`,
-  transform: `rotate(${props.element.rotation || 0}deg)`,
-  cursor: 'move',
-  pointerEvents: 'auto' as const,
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  backgroundColor: props.element.lightColor || '#ffffff',
-  padding: '10px',
-  boxSizing: 'border-box' as const,
-}))
+const qrCodeStyle = computed(() => {
+  const opacity = props.element.opacity ?? 100
+  return {
+    position: 'absolute' as const,
+    left: `${props.element.x}px`,
+    top: `${props.element.y}px`,
+    width: `${props.element.width}px`,
+    height: `${props.element.height}px`,
+    transform: `rotate(${props.element.rotation || 0}deg)`,
+    opacity: opacity / 100,
+    cursor: 'move',
+    pointerEvents: 'auto' as const,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: props.element.lightColor || '#ffffff',
+    padding: '10px',
+    boxSizing: 'border-box' as const,
+  }
+})
 
 /**
  * 生成二维码

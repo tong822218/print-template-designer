@@ -29,20 +29,24 @@ const barcodeRef = ref<SVGElement>()
 /**
  * 条形码样式
  */
-const barcodeStyle = computed(() => ({
-  position: 'absolute' as const,
-  left: `${props.element.x}px`,
-  top: `${props.element.y}px`,
-  width: `${props.element.width}px`,
-  height: `${props.element.height}px`,
-  transform: `rotate(${props.element.rotation || 0}deg)`,
-  cursor: 'move',
-  pointerEvents: 'auto' as const,
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  backgroundColor: props.element.backgroundColor || 'transparent',
-}))
+const barcodeStyle = computed(() => {
+  const opacity = props.element.opacity ?? 100
+  return {
+    position: 'absolute' as const,
+    left: `${props.element.x}px`,
+    top: `${props.element.y}px`,
+    width: `${props.element.width}px`,
+    height: `${props.element.height}px`,
+    transform: `rotate(${props.element.rotation || 0}deg)`,
+    opacity: opacity / 100,
+    cursor: 'move',
+    pointerEvents: 'auto' as const,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: props.element.backgroundColor || 'transparent',
+  }
+})
 
 /**
  * 生成条形码
