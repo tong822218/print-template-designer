@@ -84,6 +84,36 @@ export interface ImageElement extends DesignerElement {
 }
 
 /**
+ * 表格单元格选中范围
+ */
+export interface TableCellRange {
+  startRow: number
+  startCol: number
+  endRow: number
+  endCol: number
+}
+
+/**
+ * 合并的单元格
+ */
+export interface MergedCell {
+  row: number
+  col: number
+  rowSpan: number
+  colSpan: number
+}
+
+/**
+ * 单元格样式
+ */
+export interface CellStyle {
+  textAlign?: 'left' | 'center' | 'right'
+  verticalAlign?: 'top' | 'middle' | 'bottom'
+  backgroundColor?: string
+  fontWeight?: string
+}
+
+/**
  * 表格元素属性
  */
 export interface TableElement extends DesignerElement {
@@ -98,6 +128,17 @@ export interface TableElement extends DesignerElement {
   zebraStriping?: boolean // 是否启用斑马纹
   zebraColor?: string // 斑马纹颜色
   cellPadding?: number // 单元格内边距
+  // 单元格选中状态
+  selectedCell?: { row: number; col: number } | null
+  selectedCells?: TableCellRange[]
+  // 合并的单元格
+  mergedCells?: MergedCell[]
+  // 单元格样式
+  cellStyles?: Record<string, CellStyle>
+  // 列宽（像素）
+  columnWidths?: number[]
+  // 行高（像素）
+  rowHeights?: number[]
 }
 
 /**

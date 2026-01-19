@@ -16,7 +16,9 @@
       "Bash(lsof:*)",
       "Bash(curl:*)",
       "mcp__zai-mcp-server__analyze_image",
-      "Bash(npm run dev)"
+      "Bash(npm run dev)",
+      "Bash(npm run type-check:*)",
+      "Bash(npm run typecheck:*)"
     ]
   }
 }

@@ -466,6 +466,115 @@ const handleTablePaste = (tableData: string[][], elementId: string) => {
 }
 
 /**
+ * 处理表格单元格选中状态更新
+ */
+const handleTableCellSelection = (data: {
+  elementId: string
+  selection: {
+    selectedCell?: { row: number; col: number } | null
+    selectedCells?: import('@/types').TableCellRange[] | null
+  }
+}) => {
+  canvasStore.updateTableCellSelection(data.elementId, data.selection)
+}
+
+/**
+ * 处理表格单元格操作
+ */
+const handleTableCellOperation = (data: {
+  type: string
+  elementId: string
+  [key: string]: any
+}) => {
+  switch (data.type) {
+    case 'merge':
+      canvasStore.mergeTableCells(data.elementId, data.range)
+      break
+    case 'split':
+      canvasStore.splitTableCell(data.elementId, data.cell)
+      break
+    case 'add-row':
+      canvasStore.addTableRow(data.elementId, data.position, data.rowIndex)
+      break
+    case 'delete-row':
+      canvasStore.deleteTableRow(data.elementId, data.rowIndex)
+      break
+    case 'add-column':
+      canvasStore.addTableColumn(data.elementId, data.position, data.colIndex)
+      break
+    case 'delete-column':
+      canvasStore.deleteTableColumn(data.elementId, data.colIndex)
+      break
+    case 'align':
+      canvasStore.updateCellAlignment(
+        data.elementId,
+        data.range,
+        data.alignType,
+        data.value
+      )
+      break
+  }
+}
+
+// 列宽/行高调整状态
+const resizingColumn = ref<{
+  elementId: string
+  columnIndex: number
+  startX: number
+  initialWidth: number
+  initialColumnWidths: number[]
+} | null>(null)
+const resizingRow = ref<{
+  elementId: string
+  rowIndex: number
+  startY: number
+  initialHeight: number
+  initialRowHeights: number[]
+} | null>(null)
+
+/**
+ * 处理列宽调整开始
+ */
+const handleColumnResizeStart = (data: {
+  elementId: string
+  columnIndex: number
+  startX: number
+}) => {
+  const element = canvasStore.canvas.elements.find(
+    el => el.id === data.elementId
+  ) as import('@/types').TableElement
+
+  if (!element || !element.columnWidths) return
+
+  resizingColumn.value = {
+    ...data,
+    initialWidth: element.columnWidths[data.columnIndex],
+    initialColumnWidths: [...element.columnWidths],
+  }
+}
+
+/**
+ * 处理行高调整开始
+ */
+const handleRowResizeStart = (data: {
+  elementId: string
+  rowIndex: number
+  startY: number
+}) => {
+  const element = canvasStore.canvas.elements.find(
+    el => el.id === data.elementId
+  ) as import('@/types').TableElement
+
+  if (!element || !element.rowHeights) return
+
+  resizingRow.value = {
+    ...data,
+    initialHeight: element.rowHeights[data.rowIndex],
+    initialRowHeights: [...element.rowHeights],
+  }
+}
+
+/**
  * 处理全局鼠标移动
  */
 const handleMouseMove = (event: MouseEvent) => {
@@ -650,6 +759,72 @@ const handleMouseMove = (event: MouseEvent) => {
     canvasStore.updateElementWithoutHistory(resizeElementId.value, updates)
   }
 
+  // 处理列宽调整
+  if (resizingColumn.value) {
+    lastMouseAction.value = 'drag'
+
+    if (!hasSavedResizeHistory.value) {
+      canvasStore.saveToHistory()
+      hasSavedResizeHistory.value = true
+    }
+
+    const deltaX = event.clientX - resizingColumn.value.startX
+    const element = canvasStore.canvas.elements.find(
+      el => el.id === resizingColumn.value?.elementId
+    ) as import('@/types').TableElement
+
+    if (element && resizingColumn.value.initialColumnWidths) {
+      const newColumnWidths = [...resizingColumn.value.initialColumnWidths]
+      newColumnWidths[resizingColumn.value.columnIndex] = Math.max(
+        30,
+        resizingColumn.value.initialWidth + deltaX
+      )
+
+      canvasStore.updateElementWithoutHistory(resizingColumn.value.elementId, {
+        columnWidths: newColumnWidths,
+      })
+
+      // 更新总宽度
+      const totalWidth = newColumnWidths.reduce((a, b) => a + b, 0)
+      canvasStore.updateElementWithoutHistory(resizingColumn.value.elementId, {
+        width: totalWidth,
+      })
+    }
+  }
+
+  // 处理行高调整
+  if (resizingRow.value) {
+    lastMouseAction.value = 'drag'
+
+    if (!hasSavedResizeHistory.value) {
+      canvasStore.saveToHistory()
+      hasSavedResizeHistory.value = true
+    }
+
+    const deltaY = event.clientY - resizingRow.value.startY
+    const element = canvasStore.canvas.elements.find(
+      el => el.id === resizingRow.value?.elementId
+    ) as import('@/types').TableElement
+
+    if (element && resizingRow.value.initialRowHeights) {
+      const newRowHeights = [...resizingRow.value.initialRowHeights]
+      newRowHeights[resizingRow.value.rowIndex] = Math.max(
+        30,
+        resizingRow.value.initialHeight + deltaY
+      )
+
+      canvasStore.updateElementWithoutHistory(resizingRow.value.elementId, {
+        rowHeights: newRowHeights,
+      })
+
+      // 更新总高度
+      const totalHeight = newRowHeights.reduce((a, b) => a + b, 0)
+      canvasStore.updateElementWithoutHistory(resizingRow.value.elementId, {
+        height: totalHeight,
+      })
+    }
+  }
+
   // 处理旋转
   if (isRotating.value && rotateElementId.value && canvasRef.value) {
     lastMouseAction.value = 'drag'
@@ -770,6 +945,17 @@ const handleMouseUp = () => {
   isRotating.value = false
   rotateElementId.value = undefined
   hasSavedRotateHistory.value = false
+
+  // 重置列宽/行高调整状态
+  if (resizingColumn.value) {
+    resizingColumn.value = null
+    hasSavedResizeHistory.value = false
+  }
+  if (resizingRow.value) {
+    resizingRow.value = null
+    hasSavedResizeHistory.value = false
+  }
+
   // hasClickedElement 和 lastMouseAction 将在 click 事件中清除
 }
 
@@ -803,6 +989,9 @@ const handleCanvasClick = () => {
 
   // 如果点击的是画布本身，取消选择
   canvasStore.setSelectedElements([])
+
+  // 同时清空所有表格的单元格选中状态
+  canvasStore.clearAllTableCellSelections()
 }
 
 /**
@@ -1011,6 +1200,10 @@ const sortedElements = computed(() =>
             @rotate-start="handleRotateStart"
             @update:element="canvasStore.updateElement(element.id, $event)"
             @paste="handleTablePaste($event, element.id)"
+            @update-cell-selection="handleTableCellSelection"
+            @cell-operation="handleTableCellOperation"
+            @column-resize-start="handleColumnResizeStart"
+            @row-resize-start="handleRowResizeStart"
           />
         </div>
 

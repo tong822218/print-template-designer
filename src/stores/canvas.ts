@@ -210,6 +210,299 @@ export const useCanvasStore = defineStore('canvas', {
       applyElementUpdates(this.present, id, updates, skipAutoPosition)
     },
 
+    /**
+     * 更新表格单元格选中状态
+     */
+    updateTableCellSelection(
+      elementId: string,
+      selection: {
+        selectedCell?: { row: number; col: number } | null
+        selectedCells?: import('@/types').TableCellRange[] | null
+      }
+    ) {
+      const element = this.present.elements.find(el => el.id === elementId)
+      if (!element || element.type !== ElementType.TABLE) return
+
+      // 直接更新选中状态，不保存历史记录（因为选中状态变化太频繁）
+      if (selection.selectedCell !== undefined) {
+        ;(element as import('@/types').TableElement).selectedCell = selection.selectedCell
+      }
+      if (selection.selectedCells !== undefined) {
+        ;(element as import('@/types').TableElement).selectedCells = selection.selectedCells || undefined
+      }
+    },
+
+    /**
+     * 清空所有表格的单元格选中状态
+     */
+    clearAllTableCellSelections() {
+      this.present.elements.forEach(element => {
+        if (element.type === ElementType.TABLE) {
+          ;(element as import('@/types').TableElement).selectedCell = null
+          ;(element as import('@/types').TableElement).selectedCells = undefined
+        }
+      })
+    },
+
+    /**
+     * 合并表格单元格
+     */
+    mergeTableCells(elementId: string, range: import('@/types').TableCellRange) {
+      const element = this.present.elements.find(
+        el => el.id === elementId
+      ) as import('@/types').TableElement
+      if (!element || element.type !== ElementType.TABLE) return
+
+      this.saveToHistory()
+
+      // 检查新合并区域是否与现有合并单元格重叠
+      const hasOverlap = (mc: import('@/types').MergedCell) => {
+        // 现有合并单元格的右下角
+        const mcEndRow = mc.row + mc.rowSpan - 1
+        const mcEndCol = mc.col + mc.colSpan - 1
+
+        // 检查两个矩形是否重叠
+        return !(
+          range.endRow < mc.row ||
+          range.startRow > mcEndRow ||
+          range.endCol < mc.col ||
+          range.startCol > mcEndCol
+        )
+      }
+
+      // 移除与新合并区域重叠的所有现有合并单元格
+      if (element.mergedCells) {
+        element.mergedCells = element.mergedCells.filter(mc => !hasOverlap(mc))
+      }
+
+      // 添加新的合并单元格
+      const newMerge: import('@/types').MergedCell = {
+        row: range.startRow,
+        col: range.startCol,
+        rowSpan: range.endRow - range.startRow + 1,
+        colSpan: range.endCol - range.startCol + 1,
+      }
+
+      element.mergedCells = [...(element.mergedCells || []), newMerge]
+
+      // 清除选中状态
+      element.selectedCells = undefined
+    },
+
+    /**
+     * 拆分表格单元格
+     */
+    splitTableCell(elementId: string, cell: { row: number; col: number }) {
+      const element = this.present.elements.find(
+        el => el.id === elementId
+      ) as import('@/types').TableElement
+      if (!element || element.type !== ElementType.TABLE) return
+
+      this.saveToHistory()
+
+      // 从合并单元格数组中移除
+      element.mergedCells = (element.mergedCells || []).filter(
+        mc => !(mc.row === cell.row && mc.col === cell.col)
+      )
+    },
+
+    /**
+     * 添加表格行
+     */
+    addTableRow(
+      elementId: string,
+      position: 'above' | 'below',
+      rowIndex: number
+    ) {
+      const element = this.present.elements.find(
+        el => el.id === elementId
+      ) as import('@/types').TableElement
+      if (!element || element.type !== ElementType.TABLE) return
+
+      this.saveToHistory()
+
+      const newRow = new Array(element.columns).fill('')
+
+      if (position === 'above') {
+        element.data.splice(rowIndex, 0, newRow)
+      } else {
+        element.data.splice(rowIndex + 1, 0, newRow)
+      }
+
+      element.rows = element.data.length
+
+      // 更新行高数组（新增行使用默认高度 50px）
+      const defaultHeight = 50
+      if (element.rowHeights) {
+        if (position === 'above') {
+          element.rowHeights.splice(rowIndex, 0, defaultHeight)
+        } else {
+          element.rowHeights.splice(rowIndex + 1, 0, defaultHeight)
+        }
+      }
+
+      // 更新表格总高度
+      if (element.rowHeights) {
+        element.height = element.rowHeights.reduce((sum, h) => sum + h, 0)
+      } else {
+        element.height += defaultHeight
+      }
+
+      // 调整合并单元格的行索引
+      if (element.mergedCells) {
+        element.mergedCells = element.mergedCells.map(mc =>
+          mc.row > rowIndex ? { ...mc, row: mc.row + 1 } : mc
+        )
+      }
+    },
+
+    /**
+     * 删除表格行
+     */
+    deleteTableRow(elementId: string, rowIndex: number) {
+      const element = this.present.elements.find(
+        el => el.id === elementId
+      ) as import('@/types').TableElement
+      if (!element || element.type !== ElementType.TABLE) return
+      if (element.rows <= 1) return // 不能删除最后一行
+
+      this.saveToHistory()
+
+      element.data.splice(rowIndex, 1)
+      element.rows = element.data.length
+
+      // 同步删除行高数组中的对应元素
+      if (element.rowHeights) {
+        element.rowHeights.splice(rowIndex, 1)
+        // 更新表格总高度
+        element.height = element.rowHeights.reduce((sum, h) => sum + h, 0)
+      }
+
+      // 移除或调整合并单元格
+      if (element.mergedCells) {
+        element.mergedCells = element.mergedCells
+          .filter(mc => mc.row !== rowIndex)
+          .map(mc => (mc.row > rowIndex ? { ...mc, row: mc.row - 1 } : mc))
+      }
+    },
+
+    /**
+     * 添加表格列
+     */
+    addTableColumn(
+      elementId: string,
+      position: 'before' | 'after',
+      colIndex: number
+    ) {
+      const element = this.present.elements.find(
+        el => el.id === elementId
+      ) as import('@/types').TableElement
+      if (!element || element.type !== ElementType.TABLE) return
+
+      this.saveToHistory()
+
+      element.data.forEach(row => {
+        const emptyCell = ''
+        if (position === 'before') {
+          row.splice(colIndex, 0, emptyCell)
+        } else {
+          row.splice(colIndex + 1, 0, emptyCell)
+        }
+      })
+
+      element.columns = element.data[0]?.length || element.columns
+
+      // 更新列宽数组（新增列使用默认宽度 100px）
+      const defaultWidth = 100
+      if (element.columnWidths) {
+        if (position === 'before') {
+          element.columnWidths.splice(colIndex, 0, defaultWidth)
+        } else {
+          element.columnWidths.splice(colIndex + 1, 0, defaultWidth)
+        }
+      }
+
+      // 更新表格总宽度
+      if (element.columnWidths) {
+        element.width = element.columnWidths.reduce((sum, w) => sum + w, 0)
+      } else {
+        element.width += defaultWidth
+      }
+
+      // 调整合并单元格的列索引
+      if (element.mergedCells) {
+        element.mergedCells = element.mergedCells.map(mc =>
+          mc.col > colIndex ? { ...mc, col: mc.col + 1 } : mc
+        )
+      }
+    },
+
+    /**
+     * 删除表格列
+     */
+    deleteTableColumn(elementId: string, colIndex: number) {
+      const element = this.present.elements.find(
+        el => el.id === elementId
+      ) as import('@/types').TableElement
+      if (!element || element.type !== ElementType.TABLE) return
+      if (element.columns <= 1) return // 不能删除最后一列
+
+      this.saveToHistory()
+
+      element.data.forEach(row => {
+        row.splice(colIndex, 1)
+      })
+
+      element.columns = element.data[0]?.length || element.columns
+
+      // 同步删除列宽数组中的对应元素
+      if (element.columnWidths) {
+        element.columnWidths.splice(colIndex, 1)
+        // 更新表格总宽度
+        element.width = element.columnWidths.reduce((sum, w) => sum + w, 0)
+      }
+
+      // 移除或调整合并单元格
+      if (element.mergedCells) {
+        element.mergedCells = element.mergedCells
+          .filter(mc => mc.col !== colIndex)
+          .map(mc => (mc.col > colIndex ? { ...mc, col: mc.col - 1 } : mc))
+      }
+    },
+
+    /**
+     * 更新单元格对齐
+     */
+    updateCellAlignment(
+      elementId: string,
+      range: import('@/types').TableCellRange,
+      alignType: 'textAlign' | 'verticalAlign',
+      value: string
+    ) {
+      const element = this.present.elements.find(
+        el => el.id === elementId
+      ) as import('@/types').TableElement
+      if (!element || element.type !== ElementType.TABLE) return
+
+      this.saveToHistory()
+
+      // 初始化单元格样式
+      if (!element.cellStyles) {
+        element.cellStyles = {}
+      }
+
+      // 应用对齐到范围内的所有单元格
+      for (let row = range.startRow; row <= range.endRow; row++) {
+        for (let col = range.startCol; col <= range.endCol; col++) {
+          const key = `${row}-${col}`
+          if (!element.cellStyles[key]) {
+            element.cellStyles[key] = {}
+          }
+          ;(element.cellStyles[key] as Record<string, string>)[alignType] = value
+        }
+      }
+    },
+
     setCanvasSize(width: number, height: number, saveHistory = true) {
       if (saveHistory) this.saveToHistory()
       this.present.width = width
@@ -331,6 +624,10 @@ export const useCanvasStore = defineStore('canvas', {
         ],
         borderWidth: 1,
         borderColor: '#000000',
+        // 初始化列宽（默认每列100px）
+        columnWidths: [100, 100, 100],
+        // 初始化行高（默认每行50px）
+        rowHeights: [50, 50, 50],
       }
       this.addElement(tableElement)
     },
