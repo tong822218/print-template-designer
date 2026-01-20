@@ -5,6 +5,11 @@
  */
 import { ref, h } from 'vue'
 import { ElementType } from '@/types'
+import DraggablePanel from '@/components/designer/DraggablePanel.vue'
+import { useConfig } from '@/composables/useConfig'
+
+// 获取配置
+const { elementPanelConfig } = useConfig()
 
 /**
  * 元素项定义
@@ -210,12 +215,24 @@ const handleDragStart = (event: DragEvent, type: ElementType) => {
 </script>
 
 <template>
-  <div class="element-panel">
-    <div class="panel-header">
-      <h3>元素库</h3>
-    </div>
+  <DraggablePanel
+    title="元素库"
+    :default-width="elementPanelConfig.defaultWidth"
+    :default-height="elementPanelConfig.defaultHeight"
+    :default-x="elementPanelConfig.defaultX"
+    :default-y="elementPanelConfig.defaultY"
+    :min-width="elementPanelConfig.minWidth"
+    :min-height="elementPanelConfig.minHeight"
+    :initially-collapsed="elementPanelConfig.initiallyCollapsed"
+  >
+    <template #icon>
+      <svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <rect x="3" y="3" width="18" height="18" rx="2" stroke-width="2" />
+        <path d="M12 8v8M8 12h8" stroke-width="2" />
+      </svg>
+    </template>
 
-    <div class="panel-content">
+    <div class="element-list">
       <div
         v-for="element in elements"
         :key="element.type"
@@ -236,58 +253,20 @@ const handleDragStart = (event: DragEvent, type: ElementType) => {
         </div>
       </div>
     </div>
-  </div>
+  </DraggablePanel>
 </template>
 
 <style scoped lang="scss">
-.element-panel {
-  height: 100%;
+.element-list {
   display: flex;
   flex-direction: column;
-  background-color: $bg-primary;
-}
-
-.panel-header {
-  padding: $spacing-md;
-  border-bottom: 1px solid $border-color;
-
-  h3 {
-    font-size: 15px;
-    font-weight: 600;
-    color: $text-primary;
-    margin: 0;
-  }
-}
-
-.panel-content {
-  flex: 1;
-  overflow-y: auto;
-  padding: $spacing-sm;
-
-  // 自定义滚动条
-  &::-webkit-scrollbar {
-    width: 6px;
-  }
-
-  &::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  &::-webkit-scrollbar-thumb {
-    background: $border-color;
-    border-radius: 3px;
-
-    &:hover {
-      background: $border-color-hover;
-    }
-  }
+  gap: $spacing-sm;
 }
 
 .element-item {
   display: flex;
   align-items: center;
   padding: $spacing-sm $spacing-md;
-  margin-bottom: $spacing-sm;
   background-color: $bg-primary;
   border: 1px solid $border-color;
   border-radius: $border-radius-md;

@@ -6,6 +6,7 @@ import { ref, computed, type Ref } from 'vue'
 import { useElementSize } from '@vueuse/core'
 import { useAppStore } from '@/stores/app'
 import { useCanvasStore } from '@/stores/canvas'
+import { useConfig } from '@/composables/useConfig'
 
 /**
  * 标尺刻度项
@@ -24,6 +25,7 @@ export interface TickItem {
 export function useCanvasRuler(panelRef: Ref<HTMLElement | undefined>) {
   const appStore = useAppStore()
   const canvasStore = useCanvasStore()
+  const { rulerConfig } = useConfig()
 
   // 获取面板尺寸
   const { width: panelWidth, height: panelHeight } = useElementSize(panelRef)
@@ -34,11 +36,6 @@ export function useCanvasRuler(panelRef: Ref<HTMLElement | undefined>) {
    */
   const startX = ref(0)
   const startY = ref(0)
-
-  /**
-   * 标尺厚度（固定值）
-   */
-  const THICKNESS = 20
 
   /**
    * 生成标尺刻度
@@ -54,6 +51,7 @@ export function useCanvasRuler(panelRef: Ref<HTMLElement | undefined>) {
   const buildTicks = (axis: 'x' | 'y'): TickItem[] => {
     const zoom = appStore.zoomScale
     const size = axis === 'x' ? canvasStore.canvas.width : canvasStore.canvas.height
+    const THICKNESS = rulerConfig.value.thickness
     const rulerSize = Math.max(
       0,
       (axis === 'x' ? panelWidth.value : panelHeight.value) - (appStore.showRuler ? THICKNESS : 0)
@@ -61,8 +59,8 @@ export function useCanvasRuler(panelRef: Ref<HTMLElement | undefined>) {
     const start = axis === 'x' ? startX.value : startY.value
 
     // 刻度步长（次要和主要）
-    const minorStep = 10
-    const majorStep = 50
+    const minorStep = rulerConfig.value.minorStep
+    const majorStep = rulerConfig.value.majorStep
 
     // 计算可见范围的单位
     const minUnit = Math.max(0, Math.floor((0 - start) / zoom / minorStep) * minorStep)
@@ -94,17 +92,53 @@ export function useCanvasRuler(panelRef: Ref<HTMLElement | undefined>) {
   const verticalTicks = computed(() => buildTicks('y'))
 
   /**
+   * 初始化标尺位置
+   *
+   * 在组件挂载时调用，设置标尺的初始起始位置
+   *
+   * @param container 画布容器 DOM 元素
+   */
+  const initializeRulerPosition = (container: HTMLElement) => {
+    // 计算画布在容器中的偏移（画布居中后的空白区域）
+    const containerWidth = container.clientWidth
+    const containerHeight = container.clientHeight
+    const canvasWidth = canvasStore.canvas.width * appStore.zoomScale
+    const canvasHeight = canvasStore.canvas.height * appStore.zoomScale
+
+    // 画布偏移量（居中时的空白区域）
+    const offsetX = Math.max(0, (containerWidth - canvasWidth) / 2)
+    const offsetY = Math.max(0, (containerHeight - canvasHeight) / 2)
+
+    // 标尺0点位置 = 画布偏移 - 滚动偏移
+    startX.value = offsetX - container.scrollLeft
+    startY.value = offsetY - container.scrollTop
+  }
+
+  /**
    * 处理滚动事件
    *
    * 当画布滚动时，更新标尺的起始位置
+   *
+   * 现在画布是居中显示的，需要计算画布在容器中的偏移量
    *
    * @param e 滚动事件
    */
   const handleScroll = (e: Event) => {
     const target = e.currentTarget as HTMLElement
-    // 32 是 canvas-wrapper 的 padding ($spacing-xl)
-    startX.value = 32 - target.scrollLeft
-    startY.value = 32 - target.scrollTop
+
+    // 计算画布在容器中的偏移（画布居中后的空白区域）
+    const containerWidth = target.clientWidth
+    const containerHeight = target.clientHeight
+    const canvasWidth = canvasStore.canvas.width * appStore.zoomScale
+    const canvasHeight = canvasStore.canvas.height * appStore.zoomScale
+
+    // 画布偏移量（居中时的空白区域）
+    const offsetX = Math.max(0, (containerWidth - canvasWidth) / 2)
+    const offsetY = Math.max(0, (containerHeight - canvasHeight) / 2)
+
+    // 标尺0点位置 = 画布偏移 - 滚动偏移
+    startX.value = offsetX - target.scrollLeft
+    startY.value = offsetY - target.scrollTop
   }
 
   return {
@@ -112,7 +146,8 @@ export function useCanvasRuler(panelRef: Ref<HTMLElement | undefined>) {
     startY,
     horizontalTicks,
     verticalTicks,
+    initializeRulerPosition,
     handleScroll,
-    THICKNESS,
+    THICKNESS: rulerConfig.value.thickness,
   }
 }

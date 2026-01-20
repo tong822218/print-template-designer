@@ -3,9 +3,10 @@
  * 属性面板组件（重构版）
  * 使用策略模式 + 工厂模式实现
  */
-import { computed, markRaw } from 'vue'
+import { computed, markRaw, ref, onMounted } from 'vue'
 import { useCanvasStore } from '@/stores/canvas'
 import { ElementType, type Element } from '@/types'
+import DraggablePanel from '@/components/designer/DraggablePanel.vue'
 import PositionEditor from './editors/common/PositionEditor.vue'
 import TextPropertyEditor from './editors/TextPropertyEditor.vue'
 import ImagePropertyEditor from './editors/ImagePropertyEditor.vue'
@@ -15,8 +16,20 @@ import LinePropertyEditor from './editors/LinePropertyEditor.vue'
 import BarcodePropertyEditor from './editors/BarcodePropertyEditor.vue'
 import QrCodePropertyEditor from './editors/QrCodePropertyEditor.vue'
 import AdvancedStyleEditor from './editors/AdvancedStyleEditor.vue'
+import { useConfig } from '@/composables/useConfig'
 
 const canvasStore = useCanvasStore()
+
+// 获取配置
+const { propertiesPanelConfig } = useConfig()
+
+// 面板位置（默认在右侧）
+const panelX = ref(0)
+
+onMounted(() => {
+  // 将面板定位在右侧
+  panelX.value = window.innerWidth - propertiesPanelConfig.value.defaultWidth - propertiesPanelConfig.value.offsetXFromRight
+})
 
 /**
  * 当前选中的元素
@@ -109,7 +122,23 @@ const updateProp = (key: string, value: unknown) => {
 </script>
 
 <template>
-  <div class="properties-panel">
+  <DraggablePanel
+    title="属性"
+    :default-width="propertiesPanelConfig.defaultWidth"
+    :default-height="propertiesPanelConfig.defaultHeight"
+    :default-x="panelX"
+    :default-y="propertiesPanelConfig.defaultY"
+    :min-width="propertiesPanelConfig.minWidth"
+    :min-height="propertiesPanelConfig.minHeight"
+    :initially-collapsed="propertiesPanelConfig.initiallyCollapsed"
+  >
+    <template #icon>
+      <svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <circle cx="12" cy="12" r="3" stroke-width="2" />
+        <path d="M12 1v6m0 6v6M1 12h6m6 0h6" stroke-width="2" />
+      </svg>
+    </template>
+
     <div v-if="!selectedElement" class="panel-empty">
       <svg
         width="48"
@@ -139,25 +168,18 @@ const updateProp = (key: string, value: unknown) => {
         :on-update="updateProp"
       />
     </div>
-  </div>
+  </DraggablePanel>
 </template>
 
 <style scoped lang="scss">
-.properties-panel {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  background-color: $bg-primary;
-}
-
 .panel-empty {
-  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   color: $text-secondary;
   gap: $spacing-md;
+  min-height: 200px;
 
   p {
     margin: 0;
@@ -166,8 +188,6 @@ const updateProp = (key: string, value: unknown) => {
 }
 
 .panel-content {
-  flex: 1;
-  overflow-y: auto;
   padding: $spacing-md;
   padding-bottom: $spacing-xl; // 增加底部内边距，确保最后一个属性完全可见
 

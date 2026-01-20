@@ -23,7 +23,8 @@
       "Bash(wc:*)",
       "Bash(npx vue-tsc:*)",
       "Bash(for:*)",
-      "Bash(done)"
+      "Bash(done)",
+      "Bash(ls:*)"
     ]
   }
 }

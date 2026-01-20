@@ -3,22 +3,53 @@
  * 标尺组件
  * 显示画布的水平标尺和垂直标尺
  */
-import { computed } from 'vue'
+import { computed, onMounted, watch, toRefs } from 'vue'
+import type { Ref } from 'vue'
 import { useAppStore } from '@/stores/app'
 import { useCanvasRuler } from '@/composables/canvas/useCanvasRuler'
 
 interface Props {
-  panelRef: HTMLElement
+  panelRef: Ref<HTMLElement | undefined>
   onRulerClick: (axis: 'x' | 'y', event: MouseEvent) => void
 }
 
 const props = defineProps<Props>()
+const { panelRef } = toRefs(props)
 
 const appStore = useAppStore()
 
 // 初始化标尺系统
-const { horizontalTicks, verticalTicks, handleScroll } = useCanvasRuler(
-  computed(() => props.panelRef)
+const { horizontalTicks, verticalTicks, initializeRulerPosition, handleScroll, THICKNESS } =
+  useCanvasRuler(panelRef)
+
+/**
+ * 初始化标尺位置
+ */
+const initRuler = () => {
+  const container = panelRef.value
+  if (container) {
+    initializeRulerPosition(container)
+  }
+}
+
+/**
+ * 组件挂载后初始化标尺位置
+ */
+onMounted(() => {
+  initRuler()
+})
+
+/**
+ * 监听 panelRef 变化，当 ref 可用时重新初始化
+ */
+watch(
+  panelRef,
+  (newVal) => {
+    if (newVal) {
+      initRuler()
+    }
+  },
+  { immediate: true }
 )
 
 // 向父组件暴露滚动处理函数
@@ -28,12 +59,17 @@ defineExpose({
 </script>
 
 <template>
-  <div v-if="appStore.showRuler" class="ruler-corner" />
+  <div
+    v-if="appStore.showRuler"
+    class="ruler-corner"
+    :style="{ width: `${THICKNESS}px`, height: `${THICKNESS}px` }"
+  />
 
   <!-- 水平标尺 -->
   <div
     v-if="appStore.showRuler"
     class="ruler ruler-x"
+    :style="{ left: `${THICKNESS}px`, height: `${THICKNESS}px` }"
     @mousedown.prevent="onRulerClick('x', $event)"
   >
     <div
@@ -51,6 +87,7 @@ defineExpose({
   <div
     v-if="appStore.showRuler"
     class="ruler ruler-y"
+    :style="{ top: `${THICKNESS}px`, width: `${THICKNESS}px` }"
     @mousedown.prevent="onRulerClick('y', $event)"
   >
     <div

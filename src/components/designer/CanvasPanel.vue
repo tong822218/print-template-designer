@@ -529,8 +529,9 @@ const sortedElements = computed(() =>
   overflow: auto;
   background-color: $bg-tertiary;
   display: flex;
-  align-items: flex-start; // 改为左上对齐，靠 padding 居中
-  justify-content: flex-start;
+  // 居中对齐画布
+  align-items: center;
+  justify-content: center;
 
   &.with-ruler {
     left: 20px;
@@ -540,7 +541,8 @@ const sortedElements = computed(() =>
 
 .canvas-wrapper {
   position: relative;
-  padding: $spacing-xl;
+  // 移除 padding，让画布直接居中
+  padding: 0;
 }
 
 .canvas {

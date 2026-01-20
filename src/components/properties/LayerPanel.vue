@@ -6,8 +6,13 @@
 import { computed } from 'vue'
 import { useCanvasStore } from '@/stores/canvas'
 import { ElementType, type Element } from '@/types'
+import DraggablePanel from '@/components/designer/DraggablePanel.vue'
+import { useConfig } from '@/composables/useConfig'
 
 const canvasStore = useCanvasStore()
+
+// 获取配置
+const { layerPanelConfig } = useConfig()
 
 /**
  * 所有元素（按zIndex排序）
@@ -134,158 +139,165 @@ const canMoveDown = (index: number) => {
 </script>
 
 <template>
-  <div class="layer-panel">
-    <div class="panel-header">
-      <div class="panel-title">图层</div>
-      <div class="layer-count">
-        {{ elements.length }}
-      </div>
-    </div>
+  <DraggablePanel
+    title="图层"
+    :default-width="layerPanelConfig.defaultWidth"
+    :default-height="layerPanelConfig.defaultHeight"
+    :default-x="layerPanelConfig.defaultX"
+    :default-y="layerPanelConfig.defaultY"
+    :min-width="layerPanelConfig.minWidth"
+    :min-height="layerPanelConfig.minHeight"
+    :initially-collapsed="layerPanelConfig.initiallyCollapsed"
+  >
+    <template #icon>
+      <svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <polygon points="12 2 2 7 12 12 22 7 12 2" stroke-width="2" />
+        <polyline points="2 17 12 22 22 17" stroke-width="2" />
+        <polyline points="2 12 12 17 22 12" stroke-width="2" />
+      </svg>
+    </template>
 
-    <div class="layer-list">
-      <div
-        v-for="(element, index) in elements"
-        :key="element.id"
-        class="layer-item"
-        :class="{ 'is-selected': selectedElementIds.includes(element.id) }"
-        @click="selectElement(element.id, $event)"
-      >
-        <!-- 元素图标 -->
-        <div class="layer-icon">
-          <svg viewBox="0 0 24 24"
-fill="none" stroke="currentColor" stroke-width="2">
-            <path :d="getElementIcon(element.type)" />
+    <template #default>
+      <div class="layer-header">
+        <div class="layer-count">{{ elements.length }} 个图层</div>
+      </div>
+
+      <div class="layer-list">
+        <div
+          v-for="(element, index) in elements"
+          :key="element.id"
+          class="layer-item"
+          :class="{ 'is-selected': selectedElementIds.includes(element.id) }"
+          @click="selectElement(element.id, $event)"
+        >
+          <!-- 元素图标 -->
+          <div class="layer-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path :d="getElementIcon(element.type)" />
+            </svg>
+          </div>
+
+          <!-- 元素名称 -->
+          <div class="layer-name">
+            {{ getElementName(element) }}
+          </div>
+
+          <!-- 操作按钮 -->
+          <div class="layer-actions" @click.stop>
+            <!-- 上移按钮 -->
+            <button
+              class="action-btn"
+              :disabled="!canMoveUp(index)"
+              title="上移图层"
+              @click="moveLayerUp(index)"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M8 14l4-4 4 4M8 18l4-4 4 4" />
+              </svg>
+            </button>
+
+            <!-- 下移按钮 -->
+            <button
+              class="action-btn"
+              :disabled="!canMoveDown(index)"
+              title="下移图层"
+              @click="moveLayerDown(index)"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M8 6l4 4 4-4M8 10l4 4 4-4" />
+              </svg>
+            </button>
+
+            <!-- 可见性切换 -->
+            <button
+              class="action-btn"
+              :class="{ 'is-active': element.visible !== false }"
+              title="显示/隐藏"
+              @click="toggleVisibility(element.id, element.visible !== false)"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path
+                  v-if="element.visible !== false"
+                  d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z
+                     M15 12a3 3 0 11-6 0 3 3 0 016 0z
+                     M9.9 9.9a3 3 0 014.2 0"
+                />
+                <path
+                  v-else
+                  d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24
+                     M1 1l22 22"
+                />
+              </svg>
+            </button>
+
+            <!-- 锁定切换 -->
+            <button
+              class="action-btn"
+              :class="{ 'is-active': element.locked }"
+              title="锁定/解锁"
+              @click="toggleLock(element.id, element.locked || false)"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect v-if="element.locked" x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                <path v-if="element.locked" d="M7 11V7a5 5 0 0110 0v4" />
+
+                <rect v-if="!element.locked" x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                <path v-if="!element.locked" d="M7 11V7a5 5 0 019.9-1" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- 空状态 -->
+        <div v-if="elements.length === 0" class="empty-state">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 4h16v16H4V4zm2 2v12h12V6H6z" />
           </svg>
-        </div>
-
-        <!-- 元素名称 -->
-        <div class="layer-name">
-          {{ getElementName(element) }}
-        </div>
-
-        <!-- 操作按钮 -->
-        <div class="layer-actions"
-@click.stop>
-          <!-- 上移按钮 -->
-          <button
-            class="action-btn"
-            :disabled="!canMoveUp(index)"
-            title="上移图层"
-            @click="moveLayerUp(index)"
-          >
-            <svg viewBox="0 0 24 24"
-fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M8 14l4-4 4 4M8 18l4-4 4 4" />
-            </svg>
-          </button>
-
-          <!-- 下移按钮 -->
-          <button
-            class="action-btn"
-            :disabled="!canMoveDown(index)"
-            title="下移图层"
-            @click="moveLayerDown(index)"
-          >
-            <svg viewBox="0 0 24 24"
-fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M8 6l4 4 4-4M8 10l4 4 4-4" />
-            </svg>
-          </button>
-
-          <!-- 可见性切换 -->
-          <button
-            class="action-btn"
-            :class="{ 'is-active': element.visible !== false }"
-            title="显示/隐藏"
-            @click="toggleVisibility(element.id, element.visible !== false)"
-          >
-            <svg viewBox="0 0 24 24"
-fill="none" stroke="currentColor" stroke-width="2">
-              <path
-                v-if="element.visible !== false"
-                d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z
-                   M15 12a3 3 0 11-6 0 3 3 0 016 0z
-                   M9.9 9.9a3 3 0 014.2 0"
-              />
-              <path
-                v-else
-                d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24
-                   M1 1l22 22"
-              />
-            </svg>
-          </button>
-
-          <!-- 锁定切换 -->
-          <button
-            class="action-btn"
-            :class="{ 'is-active': element.locked }"
-            title="锁定/解锁"
-            @click="toggleLock(element.id, element.locked || false)"
-          >
-            <svg viewBox="0 0 24 24"
-fill="none" stroke="currentColor" stroke-width="2">
-              <rect v-if="element.locked"
-x="3" y="11" width="18" height="11" rx="2" ry="2" />
-              <path v-if="element.locked"
-d="M7 11V7a5 5 0 0110 0v4" />
-
-              <rect v-if="!element.locked"
-x="3" y="11" width="18" height="11" rx="2" ry="2" />
-              <path v-if="!element.locked"
-d="M7 11V7a5 5 0 019.9-1" />
-            </svg>
-          </button>
+          <p>暂无图层</p>
+          <p class="empty-hint">从左侧拖拽元素到画布</p>
         </div>
       </div>
-
-      <!-- 空状态 -->
-      <div v-if="elements.length === 0"
-class="empty-state">
-        <svg viewBox="0 0 24 24"
-fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M4 4h16v16H4V4zm2 2v12h12V6H6z" />
-        </svg>
-        <p>暂无图层</p>
-        <p class="empty-hint">从左侧拖拽元素到画布</p>
-      </div>
-    </div>
-  </div>
+    </template>
+  </DraggablePanel>
 </template>
 
 <style scoped lang="scss">
-.layer-panel {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  background-color: $bg-primary;
-}
-
-.panel-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: $spacing-md;
-  border-bottom: 1px solid $border-color;
-
-  .panel-title {
-    font-size: 14px;
-    font-weight: 600;
-    color: $text-primary;
-  }
+.layer-header {
+  margin-bottom: $spacing-md;
+  padding: 0 $spacing-sm;
 
   .layer-count {
     font-size: 12px;
     color: $text-secondary;
     background-color: $bg-secondary;
-    padding: 2px 8px;
+    padding: 4px $spacing-sm;
     border-radius: $border-radius-sm;
+    text-align: center;
   }
 }
 
 .layer-list {
-  flex: 1;
+  max-height: calc(100% - 40px);
   overflow-y: auto;
   padding: $spacing-xs;
+
+  // 自定义滚动条
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: $border-color;
+    border-radius: 3px;
+
+    &:hover {
+      background: $border-color-hover;
+    }
+  }
 }
 
 .layer-item {
