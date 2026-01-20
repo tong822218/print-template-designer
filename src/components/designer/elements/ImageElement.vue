@@ -146,12 +146,10 @@ const handleRotateStart = (event: MouseEvent) => {
     @mouseup="handleElementMouseUp"
   >
     <!-- 图片 -->
-    <img
-v-if="element.src" :src="element.src" :style="imageStyle" alt="" />
+    <img v-if="element.src" :src="element.src" :style="imageStyle" alt="" />
 
     <!-- 占位符（没有图片时） -->
-    <div v-else
-class="image-placeholder">
+    <div v-else class="image-placeholder">
       <div class="placeholder-icon">🖼️</div>
       <div class="placeholder-text">点击上传图片</div>
     </div>
@@ -166,15 +164,12 @@ class="image-placeholder">
     />
 
     <!-- 选中时的控制 -->
-    <div v-if="isSelected"
-class="selection-controls">
+    <div v-if="isSelected" class="selection-controls">
       <!-- 边框 -->
       <div class="selection-border" />
 
       <!-- 调整大小的控制点 -->
-      <div
-class="resize-handle top-left" @mousedown.stop="handleResizeStart($event, 'top-left')"
-/>
+      <div class="resize-handle top-left" @mousedown.stop="handleResizeStart($event, 'top-left')" />
       <div
         class="resize-handle top-center"
         @mousedown.stop="handleResizeStart($event, 'top-center')"
@@ -205,13 +200,11 @@ class="resize-handle top-left" @mousedown.stop="handleResizeStart($event, 'top-l
       />
 
       <!-- 旋转控制点 -->
-      <div
-class="rotate-handle" @mousedown.stop="handleRotateStart($event)" />
+      <div class="rotate-handle" @mousedown.stop="handleRotateStart($event)" />
       <div class="rotate-line" />
 
       <!-- 上传按钮 -->
-      <div
-class="upload-button" @mousedown.stop @click.stop="triggerFileSelect">更换图片</div>
+      <div class="upload-button" @mousedown.stop @click.stop="triggerFileSelect">更换图片</div>
     </div>
   </div>
 </template>

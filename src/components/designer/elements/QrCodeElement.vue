@@ -105,14 +105,11 @@ const handleMouseDown = (event: MouseEvent) => {
 </script>
 
 <template>
-  <div :style="qrCodeStyle"
-class="qrcode-element" @mousedown="handleMouseDown">
-    <img
-v-if="qrCodeDataUrl" :src="qrCodeDataUrl" alt="QR Code" class="qrcode-image" />
+  <div :style="qrCodeStyle" class="qrcode-element" @mousedown="handleMouseDown">
+    <img v-if="qrCodeDataUrl" :src="qrCodeDataUrl" alt="QR Code" class="qrcode-image" />
 
     <!-- 选中时的边框 -->
-    <div
-v-if="isSelected" class="selection-border" />
+    <div v-if="isSelected" class="selection-border" />
 
     <!-- 调整大小手柄 -->
     <template v-if="isSelected">
