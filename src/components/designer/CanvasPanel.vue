@@ -23,6 +23,7 @@ import { useCanvasCoordinates } from '@/composables/canvas/useCanvasCoordinates'
 import { useCanvasZoom } from '@/composables/canvas/useCanvasZoom'
 import { useCanvasDrop } from '@/composables/canvas/useCanvasDrop'
 import { useCanvasGuides } from '@/composables/canvas/useCanvasGuides'
+import { useCanvasDrag } from '@/composables/canvas/useCanvasDrag'
 import { useCanvasResize } from '@/composables/canvas/useCanvasResize'
 import { useCanvasRotate } from '@/composables/canvas/useCanvasRotate'
 import { useCanvasContextMenu } from '@/composables/context/useCanvasContextMenu'
@@ -48,6 +49,18 @@ const {
   handleGuideDragMove: updateGuidePosition,
   endGuideDrag: finishGuideDrag,
 } = useCanvasGuides(coordinates)
+
+// 初始化拖拽系统
+const {
+  isDragging,
+  dragElementId,
+  isDraggingMultiple,
+  hasClickedElement,
+  startElementDrag: handleElementMouseDown,
+  startMultiDrag: handleMultiDragStart,
+  handleMove: handleDragMove,
+  endDrag,
+} = useCanvasDrag(guides)
 
 // 初始化缩放系统
 const { handleWheel } = useCanvasZoom()
@@ -95,18 +108,6 @@ const {
   handleRotateMove,
   endRotate,
 } = useCanvasRotate(canvasRef)
-
-// 拖拽相关状态
-const isDragging = ref(false)
-const dragElementId = ref<string>()
-const dragOffset = ref({ x: 0, y: 0 })
-const hasClickedElement = ref(false)
-const hasSavedDragHistory = ref(false)
-
-// 多选拖拽相关状态
-const isDraggingMultiple = ref(false)
-const multiDragOffset = ref<{ x: number; y: number }[]>([]) // 每个元素的偏移量
-const hasSavedMultiDragHistory = ref(false)
 
 // 框选功能
 const { isSelecting, selectionBoxStyle, startSelection, updateSelection, endSelection } =
@@ -191,68 +192,6 @@ onMounted(() => {
   // 注册滚轮缩放事件监听
   container?.addEventListener('wheel', handleWheel, { passive: false })
 })
-
-/**
- * 处理元素鼠标按下（开始拖拽或选择）
- */
-const handleElementMouseDown = (event: MouseEvent, elementId: string) => {
-  event.stopPropagation()
-  event.preventDefault()
-
-  // 记录这是点击元素的操作
-  lastMouseAction.value = 'click'
-
-  // 检查元素是否被锁定
-  const element = canvasStore.canvas.elements.find(el => el.id === elementId)
-  if (element?.locked) {
-    // 锁定的元素不能被拖拽，但仍可以被选中
-    canvasStore.setSelectedElements([elementId])
-    return
-  }
-
-  // 记录点击了元素（阻止框选）
-  hasClickedElement.value = true
-
-  // 设置选中元素
-  canvasStore.setSelectedElements([elementId])
-
-  // 记录拖拽状态
-  isDragging.value = true
-  dragElementId.value = elementId
-  hasSavedDragHistory.value = false
-
-  // 计算鼠标相对于元素的偏移
-  if (element) {
-    dragOffset.value = {
-      x: event.clientX / appStore.zoomScale - element.x,
-      y: event.clientY / appStore.zoomScale - element.y,
-    }
-  }
-}
-
-/**
- * 处理多选拖拽开始
- */
-const handleMultiDragStart = (event: MouseEvent) => {
-  event.stopPropagation()
-  event.preventDefault()
-
-  const selectedElements = canvasStore.selectedElements
-  if (selectedElements.length === 0) return
-
-  // 检查是否有锁定的元素
-  const hasLockedElement = selectedElements.some(el => el.locked)
-  if (hasLockedElement) return
-
-  isDraggingMultiple.value = true
-  hasSavedMultiDragHistory.value = false
-
-  // 计算每个元素相对于鼠标的偏移
-  multiDragOffset.value = selectedElements.map(element => ({
-    x: event.clientX / appStore.zoomScale - element.x,
-    y: event.clientY / appStore.zoomScale - element.y,
-  }))
-}
 
 /**
  * 处理表格粘贴事件
@@ -353,88 +292,10 @@ const handleMouseMove = (event: MouseEvent) => {
     updateSelection(currentX, currentY)
   }
 
-  // 处理拖拽移动
-  if (isDragging.value && dragElementId.value) {
+  // 处理拖拽移动（包括单元素和多选）
+  if (isDragging.value || isDraggingMultiple.value) {
     lastMouseAction.value = 'drag'
-
-    if (!hasSavedDragHistory.value) {
-      canvasStore.saveToHistory()
-      hasSavedDragHistory.value = true
-    }
-
-    let newX = event.clientX / appStore.zoomScale - dragOffset.value.x
-    let newY = event.clientY / appStore.zoomScale - dragOffset.value.y
-
-    // 吸附逻辑
-    const element = canvasStore.canvas.elements.find(el => el.id === dragElementId.value)
-    if (element && appStore.showRuler) {
-      const SNAP_THRESHOLD = 5
-      const { width, height } = element
-
-      // 垂直吸附 (X轴)
-      for (const guideX of guides.value.v) {
-        if (Math.abs(newX - guideX) < SNAP_THRESHOLD) {
-          newX = guideX
-          break
-        }
-        if (Math.abs(newX + width - guideX) < SNAP_THRESHOLD) {
-          newX = guideX - width
-          break
-        }
-        if (Math.abs(newX + width / 2 - guideX) < SNAP_THRESHOLD) {
-          newX = guideX - width / 2
-          break
-        }
-      }
-
-      // 水平吸附 (Y轴)
-      for (const guideY of guides.value.h) {
-        if (Math.abs(newY - guideY) < SNAP_THRESHOLD) {
-          newY = guideY
-          break
-        }
-        if (Math.abs(newY + height - guideY) < SNAP_THRESHOLD) {
-          newY = guideY - height
-          break
-        }
-        if (Math.abs(newY + height / 2 - guideY) < SNAP_THRESHOLD) {
-          newY = guideY - height / 2
-          break
-        }
-      }
-    }
-
-    // 所有元素（包括直线）都使用相同的方式更新位置
-    canvasStore.updateElementWithoutHistory(dragElementId.value, {
-      x: newX,
-      y: newY,
-    })
-  }
-
-  // 处理多选拖拽移动
-  if (isDraggingMultiple.value) {
-    lastMouseAction.value = 'drag'
-
-    if (!hasSavedMultiDragHistory.value) {
-      canvasStore.saveToHistory()
-      hasSavedMultiDragHistory.value = true
-    }
-
-    const selectedElements = canvasStore.selectedElements
-
-    // 批量更新所有选中元素的位置
-    selectedElements.forEach((element, index) => {
-      const offset = multiDragOffset.value[index]
-      if (!offset) return
-
-      const newX = event.clientX / appStore.zoomScale - offset.x
-      const newY = event.clientY / appStore.zoomScale - offset.y
-
-      canvasStore.updateElementWithoutHistory(element.id, {
-        x: newX,
-        y: newY,
-      })
-    })
+    handleDragMove(event)
   }
 
   // 处理调整大小（包括元素、列宽、行高）
@@ -465,12 +326,7 @@ const handleMouseUp = () => {
   }
 
   // 重置所有状态
-  isDragging.value = false
-  dragElementId.value = undefined
-  hasSavedDragHistory.value = false
-  isDraggingMultiple.value = false
-  multiDragOffset.value = []
-  hasSavedMultiDragHistory.value = false
+  endDrag()
   endResize()
   endRotate()
 
