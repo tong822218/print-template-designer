@@ -83,10 +83,12 @@ const opacity = computed({
   align-items: center;
   gap: $spacing-xs;
   flex: 1;
+  min-width: 0; // 防止 flex 子元素溢出
 }
 
 .slider-input {
   flex: 1;
+  min-width: 0; // 允许正确缩放
   height: 4px;
   background: $border-color;
   border-radius: 2px;
@@ -96,6 +98,7 @@ const opacity = computed({
 
 .number-input {
   width: 60px;
+  flex-shrink: 0; // 防止被压缩
   padding: 4px 8px;
   border: 1px solid $border-color;
   border-radius: $border-radius-sm;
@@ -107,5 +110,6 @@ const opacity = computed({
   font-size: 11px;
   color: $text-secondary;
   min-width: 20px;
+  flex-shrink: 0; // 防止被压缩
 }
 </style>

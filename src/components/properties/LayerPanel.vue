@@ -143,11 +143,11 @@ const canMoveDown = (index: number) => {
     title="图层"
     :default-width="layerPanelConfig.defaultWidth"
     :default-height="layerPanelConfig.defaultHeight"
-    :default-x="layerPanelConfig.defaultX"
-    :default-y="layerPanelConfig.defaultY"
+    :position="layerPanelConfig.position"
     :min-width="layerPanelConfig.minWidth"
     :min-height="layerPanelConfig.minHeight"
     :initially-collapsed="layerPanelConfig.initiallyCollapsed"
+    :initially-visible="layerPanelConfig.initiallyVisible"
   >
     <template #icon>
       <svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">

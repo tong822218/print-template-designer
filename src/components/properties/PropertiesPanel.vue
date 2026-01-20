@@ -3,7 +3,7 @@
  * 属性面板组件（重构版）
  * 使用策略模式 + 工厂模式实现
  */
-import { computed, markRaw, ref, onMounted } from 'vue'
+import { computed, markRaw } from 'vue'
 import { useCanvasStore } from '@/stores/canvas'
 import { ElementType, type Element } from '@/types'
 import DraggablePanel from '@/components/designer/DraggablePanel.vue'
@@ -22,14 +22,6 @@ const canvasStore = useCanvasStore()
 
 // 获取配置
 const { propertiesPanelConfig } = useConfig()
-
-// 面板位置（默认在右侧）
-const panelX = ref(0)
-
-onMounted(() => {
-  // 将面板定位在右侧
-  panelX.value = window.innerWidth - propertiesPanelConfig.value.defaultWidth - propertiesPanelConfig.value.offsetXFromRight
-})
 
 /**
  * 当前选中的元素
@@ -126,11 +118,11 @@ const updateProp = (key: string, value: unknown) => {
     title="属性"
     :default-width="propertiesPanelConfig.defaultWidth"
     :default-height="propertiesPanelConfig.defaultHeight"
-    :default-x="panelX"
-    :default-y="propertiesPanelConfig.defaultY"
+    :position="propertiesPanelConfig.position"
     :min-width="propertiesPanelConfig.minWidth"
     :min-height="propertiesPanelConfig.minHeight"
     :initially-collapsed="propertiesPanelConfig.initiallyCollapsed"
+    :initially-visible="propertiesPanelConfig.initiallyVisible"
   >
     <template #icon>
       <svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">

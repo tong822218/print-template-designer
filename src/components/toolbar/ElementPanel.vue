@@ -219,11 +219,11 @@ const handleDragStart = (event: DragEvent, type: ElementType) => {
     title="元素库"
     :default-width="elementPanelConfig.defaultWidth"
     :default-height="elementPanelConfig.defaultHeight"
-    :default-x="elementPanelConfig.defaultX"
-    :default-y="elementPanelConfig.defaultY"
+    :position="elementPanelConfig.position"
     :min-width="elementPanelConfig.minWidth"
     :min-height="elementPanelConfig.minHeight"
     :initially-collapsed="elementPanelConfig.initiallyCollapsed"
+    :initially-visible="elementPanelConfig.initiallyVisible"
   >
     <template #icon>
       <svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">

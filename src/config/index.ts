@@ -3,6 +3,20 @@
  */
 
 /**
+ * 面板位置配置
+ */
+export interface PanelPosition {
+  /** 距离左边的距离（px） */
+  left?: number
+  /** 距离顶部的距离（px） */
+  top?: number
+  /** 距离右边的距离（px） */
+  right?: number
+  /** 距离底部的距离（px） */
+  bottom?: number
+}
+
+/**
  * 面板配置
  */
 export interface PanelConfig {
@@ -12,16 +26,16 @@ export interface PanelConfig {
     defaultWidth: number
     /** 默认高度 */
     defaultHeight: number
-    /** 初始X坐标 */
-    defaultX: number
-    /** 初始Y坐标 */
-    defaultY: number
+    /** 初始位置 */
+    position: PanelPosition
     /** 最小宽度 */
     minWidth: number
     /** 最小高度 */
     minHeight: number
     /** 初始是否折叠 */
     initiallyCollapsed: boolean
+    /** 初始是否显示 */
+    initiallyVisible: boolean
   }
   /** 属性面板配置 */
   propertiesPanel: {
@@ -29,16 +43,16 @@ export interface PanelConfig {
     defaultWidth: number
     /** 默认高度 */
     defaultHeight: number
-    /** 初始Y坐标 */
-    defaultY: number
-    /** 距离右侧的偏移量 */
-    offsetXFromRight: number
+    /** 初始位置 */
+    position: PanelPosition
     /** 最小宽度 */
     minWidth: number
     /** 最小高度 */
     minHeight: number
     /** 初始是否折叠 */
     initiallyCollapsed: boolean
+    /** 初始是否显示 */
+    initiallyVisible: boolean
   }
   /** 图层面板配置 */
   layerPanel: {
@@ -46,16 +60,16 @@ export interface PanelConfig {
     defaultWidth: number
     /** 默认高度 */
     defaultHeight: number
-    /** 初始X坐标 */
-    defaultX: number
-    /** 初始Y坐标 */
-    defaultY: number
+    /** 初始位置 */
+    position: PanelPosition
     /** 最小宽度 */
     minWidth: number
     /** 最小高度 */
     minHeight: number
     /** 初始是否折叠 */
     initiallyCollapsed: boolean
+    /** 初始是否显示 */
+    initiallyVisible: boolean
   }
 }
 
@@ -159,29 +173,29 @@ export const defaultConfig: DesignerConfig = {
     elementPanel: {
       defaultWidth: 280,
       defaultHeight: 600,
-      defaultX: 10,
-      defaultY: 10,
+      position: { left: 100, top: 50 },
       minWidth: 200,
       minHeight: 300,
       initiallyCollapsed: false,
+      initiallyVisible: true,
     },
     propertiesPanel: {
       defaultWidth: 300,
-      defaultHeight: 800,
-      defaultY: 10,
-      offsetXFromRight: 10,
+      defaultHeight: 700,
+      position: { right: 100, top: 50 },
       minWidth: 250,
       minHeight: 400,
       initiallyCollapsed: false,
+      initiallyVisible: true,
     },
     layerPanel: {
-      defaultWidth: 280,
+      defaultWidth: 300,
       defaultHeight: 400,
-      defaultX: 10,
-      defaultY: 530,
-      minWidth: 200,
+      position: { right: 100, top: 800 },
+      minWidth: 250,
       minHeight: 300,
       initiallyCollapsed: false,
+      initiallyVisible: true,
     },
   },
   ruler: {

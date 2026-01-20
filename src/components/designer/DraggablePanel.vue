@@ -4,11 +4,21 @@
  * 支持拖拽移动、折叠展开等功能
  *
  * @example
- * <DraggablePanel title="元素库" :default-x="10" :default-y="10">
+ * <DraggablePanel title="元素库" :position="{ left: 10, top: 10 }">
  *   <div class="custom-content">自定义内容</div>
  * </DraggablePanel>
  */
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
+
+/**
+ * 面板位置配置
+ */
+interface PanelPosition {
+  left?: number
+  top?: number
+  right?: number
+  bottom?: number
+}
 
 interface Props {
   /** 面板标题 */
@@ -17,12 +27,12 @@ interface Props {
   defaultWidth?: number
   /** 默认高度（px） */
   defaultHeight?: number
-  /** 初始X坐标 */
-  defaultX?: number
-  /** 初始Y坐标 */
-  defaultY?: number
+  /** 初始位置 */
+  position?: PanelPosition
   /** 初始是否折叠 */
   initiallyCollapsed?: boolean
+  /** 初始是否显示 */
+  initiallyVisible?: boolean
   /** 是否可折叠 */
   collapsible?: boolean
   /** 是否可拖拽 */
@@ -37,9 +47,9 @@ const props = withDefaults(defineProps<Props>(), {
   title: '面板',
   defaultWidth: 300,
   defaultHeight: 400,
-  defaultX: 0,
-  defaultY: 0,
+  position: () => ({ left: 0, top: 0 }),
   initiallyCollapsed: false,
+  initiallyVisible: true,
   collapsible: true,
   draggable: true,
   minWidth: 200,
@@ -51,6 +61,8 @@ const emit = defineEmits<{
   collapseChange: [collapsed: boolean]
   /** 位置变化 */
   positionChange: [position: { x: number; y: number }]
+  /** 可见性变化 */
+  visibleChange: [visible: boolean]
 }>()
 
 /**
@@ -59,14 +71,50 @@ const emit = defineEmits<{
 const isCollapsed = ref(props.initiallyCollapsed)
 
 /**
+ * 是否可见
+ */
+const isVisible = ref(props.initiallyVisible)
+
+/**
  * 面板引用
  */
 const panelRef = ref<HTMLElement>()
 
 /**
- * 当前位置
+ * 从 position 配置计算初始 left/top 值
  */
-const currentPosition = ref({ x: props.defaultX, y: props.defaultY })
+const calculateInitialPosition = () => {
+  const pos = props.position
+  let x = 0
+  let y = 0
+
+  // 优先使用 left/top，如果没有则根据 right/bottom 计算
+  if (pos.left !== undefined) {
+    x = pos.left
+  } else if (pos.right !== undefined) {
+    x = window.innerWidth - props.defaultWidth - pos.right
+  }
+
+  if (pos.top !== undefined) {
+    y = pos.top
+  } else if (pos.bottom !== undefined) {
+    y = window.innerHeight - (isCollapsed.value ? 40 : props.defaultHeight) - pos.bottom
+  }
+
+  return { x, y }
+}
+
+/**
+ * 当前位置（使用 left/top 定位）
+ */
+const currentPosition = ref(calculateInitialPosition())
+
+/**
+ * 当前使用的定位方式（left 或 right）
+ */
+const positioningMode = ref<'left' | 'right'>(
+  props.position.left !== undefined ? 'left' : 'right'
+)
 
 /**
  * 拖拽状态
@@ -80,20 +128,19 @@ const dragState = ref({
 })
 
 /**
- * 监听 defaultX 和 defaultY 的变化
+ * 监听 position 的变化
  * 仅在非拖拽状态下更新位置，避免拖拽过程中被覆盖
  */
 watch(
-  () => [props.defaultX, props.defaultY] as const,
-  ([newX, newY]) => {
+  () => props.position,
+  (newPosition) => {
     // 只在非拖拽状态下更新位置
     if (!dragState.value.isDragging) {
-      currentPosition.value = {
-        x: newX,
-        y: newY,
-      }
+      currentPosition.value = calculateInitialPosition()
+      positioningMode.value = newPosition.left !== undefined ? 'left' : 'right'
     }
-  }
+  },
+  { deep: true }
 )
 
 /**
@@ -102,6 +149,20 @@ watch(
 const toggleCollapse = () => {
   if (!props.collapsible) return
   isCollapsed.value = !isCollapsed.value
+}
+
+/**
+ * 关闭面板
+ */
+const closePanel = () => {
+  isVisible.value = false
+}
+
+/**
+ * 显示面板
+ */
+const showPanel = () => {
+  isVisible.value = true
 }
 
 /**
@@ -176,6 +237,7 @@ const panelStyle = computed(() => {
     height: isCollapsed.value ? '40px' : `${props.defaultHeight}px`,
     minHeight: isCollapsed.value ? undefined : `${props.minHeight}px`,
     minWidth: `${props.minWidth}px`,
+    display: isVisible.value ? 'block' : 'none',
   }
 })
 
@@ -194,6 +256,13 @@ watch(isCollapsed, (newVal) => {
 })
 
 /**
+ * 监听可见性变化
+ */
+watch(isVisible, (newVal) => {
+  emit('visibleChange', newVal)
+})
+
+/**
  * 监听位置变化
  */
 watch(currentPosition, (newVal) => {
@@ -206,6 +275,14 @@ watch(currentPosition, (newVal) => {
 onMounted(() => {
   window.addEventListener('mousemove', handleMouseMove)
   window.addEventListener('mouseup', handleMouseUp)
+})
+
+/**
+ * 暴露方法供父组件调用
+ */
+defineExpose({
+  showPanel,
+  closePanel,
 })
 
 /**
@@ -240,6 +317,23 @@ onBeforeUnmount(() => {
       </div>
 
       <div class="header-right">
+        <!-- 关闭按钮 -->
+        <button
+          class="header-button"
+          title="关闭"
+          @click.stop="closePanel"
+        >
+          <svg
+            class="close-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+          >
+            <line x1="18" y1="6" x2="6" y2="18" stroke-width="2"/>
+            <line x1="6" y1="6" x2="18" y2="18" stroke-width="2"/>
+          </svg>
+        </button>
+
         <!-- 折叠按钮 -->
         <button
           v-if="collapsible"
@@ -360,6 +454,11 @@ onBeforeUnmount(() => {
   &:active {
     transform: scale(0.95);
   }
+}
+
+.close-icon {
+  width: 16px;
+  height: 16px;
 }
 
 .collapse-icon {
