@@ -173,7 +173,7 @@ export const defaultConfig: DesignerConfig = {
     elementPanel: {
       defaultWidth: 280,
       defaultHeight: 600,
-      position: { left: 100, top: 50 },
+      position: { left: 100, top: 35 },
       minWidth: 200,
       minHeight: 300,
       initiallyCollapsed: false,
@@ -182,7 +182,7 @@ export const defaultConfig: DesignerConfig = {
     propertiesPanel: {
       defaultWidth: 300,
       defaultHeight: 700,
-      position: { right: 100, top: 50 },
+      position: { right: 100, top: 35},
       minWidth: 250,
       minHeight: 400,
       initiallyCollapsed: false,
@@ -191,7 +191,7 @@ export const defaultConfig: DesignerConfig = {
     layerPanel: {
       defaultWidth: 300,
       defaultHeight: 400,
-      position: { right: 100, top: 800 },
+      position: { right: 100, top: 750 },
       minWidth: 250,
       minHeight: 300,
       initiallyCollapsed: false,

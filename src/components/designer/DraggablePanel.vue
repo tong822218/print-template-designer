@@ -278,11 +278,17 @@ onMounted(() => {
 })
 
 /**
+ * 获取面板可见性状态
+ */
+const getVisibility = () => isVisible.value
+
+/**
  * 暴露方法供父组件调用
  */
 defineExpose({
   showPanel,
   closePanel,
+  getVisibility,
 })
 
 /**

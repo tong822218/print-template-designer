@@ -12,6 +12,11 @@ import { useConfig } from '@/composables/useConfig'
 const { elementPanelConfig } = useConfig()
 
 /**
+ * 内部 DraggablePanel 引用
+ */
+const draggablePanelRef = ref<InstanceType<typeof DraggablePanel>>()
+
+/**
  * 元素项定义
  */
 interface ElementItem {
@@ -212,10 +217,20 @@ const handleDragStart = (event: DragEvent, type: ElementType) => {
     event.dataTransfer.effectAllowed = 'copy'
   }
 }
+
+/**
+ * 暴露方法供父组件调用
+ */
+defineExpose({
+  showPanel: () => draggablePanelRef.value?.showPanel(),
+  closePanel: () => draggablePanelRef.value?.closePanel(),
+  getVisibility: () => draggablePanelRef.value?.getVisibility() ?? true,
+})
 </script>
 
 <template>
   <DraggablePanel
+    ref="draggablePanelRef"
     title="元素库"
     :default-width="elementPanelConfig.defaultWidth"
     :default-height="elementPanelConfig.defaultHeight"

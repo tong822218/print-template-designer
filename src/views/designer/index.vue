@@ -3,26 +3,51 @@
  * 设计器主视图
  * 包含工具栏、画布、属性面板等组件
  */
+import { ref, computed } from 'vue'
 import TopToolbar from '@/components/toolbar/TopToolbar.vue'
 import ElementPanel from '@/components/toolbar/ElementPanel.vue'
 import CanvasPanel from '@/components/designer/CanvasPanel.vue'
 import PropertiesPanel from '@/components/properties/PropertiesPanel.vue'
 import LayerPanel from '@/components/properties/LayerPanel.vue'
+
+/**
+ * 面板引用
+ * 用于 TopToolbar 控制面板的显示/隐藏
+ */
+const elementPanelRef = ref<InstanceType<typeof ElementPanel>>()
+const propertiesPanelRef = ref<InstanceType<typeof PropertiesPanel>>()
+const layerPanelRef = ref<InstanceType<typeof LayerPanel>>()
+
+/**
+ * 面板引用对象
+ * 传递给 TopToolbar 用于控制面板
+ */
+const panelRefs = {
+  get elementPanel() {
+    return elementPanelRef.value
+  },
+  get propertiesPanel() {
+    return propertiesPanelRef.value
+  },
+  get layerPanel() {
+    return layerPanelRef.value
+  },
+}
 </script>
 
 <template>
   <div class="designer-container">
     <!-- 顶部工具栏 -->
     <div class="designer-header">
-      <TopToolbar />
+      <TopToolbar :panel-refs="panelRefs" />
     </div>
 
     <!-- 主体内容 -->
     <div class="designer-main">
       <!-- 浮动面板（元素库、属性、图层） -->
-      <ElementPanel />
-      <PropertiesPanel />
-      <LayerPanel />
+      <ElementPanel ref="elementPanelRef" />
+      <PropertiesPanel ref="propertiesPanelRef" />
+      <LayerPanel ref="layerPanelRef" />
 
       <!-- 画布区域 -->
       <div class="designer-canvas">
@@ -42,8 +67,9 @@ import LayerPanel from '@/components/properties/LayerPanel.vue'
 }
 
 .designer-header {
-  height: $header-height;
-  background-color: $bg-primary;
+  // 两行工具栏高度：主行($header-height) + 副行(40px)
+  height: calc($header-height + 40px);
+  // background-color: $bg-primary;
   border-bottom: 1px solid $border-color;
   display: flex;
   align-items: center;

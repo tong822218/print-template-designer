@@ -3,7 +3,7 @@
  * 图层管理面板
  * 管理元素的显示/隐藏、锁定、层级顺序
  */
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useCanvasStore } from '@/stores/canvas'
 import { ElementType, type Element } from '@/types'
 import DraggablePanel from '@/components/designer/DraggablePanel.vue'
@@ -13,6 +13,11 @@ const canvasStore = useCanvasStore()
 
 // 获取配置
 const { layerPanelConfig } = useConfig()
+
+/**
+ * 内部 DraggablePanel 引用
+ */
+const draggablePanelRef = ref<InstanceType<typeof DraggablePanel>>()
 
 /**
  * 所有元素（按zIndex排序）
@@ -136,10 +141,20 @@ const canMoveUp = (index: number) => {
 const canMoveDown = (index: number) => {
   return index < elements.value.length - 1
 }
+
+/**
+ * 暴露方法供父组件调用
+ */
+defineExpose({
+  showPanel: () => draggablePanelRef.value?.showPanel(),
+  closePanel: () => draggablePanelRef.value?.closePanel(),
+  getVisibility: () => draggablePanelRef.value?.getVisibility() ?? true,
+})
 </script>
 
 <template>
   <DraggablePanel
+    ref="draggablePanelRef"
     title="图层"
     :default-width="layerPanelConfig.defaultWidth"
     :default-height="layerPanelConfig.defaultHeight"

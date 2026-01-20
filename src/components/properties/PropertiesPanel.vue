@@ -3,7 +3,7 @@
  * 属性面板组件（重构版）
  * 使用策略模式 + 工厂模式实现
  */
-import { computed, markRaw } from 'vue'
+import { computed, markRaw, ref } from 'vue'
 import { useCanvasStore } from '@/stores/canvas'
 import { ElementType, type Element } from '@/types'
 import DraggablePanel from '@/components/designer/DraggablePanel.vue'
@@ -22,6 +22,11 @@ const canvasStore = useCanvasStore()
 
 // 获取配置
 const { propertiesPanelConfig } = useConfig()
+
+/**
+ * 内部 DraggablePanel 引用
+ */
+const draggablePanelRef = ref<InstanceType<typeof DraggablePanel>>()
 
 /**
  * 当前选中的元素
@@ -111,10 +116,20 @@ const updateProp = (key: string, value: unknown) => {
   if (!selectedElement.value) return
   canvasStore.updateElement(selectedElement.value.id, { [key]: value } as Partial<Element>)
 }
+
+/**
+ * 暴露方法供父组件调用
+ */
+defineExpose({
+  showPanel: () => draggablePanelRef.value?.showPanel(),
+  closePanel: () => draggablePanelRef.value?.closePanel(),
+  getVisibility: () => draggablePanelRef.value?.getVisibility() ?? true,
+})
 </script>
 
 <template>
   <DraggablePanel
+    ref="draggablePanelRef"
     title="属性"
     :default-width="propertiesPanelConfig.defaultWidth"
     :default-height="propertiesPanelConfig.defaultHeight"

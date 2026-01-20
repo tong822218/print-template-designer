@@ -1,7 +1,8 @@
 <script setup lang="ts">
 /**
  * 顶部工具栏组件
- * 包含保存、加载、调整画布大小、导出等功能
+ * 包含保存、加载、预览、模板管理等功能
+ * 分为两行：第一行主要操作，第二行面板切换和工具
  */
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
@@ -13,15 +14,47 @@ import KeyboardShortcuts from '@/components/help/KeyboardShortcuts.vue'
 import ZoomControl from './ZoomControl.vue'
 import type { CanvasState } from '@/types'
 
+/**
+ * 面板引用类型
+ */
+interface PanelRefs {
+  elementPanel?: {
+    showPanel: () => void
+    closePanel: () => void
+    getVisibility: () => boolean
+  }
+  propertiesPanel?: {
+    showPanel: () => void
+    closePanel: () => void
+    getVisibility: () => boolean
+  }
+  layerPanel?: {
+    showPanel: () => void
+    closePanel: () => void
+    getVisibility: () => boolean
+  }
+}
+
+// 定义 props
+const props = defineProps<{
+  panelRefs?: PanelRefs
+}>()
+
 const router = useRouter()
 const canvasStore = useCanvasStore()
 const appStore = useAppStore()
 
-// 自动保存功能
-const { formatLastSaveTime, isSaving } = useAutoSave()
-
 // 快捷键帮助对话框引用
 const shortcutsRef = ref<InstanceType<typeof KeyboardShortcuts>>()
+
+/**
+ * 面板可见性状态（computed，直接从面板获取实际状态）
+ */
+const panelVisibility = computed(() => ({
+  elementPanel: props.panelRefs?.elementPanel?.getVisibility() ?? true,
+  propertiesPanel: props.panelRefs?.propertiesPanel?.getVisibility() ?? true,
+  layerPanel: props.panelRefs?.layerPanel?.getVisibility() ?? true,
+}))
 
 /**
  * 显示快捷键帮助
@@ -35,6 +68,23 @@ const showShortcutsHelp = () => {
  */
 const handleShowHelp = () => {
   showShortcutsHelp()
+}
+
+/**
+ * 切换面板显示/隐藏
+ */
+const togglePanel = (panelName: 'elementPanel' | 'propertiesPanel' | 'layerPanel') => {
+  // 获取当前面板的实际可见性
+  const currentVisibility = props.panelRefs?.[panelName]?.getVisibility() ?? true
+  const shouldShow = !currentVisibility
+
+  // 调用面板的方法
+  const panel = props.panelRefs?.[panelName]
+  if (shouldShow) {
+    panel?.showPanel?.()
+  } else {
+    panel?.closePanel?.()
+  }
 }
 
 // 组件挂载时监听全局帮助事件
@@ -240,27 +290,120 @@ const onPresetChange = () => {
 
 <template>
   <div class="top-toolbar">
-    <!-- 左侧：标题和画布信息 -->
-    <div class="toolbar-left">
-      <div class="app-info">
+    <!-- 第一行：主要操作按钮 -->
+    <div class="toolbar-row toolbar-primary">
+      <!-- 左侧：标题 -->
+      <div class="toolbar-left">
         <h1 class="toolbar-title">打印模板设计器</h1>
+        <!-- 画布信息（可点击调整） -->
+        <div class="canvas-info">
+          <div class="info-badge" @click="showAdjustSizeDialog" title="点击调整画布大小">
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+              <line x1="9" y1="3" x2="9" y2="21" />
+            </svg>
+            <span class="paper-name">{{ currentPaperInfo.name }}</span>
+            <span class="paper-dimensions"
+              >{{ currentPaperInfo.width }} × {{ currentPaperInfo.height }} px</span
+            >
+          </div>
+        </div>
       </div>
 
-      <!-- 画布信息（可点击调整） -->
-      <div class="canvas-info">
-        <div class="info-badge" @click="showAdjustSizeDialog" title="点击调整画布大小">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-            <line x1="9" y1="3" x2="9" y2="21" />
+      <div class="toolbar-right">
+        <button class="toolbar-btn" @click="handleSave">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+            <polyline points="17 21 17 13 7 13 7 21" />
+            <polyline points="7 3 7 8 15 8" />
           </svg>
-          <span class="paper-name">{{ currentPaperInfo.name }}</span>
-          <span class="paper-dimensions">{{ currentPaperInfo.width }} × {{ currentPaperInfo.height }} px</span>
-        </div>
+          <span>保存</span>
+        </button>
+
+        <button class="toolbar-btn" @click="handleLoad">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          <span>加载</span>
+        </button>
+
+        <button class="toolbar-btn" @click="handlePreview">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+          <span>预览</span>
+        </button>
+        <button class="toolbar-btn" @click="showExportOptions">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          <span>导出</span>
+        </button>
+
+        <button class="toolbar-btn" @click="handleTemplates">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="16" y1="13" x2="8" y2="13" />
+            <line x1="16" y1="17" x2="8" y2="17" />
+            <polyline points="10 9 9 9 8 9" />
+          </svg>
+          <span>模板管理</span>
+        </button>
       </div>
     </div>
 
-    <div class="toolbar-right">
-      <button class="toolbar-btn" :disabled="!canUndo" title="撤销 (Ctrl+Z)" @click="handleUndo">
+    <!-- 第二行：画布信息和工具 -->
+    <div class="toolbar-row toolbar-secondary">
+      <!-- 撤销/重做（仅图标） -->
+      <button class="icon-only-btn" :disabled="!canUndo" title="撤销 (Ctrl+Z)" @click="handleUndo">
         <svg
           width="16"
           height="16"
@@ -272,11 +415,10 @@ const onPresetChange = () => {
           <polyline points="1 4 1 10 7 10" />
           <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
         </svg>
-        <span>撤销</span>
       </button>
 
       <button
-        class="toolbar-btn"
+        class="icon-only-btn"
         :disabled="!canRedo"
         title="重做 (Ctrl+Shift+Z)"
         @click="handleRedo"
@@ -292,7 +434,6 @@ const onPresetChange = () => {
           <polyline points="23 4 23 10 17 10" />
           <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
         </svg>
-        <span>重做</span>
       </button>
 
       <!-- 缩放控制 -->
@@ -300,113 +441,95 @@ const onPresetChange = () => {
 
       <div class="toolbar-divider" />
 
-      <button class="toolbar-btn" @click="handleSave">
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
+      <!-- 面板切换按钮（移到右侧） -->
+      <div class="panel-toggles">
+        <button
+          class="panel-toggle-btn"
+          :class="{ active: panelVisibility.elementPanel }"
+          title="元素库"
+          @click="togglePanel('elementPanel')"
         >
-          <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
-          <polyline points="17 21 17 13 7 13 7 21" />
-          <polyline points="7 3 7 8 15 8" />
-        </svg>
-        <span>保存</span>
-      </button>
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+            <path d="M12 8v8M8 12h8" />
+          </svg>
+        </button>
 
-      <button
-        class="toolbar-btn"
-        :class="{ active: appStore.showRuler }"
-        title="显示/隐藏标尺"
-        @click="appStore.toggleRuler()"
-      >
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
+        <button
+          class="panel-toggle-btn"
+          :class="{ active: panelVisibility.propertiesPanel }"
+          title="属性"
+          @click="togglePanel('propertiesPanel')"
         >
-          <path d="M2 12h20" />
-          <path d="M2 17h20" />
-          <path d="M2 7h20" />
-          <path d="M6 7v10" />
-          <path d="M10 7v10" />
-          <path d="M14 7v10" />
-          <path d="M18 7v10" />
-        </svg>
-        <span>标尺</span>
-      </button>
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <circle cx="12" cy="12" r="3" />
+            <path d="M12 1v6m0 6v6M1 12h6m6 0h6" />
+          </svg>
+        </button>
 
-      <button class="toolbar-btn" @click="handleLoad">
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
+        <button
+          class="panel-toggle-btn"
+          :class="{ active: panelVisibility.layerPanel }"
+          title="图层"
+          @click="togglePanel('layerPanel')"
         >
-          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-          <polyline points="7 10 12 15 17 10" />
-          <line x1="12" y1="15" x2="12" y2="3" />
-        </svg>
-        <span>加载</span>
-      </button>
-
-      <button class="toolbar-btn" @click="showExportOptions">
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <polygon points="12 2 2 7 12 12 22 7 12 2" />
+            <polyline points="2 17 12 22 22 17" />
+            <polyline points="2 12 12 17 22 12" />
+          </svg>
+        </button>
+        <!-- 标尺（仅图标） -->
+        <button
+          class="icon-only-btn"
+          :class="{ active: appStore.showRuler }"
+          title="显示/隐藏标尺"
+          @click="appStore.toggleRuler()"
         >
-          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-          <polyline points="7 10 12 15 17 10" />
-          <line x1="12" y1="15" x2="12" y2="3" />
-        </svg>
-        <span>导出</span>
-      </button>
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M2 12h20" />
+            <path d="M2 17h20" />
+            <path d="M2 7h20" />
+            <path d="M6 7v10" />
+            <path d="M10 7v10" />
+            <path d="M14 7v10" />
+            <path d="M18 7v10" />
+          </svg>
+        </button>
+      </div>
 
-      <button class="toolbar-btn" @click="handlePreview">
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-        >
-          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-          <circle cx="12" cy="12" r="3" />
-        </svg>
-        <span>预览</span>
-      </button>
+      <div class="toolbar-divider" />
 
-      <button class="toolbar-btn" @click="handleTemplates">
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-        >
-          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-          <polyline points="14 2 14 8 20 8" />
-          <line x1="16" y1="13" x2="8" y2="13" />
-          <line x1="16" y1="17" x2="8" y2="17" />
-          <polyline points="10 9 9 9 8 9" />
-        </svg>
-        <span>模板管理</span>
-      </button>
-
-      <button class="toolbar-btn" @click="showShortcutsHelp" title="快捷键帮助 (Ctrl+/)">
+      <!-- 帮助（仅图标） -->
+      <button class="icon-only-btn" @click="showShortcutsHelp" title="快捷键帮助 (Ctrl+/)">
         <svg
           width="16"
           height="16"
@@ -419,41 +542,7 @@ const onPresetChange = () => {
           <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
           <line x1="12" y1="17" x2="12.01" y2="17" />
         </svg>
-        <span>帮助</span>
       </button>
-
-      <!-- 自动保存状态 -->
-      <div
-        class="auto-save-status"
-        :class="{ 'is-saving': isSaving }"
-        :title="formatLastSaveTime()"
-      >
-        <svg
-          v-if="isSaving"
-          class="saving-icon"
-          width="14"
-          height="14"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-        >
-          <path d="M21 12a9 9 0 1 1-6.219-8.56" />
-        </svg>
-        <svg
-          v-else
-          class="saved-icon"
-          width="14"
-          height="14"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-        >
-          <polyline points="20 6 9 17 4 12" />
-        </svg>
-        <span class="save-text">{{ isSaving ? '保存中...' : formatLastSaveTime() }}</span>
-      </div>
     </div>
   </div>
 
@@ -627,13 +716,30 @@ const onPresetChange = () => {
 <style scoped lang="scss">
 .top-toolbar {
   width: 100%;
-  height: 100%;
+  display: flex;
+  flex-direction: column;
+  // background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+  border-bottom: 1px solid $border-color;
+}
+
+.toolbar-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 0 $spacing-md;
-  background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
-  border-bottom: 1px solid $border-color;
+}
+
+.toolbar-primary {
+  height: $header-height;
+  border-bottom: 1px solid rgba($border-color, 0.5);
+}
+
+.toolbar-secondary {
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  background-color: rgba($bg-secondary, 0.5);
 }
 
 .toolbar-left {
@@ -642,9 +748,10 @@ const onPresetChange = () => {
   gap: $spacing-lg;
 }
 
-.app-info {
+.toolbar-right {
   display: flex;
   align-items: center;
+  gap: $spacing-sm;
 }
 
 .toolbar-title {
@@ -658,6 +765,7 @@ const onPresetChange = () => {
 .canvas-info {
   display: flex;
   align-items: center;
+  margin-right: $spacing-lg;
 }
 
 .info-badge {
@@ -702,10 +810,47 @@ const onPresetChange = () => {
   }
 }
 
-.toolbar-right {
+// 面板切换按钮
+.panel-toggles {
+  padding: 0 10px;
   display: flex;
   align-items: center;
-  gap: $spacing-sm;
+  gap: $spacing-xs;
+}
+
+.panel-toggle-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: $border-radius-md;
+  color: $text-secondary;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  &:hover {
+    background-color: $bg-tertiary;
+    color: $text-primary;
+  }
+
+  &:active {
+    transform: scale(0.95);
+  }
+
+  &.active {
+    background-color: rgba($primary-color, 0.1);
+    border-color: rgba($primary-color, 0.3);
+    color: $primary-color;
+  }
 }
 
 .toolbar-btn {
@@ -748,6 +893,48 @@ const onPresetChange = () => {
     background-color: rgba($primary-color, 0.1);
     color: $primary-color;
     border-color: rgba($primary-color, 0.2);
+  }
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+}
+
+// 仅图标的按钮样式
+.icon-only-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background-color: transparent;
+  border: 1px solid transparent;
+  border-radius: $border-radius-md;
+  color: $text-secondary;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+
+  &:hover:not(:disabled) {
+    background-color: $bg-tertiary;
+    color: $text-primary;
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.95);
+  }
+
+  &.active {
+    background-color: rgba($primary-color, 0.1);
+    border-color: rgba($primary-color, 0.3);
+    color: $primary-color;
   }
 
   &:disabled {
