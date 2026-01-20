@@ -18,12 +18,12 @@ import QrCodeElement from './elements/QrCodeElement.vue'
 import SelectionBox from './selection/SelectionBox.vue'
 import MultiSelectionBox from './selection/MultiSelectionBox.vue'
 import ContextMenu from './contextmenu/ContextMenu.vue'
+import Ruler from './Ruler.vue'
 import { useSelectionBox } from '@/composables/selection/useSelectionBox'
 import { useCanvasCoordinates } from '@/composables/canvas/useCanvasCoordinates'
 import { useCanvasZoom } from '@/composables/canvas/useCanvasZoom'
 import { useCanvasDrop } from '@/composables/canvas/useCanvasDrop'
 import { useCanvasGuides } from '@/composables/canvas/useCanvasGuides'
-import { useCanvasRuler } from '@/composables/canvas/useCanvasRuler'
 import { useCanvasDrag } from '@/composables/canvas/useCanvasDrag'
 import { useCanvasResize } from '@/composables/canvas/useCanvasResize'
 import { useCanvasRotate } from '@/composables/canvas/useCanvasRotate'
@@ -53,7 +53,6 @@ const {
 // 初始化拖拽系统
 const {
   isDragging,
-  dragElementId,
   isDraggingMultiple,
   hasClickedElement,
   startElementDrag: startElementDragBase,
@@ -101,7 +100,6 @@ const { handleKeydown } = useCanvasShortcuts()
 // 初始化调整大小系统
 const {
   isResizing,
-  resizeElementId,
   resizingColumn,
   resizingRow,
   startResize: handleResizeStart,
@@ -114,7 +112,6 @@ const {
 // 初始化旋转系统
 const {
   isRotating,
-  rotateElementId,
   startRotate: handleRotateStart,
   handleRotateMove,
   endRotate,
@@ -127,78 +124,25 @@ const { isSelecting, selectionBoxStyle, startSelection, updateSelection, endSele
     computed(() => appStore.zoomScale)
   )
 
+// 标尺组件引用
+const rulerRef = ref<InstanceType<typeof Ruler>>()
+
 // 追踪鼠标操作类型
 const lastMouseAction = ref<'click' | 'drag' | 'select' | null>(null)
 
 // 画布鼠标按下初始位置（用于判断是否为拖动操作）
 const canvasMouseDownStart = ref<{ x: number; y: number; time: number } | null>(null)
 
-// 标尺相关状态
-const panelRef = ref<HTMLElement>()
-const { width: panelWidth, height: panelHeight } = useElementSize(panelRef)
-const startX = ref(0)
-const startY = ref(0)
-const thick = 20
-
-type TickItem = {
-  pos: number
-  isMajor: boolean
-  label?: string
-}
-
 /**
- * 生成标尺刻度
- * - 以画布的左上角为 0,0
- * - startX/startY 代表画布内容在标尺容器坐标系中的偏移
- * - 结合 zoomScale 将“画布坐标”映射到“标尺像素坐标”
- */
-const buildTicks = (axis: 'x' | 'y') => {
-  const zoom = appStore.zoomScale
-  const size = axis === 'x' ? canvasStore.canvas.width : canvasStore.canvas.height
-  const rulerSize = Math.max(
-    0,
-    (axis === 'x' ? panelWidth.value : panelHeight.value) - (appStore.showRuler ? thick : 0)
-  )
-  const start = axis === 'x' ? startX.value : startY.value
-
-  const minorStep = 10
-  const majorStep = 50
-
-  const minUnit = Math.max(0, Math.floor((0 - start) / zoom / minorStep) * minorStep)
-  const maxUnit = Math.min(size, Math.ceil((rulerSize - start) / zoom / minorStep) * minorStep)
-
-  const ticks: TickItem[] = []
-  for (let u = minUnit; u <= maxUnit; u += minorStep) {
-    const pos = start + u * zoom
-    const isMajor = u % majorStep === 0
-    ticks.push({
-      pos,
-      isMajor,
-      label: isMajor ? String(u) : undefined,
-    })
-  }
-
-  return ticks
-}
-
-const horizontalTicks = computed(() => buildTicks('x'))
-const verticalTicks = computed(() => buildTicks('y'))
-
-/**
- * 处理滚动
+ * 处理画布容器滚动（同步标尺位置）
  */
 const handleScroll = (e: Event) => {
-  const target = e.currentTarget as HTMLElement
-  // 32 是 canvas-wrapper 的 padding ($spacing-xl)
-  startX.value = 32 - target.scrollLeft
-  startY.value = 32 - target.scrollTop
+  rulerRef.value?.handleScroll(e)
 }
 
-// 初始化标尺位置
+// 初始化
 onMounted(() => {
   const container = canvasContainerRef.value
-  startX.value = 32 - (container?.scrollLeft || 0)
-  startY.value = 32 - (container?.scrollTop || 0)
 
   // 注册滚轮缩放事件监听
   container?.addEventListener('wheel', handleWheel, { passive: false })
@@ -373,7 +317,7 @@ const handleCanvasMouseDown = (event: MouseEvent) => {
     canvasMouseDownStart.value = {
       x,
       y,
-      time: Date.now()
+      time: Date.now(),
     }
   }
 }
@@ -471,40 +415,8 @@ const sortedElements = computed(() =>
 </script>
 
 <template>
-  <div ref="panelRef" class="canvas-panel-root" :class="{ 'ruler-visible': appStore.showRuler }">
-    <div v-if="appStore.showRuler" class="ruler-corner" />
-
-    <div
-      v-if="appStore.showRuler"
-      class="ruler ruler-x"
-      @mousedown.prevent="handleRulerMouseDown('x', $event)"
-    >
-      <div
-        v-for="tick in horizontalTicks"
-        :key="`x-${tick.label || ''}-${tick.pos}`"
-        class="ruler-tick"
-        :class="{ major: tick.isMajor }"
-        :style="{ left: `${tick.pos}px` }"
-      >
-        <span v-if="tick.label" class="ruler-label">{{ tick.label }}</span>
-      </div>
-    </div>
-
-    <div
-      v-if="appStore.showRuler"
-      class="ruler ruler-y"
-      @mousedown.prevent="handleRulerMouseDown('y', $event)"
-    >
-      <div
-        v-for="tick in verticalTicks"
-        :key="`y-${tick.label || ''}-${tick.pos}`"
-        class="ruler-tick"
-        :class="{ major: tick.isMajor }"
-        :style="{ top: `${tick.pos}px` }"
-      >
-        <span v-if="tick.label" class="ruler-label">{{ tick.label }}</span>
-      </div>
-    </div>
+  <div class="canvas-panel-root">
+    <Ruler ref="rulerRef" :panel-ref="canvasContainerRef as any" :on-ruler-click="handleRulerMouseDown" />
 
     <div
       ref="canvasContainerRef"
@@ -621,90 +533,9 @@ const sortedElements = computed(() =>
   justify-content: flex-start;
 
   &.with-ruler {
-    left: v-bind("thick + 'px'");
-    top: v-bind("thick + 'px'");
+    left: 20px;
+    top: 20px;
   }
-}
-
-.ruler-corner {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: v-bind("thick + 'px'");
-  height: v-bind("thick + 'px'");
-  background-color: $bg-primary;
-  border-right: 1px solid $border-color;
-  border-bottom: 1px solid $border-color;
-}
-
-.ruler {
-  position: absolute;
-  background-color: $bg-primary;
-  color: $text-secondary;
-  user-select: none;
-  z-index: 5;
-  overflow: hidden;
-}
-
-.ruler-x {
-  left: v-bind("thick + 'px'");
-  top: 0;
-  right: 0;
-  height: v-bind("thick + 'px'");
-  border-bottom: 1px solid $border-color;
-}
-
-.ruler-y {
-  left: 0;
-  top: v-bind("thick + 'px'");
-  bottom: 0;
-  width: v-bind("thick + 'px'");
-  border-right: 1px solid $border-color;
-}
-
-.ruler-x .ruler-tick {
-  position: absolute;
-  bottom: 0;
-  width: 1px;
-  height: 7px;
-  background-color: $border-color;
-}
-
-.ruler-x .ruler-tick.major {
-  height: 100%;
-}
-
-.ruler-x .ruler-label {
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  font-size: 10px;
-  color: $text-tertiary;
-}
-
-.ruler-y .ruler-tick {
-  position: absolute;
-  right: 0;
-  height: 1px;
-  width: 7px;
-  background-color: $border-color;
-}
-
-.ruler-y .ruler-tick.major {
-  width: 100%;
-}
-
-.ruler-y .ruler-label {
-  position: absolute;
-  top: 2px;
-  right: 0;
-  font-size: 10px;
-  color: $text-tertiary;
-  transform-origin: top right;
-  white-space: nowrap;
-  // 将文字垂直显示，从上到下阅读
-  writing-mode: vertical-rl;
-  text-orientation: mixed;
 }
 
 .canvas-wrapper {

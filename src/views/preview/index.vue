@@ -103,10 +103,8 @@ onBeforeUnmount(() => {
   <div class="preview-container">
     <!-- 工具栏 -->
     <div class="preview-toolbar">
-      <button class="toolbar-btn"
-@click="goBack" title="返回">
-        <svg viewBox="0 0 24 24"
-fill="none" stroke="currentColor" stroke-width="2">
+      <button class="toolbar-btn" @click="goBack" title="返回">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M19 12H5M12 19l-7-7 7-7" />
         </svg>
         返回
@@ -114,14 +112,11 @@ fill="none" stroke="currentColor" stroke-width="2">
 
       <div class="toolbar-spacer" />
 
-      <button class="toolbar-btn"
-@click="handlePrint" title="打印">
-        <svg viewBox="0 0 24 24"
-fill="none" stroke="currentColor" stroke-width="2">
+      <button class="toolbar-btn" @click="handlePrint" title="打印">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <polyline points="6 9 6 2 18 2 18 9" />
           <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
-          <rect
-x="6" y="14" width="12" height="8" />
+          <rect x="6" y="14" width="12" height="8" />
         </svg>
         打印
       </button>
@@ -142,8 +137,7 @@ x="6" y="14" width="12" height="8" />
             d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"
           />
         </svg>
-        <svg v-else
-viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path
             d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"
           />
@@ -155,8 +149,7 @@ viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
     <!-- 预览内容 -->
     <div class="preview-content">
       <div class="canvas-wrapper">
-        <div class="canvas"
-:style="canvasStyle">
+        <div class="canvas" :style="canvasStyle">
           <!-- 渲染所有元素（按 zIndex 统一排序，只读模式） -->
           <component
             :is="elementComponentMap[element.type]"
@@ -170,8 +163,7 @@ viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
     </div>
 
     <!-- 空状态 -->
-    <div v-if="canvasStore.canvas.elements.length === 0"
-class="empty-state">
+    <div v-if="canvasStore.canvas.elements.length === 0" class="empty-state">
       <svg
         viewBox="0 0 24 24"
         fill="none"
@@ -180,10 +172,8 @@ class="empty-state">
         width="64"
         height="64"
       >
-        <rect
-x="3" y="3" width="18" height="18" rx="2" ry="2" />
-        <circle
-cx="8.5" cy="8.5" r="1.5" />
+        <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+        <circle cx="8.5" cy="8.5" r="1.5" />
         <polyline points="21 15 16 10 5 21" />
       </svg>
       <p>画布为空</p>
