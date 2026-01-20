@@ -19,7 +19,11 @@
       "Bash(npm run dev)",
       "Bash(npm run type-check:*)",
       "Bash(npm run typecheck:*)",
-      "Bash(xargs kill:*)"
+      "Bash(xargs kill:*)",
+      "Bash(wc:*)",
+      "Bash(npx vue-tsc:*)",
+      "Bash(for:*)",
+      "Bash(done)"
     ]
   }
 }
