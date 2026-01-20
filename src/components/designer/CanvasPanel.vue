@@ -162,6 +162,9 @@ onMounted(() => {
   const container = canvasContainerRef.value
   startX.value = 32 - (container?.scrollLeft || 0)
   startY.value = 32 - (container?.scrollTop || 0)
+
+  // 注册滚轮缩放事件监听
+  container?.addEventListener('wheel', handleWheel, { passive: false })
 })
 
 /**
@@ -848,7 +851,7 @@ const handleMouseMove = (event: MouseEvent) => {
       hasSavedResizeHistory.value = true
     }
 
-    const deltaX = event.clientX - resizingColumn.value.startX
+    const deltaX = (event.clientX - resizingColumn.value.startX) / appStore.zoomScale
     const element = canvasStore.canvas.elements.find(
       el => el.id === resizingColumn.value?.elementId
     ) as import('@/types').TableElement
@@ -881,7 +884,7 @@ const handleMouseMove = (event: MouseEvent) => {
       hasSavedResizeHistory.value = true
     }
 
-    const deltaY = event.clientY - resizingRow.value.startY
+    const deltaY = (event.clientY - resizingRow.value.startY) / appStore.zoomScale
     const element = canvasStore.canvas.elements.find(
       el => el.id === resizingRow.value?.elementId
     ) as import('@/types').TableElement
@@ -1043,6 +1046,24 @@ const handleMouseUp = () => {
   canvasMouseDownStart.value = null
 
   // hasClickedElement 和 lastMouseAction 将在 click 事件中清除
+}
+
+/**
+ * 处理鼠标滚轮缩放
+ */
+const handleWheel = (event: WheelEvent) => {
+  // 必须按住 Ctrl/Cmd 键才触发缩放
+  const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0
+  const cmdOrCtrl = isMac ? event.metaKey : event.ctrlKey
+
+  if (!cmdOrCtrl) return
+
+  event.preventDefault()
+
+  // 计算新的缩放比例（每次±25%）
+  const delta = event.deltaY > 0 ? -25 : 25
+  const newZoom = Math.max(25, Math.min(200, appStore.zoom + delta))
+  appStore.setZoom(newZoom)
 }
 
 /**
@@ -1208,6 +1229,29 @@ const handleKeydown = (event: KeyboardEvent) => {
     return
   }
 
+  // Ctrl/Cmd + Plus 放大
+  if (cmdOrCtrl && (event.key === '=' || event.key === '+')) {
+    event.preventDefault()
+    const newZoom = Math.min(200, appStore.zoom + 25)
+    appStore.setZoom(newZoom)
+    return
+  }
+
+  // Ctrl/Cmd + Minus 缩小
+  if (cmdOrCtrl && event.key === '-') {
+    event.preventDefault()
+    const newZoom = Math.max(25, appStore.zoom - 25)
+    appStore.setZoom(newZoom)
+    return
+  }
+
+  // Ctrl/Cmd + 0 重置为 100%
+  if (cmdOrCtrl && event.key === '0') {
+    event.preventDefault()
+    appStore.setZoom(100)
+    return
+  }
+
   // Ctrl/Cmd + / 显示帮助
   if (cmdOrCtrl && event.key === '/') {
     event.preventDefault()
@@ -1249,6 +1293,10 @@ onBeforeUnmount(() => {
     window.removeEventListener('mouseup', handleMouseUp)
     window.removeEventListener('keydown', handleKeydown)
   }
+
+  // 移除滚轮缩放事件监听
+  const container = canvasContainerRef.value
+  container?.removeEventListener('wheel', handleWheel)
 })
 
 /**

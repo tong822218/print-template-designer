@@ -10,6 +10,7 @@ import { useAppStore } from '@/stores/app'
 import { exportAsImage, exportAsPDF } from '@/utils/export'
 import { useAutoSave } from '@/composables/autoSave/useAutoSave'
 import KeyboardShortcuts from '@/components/help/KeyboardShortcuts.vue'
+import ZoomControl from './ZoomControl.vue'
 import type { CanvasState } from '@/types'
 
 const router = useRouter()
@@ -245,9 +246,9 @@ const onPresetChange = () => {
         <h1 class="toolbar-title">打印模板设计器</h1>
       </div>
 
-      <!-- 画布信息 -->
+      <!-- 画布信息（可点击调整） -->
       <div class="canvas-info">
-        <div class="info-badge">
+        <div class="info-badge" @click="showAdjustSizeDialog" title="点击调整画布大小">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
             <line x1="9" y1="3" x2="9" y2="21" />
@@ -293,6 +294,9 @@ const onPresetChange = () => {
         </svg>
         <span>重做</span>
       </button>
+
+      <!-- 缩放控制 -->
+      <ZoomControl />
 
       <div class="toolbar-divider" />
 
@@ -351,21 +355,6 @@ const onPresetChange = () => {
           <line x1="12" y1="15" x2="12" y2="3" />
         </svg>
         <span>加载</span>
-      </button>
-
-      <button class="toolbar-btn" @click="showAdjustSizeDialog">
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-        >
-          <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-          <line x1="9" y1="3" x2="9" y2="21" />
-        </svg>
-        <span>调整画布大小</span>
       </button>
 
       <button class="toolbar-btn" @click="showExportOptions">
@@ -682,6 +671,7 @@ const onPresetChange = () => {
   font-size: 13px;
   color: $text-secondary;
   transition: all 0.2s ease;
+  cursor: pointer;
 
   svg {
     flex-shrink: 0;
@@ -704,6 +694,11 @@ const onPresetChange = () => {
   &:hover {
     background-color: rgba($primary-color, 0.12);
     border-color: rgba($primary-color, 0.3);
+  }
+
+  &:active {
+    transform: scale(0.98);
+    background-color: rgba($primary-color, 0.15);
   }
 }
 

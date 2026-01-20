@@ -56,6 +56,26 @@ const shortcuts: Shortcut[] = [
     category: '编辑操作',
   },
   {
+    key: 'Ctrl/Cmd + Plus (+)',
+    description: '放大画布',
+    category: '视图操作',
+  },
+  {
+    key: 'Ctrl/Cmd + Minus (-)',
+    description: '缩小画布',
+    category: '视图操作',
+  },
+  {
+    key: 'Ctrl/Cmd + 0',
+    description: '重置缩放为 100%',
+    category: '视图操作',
+  },
+  {
+    key: 'Ctrl/Cmd + 滚轮',
+    description: '缩放画布',
+    category: '视图操作',
+  },
+  {
     key: 'Shift + 点击',
     description: '多选元素',
     category: '选择操作',
@@ -64,11 +84,6 @@ const shortcuts: Shortcut[] = [
     key: '鼠标拖拽',
     description: '框选多个元素',
     category: '选择操作',
-  },
-  {
-    key: '鼠标滚轮',
-    description: '缩放画布',
-    category: '视图操作',
   },
   {
     key: '鼠标拖拽元素',
