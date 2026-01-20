@@ -23,12 +23,12 @@ import { useCanvasCoordinates } from '@/composables/canvas/useCanvasCoordinates'
 import { useCanvasZoom } from '@/composables/canvas/useCanvasZoom'
 import { useCanvasDrop } from '@/composables/canvas/useCanvasDrop'
 import { useCanvasGuides } from '@/composables/canvas/useCanvasGuides'
+import { useCanvasRuler } from '@/composables/canvas/useCanvasRuler'
 import { useCanvasDrag } from '@/composables/canvas/useCanvasDrag'
 import { useCanvasResize } from '@/composables/canvas/useCanvasResize'
 import { useCanvasRotate } from '@/composables/canvas/useCanvasRotate'
 import { useCanvasContextMenu } from '@/composables/context/useCanvasContextMenu'
 import { useCanvasShortcuts } from '@/composables/keyboard/useCanvasShortcuts'
-import { useElementSize } from '@vueuse/core'
 
 const canvasStore = useCanvasStore()
 const appStore = useAppStore()
@@ -56,11 +56,22 @@ const {
   dragElementId,
   isDraggingMultiple,
   hasClickedElement,
-  startElementDrag: handleElementMouseDown,
+  startElementDrag: startElementDragBase,
   startMultiDrag: handleMultiDragStart,
   handleMove: handleDragMove,
   endDrag,
 } = useCanvasDrag(guides)
+
+/**
+ * 处理元素鼠标按下（开始拖拽或选择）
+ */
+const handleElementMouseDown = (event: MouseEvent, elementId: string) => {
+  // 记录这是点击元素的操作
+  lastMouseAction.value = 'click'
+
+  // 调用 composable 的函数
+  startElementDragBase(event, elementId)
+}
 
 // 初始化缩放系统
 const { handleWheel } = useCanvasZoom()
