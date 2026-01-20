@@ -1049,6 +1049,9 @@ const handleMouseUp = () => {
  * 处理画布鼠标按下（开始框选）
  */
 const handleCanvasMouseDown = (event: MouseEvent) => {
+  // 只响应左键，忽略右键和中键
+  if (event.button !== 0) return
+
   // 重置点击标记
   lastMouseAction.value = null
 
@@ -1510,11 +1513,14 @@ const sortedElements = computed(() =>
 .ruler-y .ruler-label {
   position: absolute;
   top: 2px;
-  right: 2px;
+  right: 0;
   font-size: 10px;
   color: $text-tertiary;
   transform-origin: top right;
-  transform: rotate(-90deg) translateX(100%);
+  white-space: nowrap;
+  // 将文字垂直显示，从上到下阅读
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
 }
 
 .canvas-wrapper {
