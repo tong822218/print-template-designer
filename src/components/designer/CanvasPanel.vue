@@ -621,10 +621,12 @@ const handleMouseMove = (event: MouseEvent) => {
 
   // 检查是否应该开始框选（只有鼠标移动超过阈值才开始）
   if (canvasMouseDownStart.value && !isSelecting.value) {
-    const rect = canvasRef.value?.getBoundingClientRect()
-    if (rect) {
-      const currentX = event.clientX - rect.left
-      const currentY = event.clientY - rect.top
+    const container = canvasContainerRef.value
+    if (container) {
+      const rect = container.getBoundingClientRect()
+      // 计算鼠标相对于画布的位置（考虑滚动、padding和缩放）
+      const currentX = (event.clientX - rect.left + container.scrollLeft - 32) / appStore.zoomScale
+      const currentY = (event.clientY - rect.top + container.scrollTop - 32) / appStore.zoomScale
       const deltaX = Math.abs(currentX - canvasMouseDownStart.value.x)
       const deltaY = Math.abs(currentY - canvasMouseDownStart.value.y)
 
@@ -638,11 +640,13 @@ const handleMouseMove = (event: MouseEvent) => {
   }
 
   // 处理框选
-  if (isSelecting.value && canvasRef.value) {
+  if (isSelecting.value && canvasContainerRef.value) {
     lastMouseAction.value = 'select'
-    const rect = canvasRef.value.getBoundingClientRect()
-    const currentX = event.clientX - rect.left
-    const currentY = event.clientY - rect.top
+    const container = canvasContainerRef.value
+    const rect = container.getBoundingClientRect()
+    // 计算鼠标相对于画布的位置（考虑滚动、padding和缩放）
+    const currentX = (event.clientX - rect.left + container.scrollLeft - 32) / appStore.zoomScale
+    const currentY = (event.clientY - rect.top + container.scrollTop - 32) / appStore.zoomScale
     updateSelection(currentX, currentY)
   }
 
@@ -1078,13 +1082,20 @@ const handleCanvasMouseDown = (event: MouseEvent) => {
 
   // 记录鼠标按下的初始位置，用于后续判断是否为拖动操作
   if (!isDragging.value && !isResizing.value && !isRotating.value) {
-    const rect = canvasRef.value?.getBoundingClientRect()
-    if (!rect) return
+    const container = canvasContainerRef.value
+    if (!container) return
+
+    const rect = container.getBoundingClientRect()
+
+    // 计算鼠标相对于画布的位置（考虑滚动、padding和缩放）
+    // 坐标转换公式：鼠标位置 - 容器位置 + 滚动偏移 - padding，然后除以缩放比例
+    const x = (event.clientX - rect.left + container.scrollLeft - 32) / appStore.zoomScale
+    const y = (event.clientY - rect.top + container.scrollTop - 32) / appStore.zoomScale
 
     // 暂时不立即开始框选，等待鼠标移动后再判断
     canvasMouseDownStart.value = {
-      x: event.clientX - rect.left,
-      y: event.clientY - rect.top,
+      x,
+      y,
       time: Date.now()
     }
   }
