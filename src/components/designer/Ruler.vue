@@ -3,7 +3,7 @@
  * 标尺组件
  * 显示画布的水平标尺和垂直标尺
  */
-import { computed, onMounted, watch, toRefs } from 'vue'
+import { onMounted, watch, toRefs } from 'vue'
 import type { Ref } from 'vue'
 import { useAppStore } from '@/stores/app'
 import { useCanvasRuler } from '@/composables/canvas/useCanvasRuler'
@@ -44,7 +44,7 @@ onMounted(() => {
  */
 watch(
   panelRef,
-  (newVal) => {
+  newVal => {
     if (newVal) {
       initRuler()
     }
