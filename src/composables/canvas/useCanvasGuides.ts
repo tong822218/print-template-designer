@@ -4,6 +4,7 @@
  */
 import { ref, computed } from 'vue'
 import { useCanvasStore } from '@/stores/canvas'
+import { useAppStore } from '@/stores/app'
 
 /**
  * 坐标转换接口
@@ -36,6 +37,7 @@ interface Guides {
  */
 export function useCanvasGuides(coordinates: Coordinates) {
   const canvasStore = useCanvasStore()
+  const appStore = useAppStore()
 
   /**
    * 辅助线状态
@@ -101,12 +103,73 @@ export function useCanvasGuides(coordinates: Coordinates) {
    * @param event 鼠标事件
    */
   const handleRulerClick = (axis: 'x' | 'y', event: MouseEvent) => {
+    const canvasContainer = document.querySelector('.canvas-container') as HTMLElement
+    if (!canvasContainer) return
+
+    const zoom = appStore.zoomScale
+
     if (axis === 'x') {
-      addVerticalGuide(event.clientX)
+      // 点击水平标尺（顶部），添加垂直辅助线
+      // 获取标尺元素的位置
+      const ruler = (event.currentTarget as HTMLElement)
+      const rulerRect = ruler.getBoundingClientRect()
+
+      // 计算从标尺左边缘到点击位置的距离
+      const clickOffsetInRuler = event.clientX - rulerRect.left
+
+      // 需要获取标尺的起始位置（startX），这与 useCanvasRuler 中的逻辑一致
+      // startX = offsetX - scrollLeft，其中 offsetX 是画布居中偏移
+      const displayedCanvasWidth = canvasStore.canvas.width * zoom
+      const offsetX = Math.max(0, (canvasContainer.clientWidth - displayedCanvasWidth) / 2)
+      const rulerStartX = offsetX - canvasContainer.scrollLeft
+
+      // 标尺0刻度在 rulerStartX 的位置
+      // 点击位置相对于0刻度的距离
+      const clickFromZero = clickOffsetInRuler - rulerStartX
+
+      // 转换为画布坐标（除以缩放比例）
+      const canvasX = clickFromZero / zoom
+
+      // 添加辅助线
+      const x = Math.round(canvasX)
+      const current = guides.value
+      if (!current.v.includes(x)) {
+        guides.value = {
+          h: current.h,
+          v: [...current.v, x].sort((a, b) => a - b)
+        }
+      }
       return
     }
 
-    addHorizontalGuide(event.clientY)
+    // 点击垂直标尺（左侧），添加水平辅助线
+    const ruler = (event.currentTarget as HTMLElement)
+    const rulerRect = ruler.getBoundingClientRect()
+
+    // 计算从标尺上边缘到点击位置的距离
+    const clickOffsetInRuler = event.clientY - rulerRect.top
+
+    // 需要获取标尺的起始位置（startY）
+    const displayedCanvasHeight = canvasStore.canvas.height * zoom
+    const offsetY = Math.max(0, (canvasContainer.clientHeight - displayedCanvasHeight) / 2)
+    const rulerStartY = offsetY - canvasContainer.scrollTop
+
+    // 标尺0刻度在 rulerStartY 的位置
+    // 点击位置相对于0刻度的距离
+    const clickFromZero = clickOffsetInRuler - rulerStartY
+
+    // 转换为画布坐标（除以缩放比例）
+    const canvasY = clickFromZero / zoom
+
+    // 添加辅助线
+    const y = Math.round(canvasY)
+    const current = guides.value
+    if (!current.h.includes(y)) {
+      guides.value = {
+        h: [...current.h, y].sort((a, b) => a - b),
+        v: current.v
+      }
+    }
   }
 
   /**
@@ -134,20 +197,53 @@ export function useCanvasGuides(coordinates: Coordinates) {
       hasSavedGuideHistory.value = true
     }
 
+    const canvasContainer = document.querySelector('.canvas-container') as HTMLElement
+    if (!canvasContainer) return
+
+    const zoom = appStore.zoomScale
     const current = guides.value
 
     if (draggingGuide.value.axis === 'x') {
       // 更新垂直辅助线位置
-      const x = Math.round(coordinates.getCanvasX(event.clientX, false))
+      // 计算画布居中偏移
+      const displayedCanvasWidth = canvasStore.canvas.width * zoom
+      const offsetX = Math.max(0, (canvasContainer.clientWidth - displayedCanvasWidth) / 2)
+      const rulerStartX = offsetX - canvasContainer.scrollLeft
+
+      // 获取鼠标在画布容器中的位置
+      const rect = canvasContainer.getBoundingClientRect()
+      const xInContainer = event.clientX - rect.left
+
+      // 计算相对于标尺0刻度的距离
+      const clickFromZero = xInContainer - rulerStartX
+
+      // 转换为画布坐标
+      const canvasX = clickFromZero / zoom
+      const x = Math.round(canvasX)
+
       const nextV = [...current.v]
       nextV[draggingGuide.value.index] = x
-      // 使用不带历史记录的更新方法
       canvasStore.updateGuidesWithoutHistory({ h: current.h, v: nextV })
       return
     }
 
     // 更新水平辅助线位置
-    const y = Math.round(coordinates.getCanvasY(event.clientY, false))
+    // 计算画布居中偏移
+    const displayedCanvasHeight = canvasStore.canvas.height * zoom
+    const offsetY = Math.max(0, (canvasContainer.clientHeight - displayedCanvasHeight) / 2)
+    const rulerStartY = offsetY - canvasContainer.scrollTop
+
+    // 获取鼠标在画布容器中的位置
+    const rect = canvasContainer.getBoundingClientRect()
+    const yInContainer = event.clientY - rect.top
+
+    // 计算相对于标尺0刻度的距离
+    const clickFromZero = yInContainer - rulerStartY
+
+    // 转换为画布坐标
+    const canvasY = clickFromZero / zoom
+    const y = Math.round(canvasY)
+
     const nextH = [...current.h]
     nextH[draggingGuide.value.index] = y
     canvasStore.updateGuidesWithoutHistory({ h: nextH, v: current.v })
