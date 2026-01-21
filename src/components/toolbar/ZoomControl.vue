@@ -5,6 +5,7 @@
  */
 import { computed } from 'vue'
 import { useAppStore } from '@/stores/app'
+import SvgIcon from '@/components/common/SvgIcon.vue'
 
 const appStore = useAppStore()
 
@@ -36,9 +37,7 @@ const handleResetZoom = () => {
   <div class="zoom-controls">
     <!-- 缩小按钮 -->
     <button class="zoom-btn" @click="handleZoomOut" title="缩小 (Ctrl+-)">
-      <svg viewBox="0 0 24 24" fill="currentColor">
-        <path d="M19 13H5v-2h14v2z"/>
-      </svg>
+      <SvgIcon name="minusFill" :size="16" />
     </button>
 
     <!-- 当前缩放显示（可单击重置） -->
@@ -48,9 +47,7 @@ const handleResetZoom = () => {
 
     <!-- 放大按钮 -->
     <button class="zoom-btn" @click="handleZoomIn" title="放大 (Ctrl++)">
-      <svg viewBox="0 0 24 24" fill="currentColor">
-        <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
-      </svg>
+      <SvgIcon name="plusFill" :size="16" />
     </button>
   </div>
 </template>

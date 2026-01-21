@@ -12,6 +12,7 @@ import { exportAsImage, exportAsPDF } from '@/utils/export'
 import { useAutoSave } from '@/composables/autoSave/useAutoSave'
 import KeyboardShortcuts from '@/components/help/KeyboardShortcuts.vue'
 import ZoomControl from './ZoomControl.vue'
+import SvgIcon from '@/components/common/SvgIcon.vue'
 import type { CanvasState } from '@/types'
 
 /**
@@ -298,17 +299,7 @@ const onPresetChange = () => {
         <!-- 画布信息（可点击调整） -->
         <div class="canvas-info">
           <div class="info-badge" @click="showAdjustSizeDialog" title="点击调整画布大小">
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-            >
-              <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-              <line x1="9" y1="3" x2="9" y2="21" />
-            </svg>
+            <SvgIcon name="canvas" :size="14" />
             <span class="paper-name">{{ currentPaperInfo.name }}</span>
             <span class="paper-dimensions"
               >{{ currentPaperInfo.width }} × {{ currentPaperInfo.height }} px</span
@@ -319,82 +310,26 @@ const onPresetChange = () => {
 
       <div class="toolbar-right">
         <button class="toolbar-btn" @click="handleSave">
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-          >
-            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
-            <polyline points="17 21 17 13 7 13 7 21" />
-            <polyline points="7 3 7 8 15 8" />
-          </svg>
+          <SvgIcon name="save" :size="16" />
           <span>保存</span>
         </button>
 
         <button class="toolbar-btn" @click="handleLoad">
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-          >
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-            <polyline points="7 10 12 15 17 10" />
-            <line x1="12" y1="15" x2="12" y2="3" />
-          </svg>
+          <SvgIcon name="load" :size="16" />
           <span>加载</span>
         </button>
 
         <button class="toolbar-btn" @click="handlePreview">
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-          >
-            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-            <circle cx="12" cy="12" r="3" />
-          </svg>
+          <SvgIcon name="preview" :size="16" />
           <span>预览</span>
         </button>
         <button class="toolbar-btn" @click="showExportOptions">
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-          >
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-            <polyline points="7 10 12 15 17 10" />
-            <line x1="12" y1="15" x2="12" y2="3" />
-          </svg>
+          <SvgIcon name="export" :size="16" />
           <span>导出</span>
         </button>
 
         <button class="toolbar-btn" @click="handleTemplates">
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-          >
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-            <polyline points="14 2 14 8 20 8" />
-            <line x1="16" y1="13" x2="8" y2="13" />
-            <line x1="16" y1="17" x2="8" y2="17" />
-            <polyline points="10 9 9 9 8 9" />
-          </svg>
+          <SvgIcon name="template" :size="16" />
           <span>模板管理</span>
         </button>
       </div>
@@ -404,17 +339,7 @@ const onPresetChange = () => {
     <div class="toolbar-row toolbar-secondary">
       <!-- 撤销/重做（仅图标） -->
       <button class="icon-only-btn" :disabled="!canUndo" title="撤销 (Ctrl+Z)" @click="handleUndo">
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-        >
-          <polyline points="1 4 1 10 7 10" />
-          <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
-        </svg>
+        <SvgIcon name="undo" :size="16" />
       </button>
 
       <button
@@ -423,17 +348,7 @@ const onPresetChange = () => {
         title="重做 (Ctrl+Shift+Z)"
         @click="handleRedo"
       >
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-        >
-          <polyline points="23 4 23 10 17 10" />
-          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
-        </svg>
+        <SvgIcon name="redo" :size="16" />
       </button>
 
       <!-- 缩放控制 -->
@@ -449,17 +364,7 @@ const onPresetChange = () => {
           title="元素库"
           @click="togglePanel('elementPanel')"
         >
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-          >
-            <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-            <path d="M12 8v8M8 12h8" />
-          </svg>
+          <SvgIcon name="element" :size="18" />
         </button>
 
         <button
@@ -468,17 +373,7 @@ const onPresetChange = () => {
           title="属性"
           @click="togglePanel('propertiesPanel')"
         >
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-          >
-            <circle cx="12" cy="12" r="3" />
-            <path d="M12 1v6m0 6v6M1 12h6m6 0h6" />
-          </svg>
+          <SvgIcon name="properties" :size="18" />
         </button>
 
         <button
@@ -487,18 +382,7 @@ const onPresetChange = () => {
           title="图层"
           @click="togglePanel('layerPanel')"
         >
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-          >
-            <polygon points="12 2 2 7 12 12 22 7 12 2" />
-            <polyline points="2 17 12 22 22 17" />
-            <polyline points="2 12 12 17 22 12" />
-          </svg>
+          <SvgIcon name="layers" :size="18" />
         </button>
         <!-- 标尺（仅图标） -->
         <button
@@ -507,22 +391,7 @@ const onPresetChange = () => {
           title="显示/隐藏标尺"
           @click="appStore.toggleRuler()"
         >
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-          >
-            <path d="M2 12h20" />
-            <path d="M2 17h20" />
-            <path d="M2 7h20" />
-            <path d="M6 7v10" />
-            <path d="M10 7v10" />
-            <path d="M14 7v10" />
-            <path d="M18 7v10" />
-          </svg>
+          <SvgIcon name="ruler" :size="16" />
         </button>
       </div>
 
@@ -530,18 +399,7 @@ const onPresetChange = () => {
 
       <!-- 帮助（仅图标） -->
       <button class="icon-only-btn" @click="showShortcutsHelp" title="快捷键帮助 (Ctrl+/)">
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-        >
-          <circle cx="12" cy="12" r="10" />
-          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
-          <line x1="12" y1="17" x2="12.01" y2="17" />
-        </svg>
+        <SvgIcon name="help" :size="16" />
       </button>
     </div>
   </div>
@@ -562,18 +420,7 @@ const onPresetChange = () => {
               <label class="format-option">
                 <input v-model="exportFormat" type="radio" value="image" :disabled="isExporting" />
                 <div class="format-option-content">
-                  <svg
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                  >
-                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-                    <circle cx="8.5" cy="8.5" r="1.5" />
-                    <polyline points="21 15 16 10 5 21" />
-                  </svg>
+                  <SvgIcon name="image" :size="24" />
                   <div>
                     <div class="format-title">图片 (PNG)</div>
                     <div class="format-desc">导出为高清图片</div>
@@ -584,20 +431,7 @@ const onPresetChange = () => {
               <label class="format-option">
                 <input v-model="exportFormat" type="radio" value="pdf" :disabled="isExporting" />
                 <div class="format-option-content">
-                  <svg
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                  >
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                    <polyline points="14 2 14 8 20 8" />
-                    <line x1="16" y1="13" x2="8" y2="13" />
-                    <line x1="16" y1="17" x2="8" y2="17" />
-                    <polyline points="10 9 9 9 8 9" />
-                  </svg>
+                  <SvgIcon name="template" :size="24" />
                   <div>
                     <div class="format-title">PDF 文档</div>
                     <div class="format-desc">导出为 PDF 文档</div>
@@ -608,18 +442,7 @@ const onPresetChange = () => {
           </div>
 
           <div class="form-info">
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-            >
-              <circle cx="12" cy="12" r="10" />
-              <line x1="12" y1="16" x2="12" y2="12" />
-              <line x1="12" y1="8" x2="12.01" y2="8" />
-            </svg>
+            <SvgIcon name="help" :size="14" />
             <span>导出的文件将包含当前画布的所有元素</span>
           </div>
         </div>
@@ -685,18 +508,7 @@ const onPresetChange = () => {
           </div>
 
           <div class="form-info">
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-            >
-              <circle cx="12" cy="12" r="10" />
-              <line x1="12" y1="16" x2="12" y2="12" />
-              <line x1="12" y1="8" x2="12.01" y2="8" />
-            </svg>
+            <SvgIcon name="help" :size="14" />
             <span>1 mm ≈ 3.78 px (96 DPI)</span>
           </div>
         </div>

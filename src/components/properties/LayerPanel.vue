@@ -8,6 +8,7 @@ import { useCanvasStore } from '@/stores/canvas'
 import { ElementType, type Element } from '@/types'
 import DraggablePanel from '@/components/designer/DraggablePanel.vue'
 import { useConfig } from '@/composables/useConfig'
+import SvgIcon from '@/components/common/SvgIcon.vue'
 
 const canvasStore = useCanvasStore()
 
@@ -112,20 +113,17 @@ const getElementName = (element: Element): string => {
  */
 const getElementIcon = (type: ElementType): string => {
   const icons: Record<ElementType, string> = {
-    [ElementType.TEXT]: 'M4 4h16v16H4V4zm2 2v12h12V6H6zm2 2h8v2H8V8zm0 4h8v2H8v-2zm0 4h5v2H8v-2z',
-    [ElementType.IMAGE]: 'M4 4h16v16H4V4zm2 2v12h12V6H6zm2 2 3 3 2-2 4 4v1H8v-6z',
-    [ElementType.TABLE]:
-      'M4 4h16v16H4V4zm2 2v4h12V6H6zm0 6v4h5v-4H6zm7 0v4h5v-4h-5zM6 18v2h12v-2H6z',
-    [ElementType.RECTANGLE]: 'M4 4h16v16H4V4z',
-    [ElementType.CIRCLE]: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z',
-    [ElementType.LINE]: 'M4 20L20 4',
-    [ElementType.BARCODE]:
-      'M4 6h1v12H4V6zm2 0h1v12H6V6zm2 0h2v12H8V6zm3 0h1v12h-1V6zm2 0h2v12h-2V6zm3 0h1v12h-1V6z',
-    [ElementType.QR_CODE]:
-      'M4 4h6v6H4V4zm8 0h6v6h-6V4zM4 14h6v6H4v-6zm8 0h2v2h-2v-2zm3 0h2v2h-2v-2z',
+    [ElementType.TEXT]: 'elementText',
+    [ElementType.IMAGE]: 'elementImage',
+    [ElementType.TABLE]: 'elementTable',
+    [ElementType.RECTANGLE]: 'elementRectangle',
+    [ElementType.CIRCLE]: 'elementCircle',
+    [ElementType.LINE]: 'elementLine',
+    [ElementType.BARCODE]: 'elementBarcode',
+    [ElementType.QR_CODE]: 'elementQRCode',
   }
 
-  return icons[type] || ''
+  return icons[type] || 'elementRectangle'
 }
 
 /**
@@ -165,11 +163,7 @@ defineExpose({
     :initially-visible="layerPanelConfig.initiallyVisible"
   >
     <template #icon>
-      <svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-        <polygon points="12 2 2 7 12 12 22 7 12 2" stroke-width="2" />
-        <polyline points="2 17 12 22 22 17" stroke-width="2" />
-        <polyline points="2 12 12 17 22 12" stroke-width="2" />
-      </svg>
+      <SvgIcon name="layers" :size="18" class="header-icon" />
     </template>
 
     <template #default>
@@ -187,9 +181,7 @@ defineExpose({
         >
           <!-- 元素图标 -->
           <div class="layer-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path :d="getElementIcon(element.type)" />
-            </svg>
+            <SvgIcon :name="getElementIcon(element.type)" :size="16" />
           </div>
 
           <!-- 元素名称 -->
@@ -206,9 +198,7 @@ defineExpose({
               title="上移图层"
               @click="moveLayerUp(index)"
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M8 14l4-4 4 4M8 18l4-4 4 4" />
-              </svg>
+              <SvgIcon name="chevronUpDouble" :size="14" />
             </button>
 
             <!-- 下移按钮 -->
@@ -218,9 +208,7 @@ defineExpose({
               title="下移图层"
               @click="moveLayerDown(index)"
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M8 6l4 4 4-4M8 10l4 4 4-4" />
-              </svg>
+              <SvgIcon name="chevronDownDouble" :size="14" />
             </button>
 
             <!-- 可见性切换 -->
@@ -230,19 +218,7 @@ defineExpose({
               title="显示/隐藏"
               @click="toggleVisibility(element.id, element.visible !== false)"
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path
-                  v-if="element.visible !== false"
-                  d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z
-                     M15 12a3 3 0 11-6 0 3 3 0 016 0z
-                     M9.9 9.9a3 3 0 014.2 0"
-                />
-                <path
-                  v-else
-                  d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24
-                     M1 1l22 22"
-                />
-              </svg>
+              <SvgIcon :name="element.visible !== false ? 'visible' : 'invisible'" :size="14" />
             </button>
 
             <!-- 锁定切换 -->
@@ -252,22 +228,14 @@ defineExpose({
               title="锁定/解锁"
               @click="toggleLock(element.id, element.locked || false)"
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect v-if="element.locked" x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                <path v-if="element.locked" d="M7 11V7a5 5 0 0110 0v4" />
-
-                <rect v-if="!element.locked" x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                <path v-if="!element.locked" d="M7 11V7a5 5 0 019.9-1" />
-              </svg>
+              <SvgIcon :name="element.locked ? 'locked' : 'unlocked'" :size="14" />
             </button>
           </div>
         </div>
 
         <!-- 空状态 -->
         <div v-if="elements.length === 0" class="empty-state">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M4 4h16v16H4V4zm2 2v12h12V6H6z" />
-          </svg>
+          <SvgIcon name="layers" :size="48" />
           <p>暂无图层</p>
           <p class="empty-hint">从左侧拖拽元素到画布</p>
         </div>
