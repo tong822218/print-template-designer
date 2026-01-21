@@ -3,6 +3,7 @@ import vue from '@vitejs/plugin-vue'
 import UnoCSS from 'unocss/vite'
 import AutoImport from 'unplugin-auto-import/vite'
 import Components from 'unplugin-vue-components/vite'
+import { viteMockServe } from 'vite-plugin-mock'
 import { resolve } from 'path'
 
 // https://vitejs.dev/config/
@@ -16,6 +17,10 @@ export default defineConfig({
     }),
     Components({
       dts: 'src/components.d.ts',
+    }),
+    viteMockServe({
+      mockPath: 'mock',
+      enable: true,
     }),
   ],
   resolve: {

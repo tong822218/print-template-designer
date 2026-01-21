@@ -99,7 +99,10 @@ const renameTemplate = async () => {
   }
 
   try {
-    await templatesStore.renameTemplate(selectedTemplate.value.id, newTemplateName.value.trim())
+    await templatesStore.updateTemplate(
+      selectedTemplate.value.id,
+      newTemplateName.value.trim()
+    )
     showRenameDialog.value = false
     selectedTemplate.value = null
     newTemplateName.value = ''
@@ -178,8 +181,12 @@ const formatDate = (dateString: string) => {
 }
 
 // 初始化
-onMounted(() => {
-  templatesStore.loadTemplatesList()
+onMounted(async () => {
+  try {
+    await templatesStore.fetchTemplatesList({ page: 1, pageSize: 20 })
+  } catch (error) {
+    console.error('加载模板列表失败:', error)
+  }
 })
 </script>
 

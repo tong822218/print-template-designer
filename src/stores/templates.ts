@@ -1,39 +1,47 @@
 /**
  * 模板管理 Store
  * 管理打印模板的保存、加载、删除、导入、导出
+ * 使用 API 接口进行数据交互
  */
 import { defineStore } from 'pinia'
 import { useCanvasStore } from './canvas'
+import * as templateApi from '@/api/template'
+import type { TemplateListQuery } from '@/types/api'
+import type { Element } from '@/types'
 
 /**
- * 模板元数据
+ * 模板元数据（简化版，用于列表显示）
  */
 export interface TemplateMetadata {
   id: string
   name: string
+  description?: string
+  thumbnail?: string
   createdAt: string
   updatedAt: string
-  thumbnail?: string // base64 缩略图（可选）
 }
 
 /**
- * 模板数据
+ * 模板数据（完整版，用于导出）
  */
 export interface TemplateData extends TemplateMetadata {
   canvas: {
     width: number
     height: number
     backgroundColor: string
-    elements: any[]
+    elements: Element[]
   }
 }
-
-const TEMPLATES_STORAGE_KEY = 'printTemplates'
 
 export const useTemplatesStore = defineStore('templates', {
   state: () => ({
     templates: [] as TemplateMetadata[],
-    isLoading: false,
+    isLoading: false as boolean,
+    pagination: {
+      page: 1,
+      pageSize: 10,
+      total: 0,
+    } as { page: number; pageSize: number; total: number },
   }),
 
   getters: {
@@ -47,53 +55,47 @@ export const useTemplatesStore = defineStore('templates', {
 
   actions: {
     /**
-     * 从 localStorage 加载模板列表
+     * 从 API 获取模板列表
      */
-    loadTemplatesList() {
+    async fetchTemplatesList(params?: TemplateListQuery) {
       try {
-        const data = localStorage.getItem(TEMPLATES_STORAGE_KEY)
-        if (data) {
-          this.templates = JSON.parse(data)
-        }
-      } catch (error) {
-        console.error('加载模板列表失败:', error)
-        this.templates = []
-      }
-    },
+        this.isLoading = true
+        const response = await templateApi.getTemplateList(params)
 
-    /**
-     * 保存模板列表到 localStorage
-     */
-    saveTemplatesList() {
-      try {
-        localStorage.setItem(TEMPLATES_STORAGE_KEY, JSON.stringify(this.templates))
+        this.templates = response.list.map((t) => ({
+          id: t.id,
+          name: t.name,
+          description: t.description,
+          thumbnail: t.thumbnail,
+          createdAt: t.createdAt,
+          updatedAt: t.updatedAt,
+        }))
+
+        this.pagination = {
+          page: response.page,
+          pageSize: response.pageSize,
+          total: response.total,
+        }
+
+        return { success: true }
       } catch (error) {
-        console.error('保存模板列表失败:', error)
-        throw new Error('保存模板列表失败')
+        console.error('获取模板列表失败:', error)
+        throw new Error('获取模板列表失败')
+      } finally {
+        this.isLoading = false
       }
     },
 
     /**
      * 保存当前画布为新模板
      */
-    async saveTemplate(name: string) {
+    async saveTemplate(name: string, description?: string) {
       const canvasStore = useCanvasStore()
 
-      // 生成模板ID
-      const id = `template-${Date.now()}`
-
-      // 创建模板元数据
-      const metadata: TemplateMetadata = {
-        id,
+      const saveData = {
         name,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      }
-
-      // 创建完整模板数据
-      const templateData: TemplateData = {
-        ...metadata,
-        canvas: {
+        description,
+        data: {
           width: canvasStore.canvas.width,
           height: canvasStore.canvas.height,
           backgroundColor: canvasStore.canvas.backgroundColor,
@@ -102,39 +104,44 @@ export const useTemplatesStore = defineStore('templates', {
       }
 
       try {
-        // 保存模板数据到 localStorage
-        localStorage.setItem(`template_${id}`, JSON.stringify(templateData))
+        const response = await templateApi.saveTemplate(saveData)
 
-        // 更新模板列表
-        this.templates.push(metadata)
-        this.saveTemplatesList()
+        // 将新模板添加到列表开头
+        const newTemplate: TemplateMetadata = {
+          id: response.id,
+          name: response.name,
+          description: response.description,
+          thumbnail: response.thumbnail,
+          createdAt: response.createdAt,
+          updatedAt: response.updatedAt,
+        }
 
-        return { success: true, id }
+        this.templates.unshift(newTemplate)
+        this.pagination.total++
+
+        return { success: true, id: response.id }
       } catch (error) {
         console.error('保存模板失败:', error)
-        throw new Error('保存模板失败，可能存储空间不足')
+        throw new Error('保存模板失败')
       }
     },
 
     /**
-     * 加载模板
+     * 从 API 加载模板详情并应用到画布
      */
     async loadTemplate(id: string) {
       try {
-        const data = localStorage.getItem(`template_${id}`)
-        if (!data) {
-          throw new Error('模板不存在')
-        }
-
-        const template: TemplateData = JSON.parse(data)
+        const response = await templateApi.getTemplateDetail(id)
 
         // 应用到画布
         const canvasStore = useCanvasStore()
-        canvasStore.canvas.width = template.canvas.width
-        canvasStore.canvas.height = template.canvas.height
-        canvasStore.canvas.backgroundColor = template.canvas.backgroundColor
-        canvasStore.canvas.elements = template.canvas.elements
-        canvasStore.canvas.selectedElementIds = []
+        canvasStore.loadCanvas({
+          width: response.data.width,
+          height: response.data.height,
+          backgroundColor: response.data.backgroundColor,
+          elements: response.data.elements as Element[],
+          selectedElementIds: [],
+        })
 
         return { success: true }
       } catch (error) {
@@ -144,16 +151,46 @@ export const useTemplatesStore = defineStore('templates', {
     },
 
     /**
+     * 更新模板
+     */
+    async updateTemplate(id: string, name?: string, description?: string) {
+      try {
+        const response = await templateApi.updateTemplate({
+          id,
+          name,
+          description,
+        })
+
+        // 更新列表中的模板信息
+        const index = this.templates.findIndex((t) => t.id === id)
+        if (index !== -1) {
+          this.templates[index] = {
+            id: response.id,
+            name: response.name,
+            description: response.description,
+            thumbnail: response.thumbnail,
+            createdAt: response.createdAt,
+            updatedAt: response.updatedAt,
+          }
+        }
+
+        return { success: true }
+      } catch (error) {
+        console.error('更新模板失败:', error)
+        throw new Error('更新模板失败')
+      }
+    },
+
+    /**
      * 删除模板
      */
     async deleteTemplate(id: string) {
       try {
-        // 从 localStorage 删除模板数据
-        localStorage.removeItem(`template_${id}`)
+        await templateApi.deleteTemplate(id)
 
         // 从列表中移除
-        this.templates = this.templates.filter(t => t.id !== id)
-        this.saveTemplatesList()
+        this.templates = this.templates.filter((t) => t.id !== id)
+        this.pagination.total--
 
         return { success: true }
       } catch (error) {
@@ -163,58 +200,63 @@ export const useTemplatesStore = defineStore('templates', {
     },
 
     /**
-     * 重命名模板
+     * 复制模板
      */
-    async renameTemplate(id: string, newName: string) {
+    async copyTemplate(id: string) {
       try {
-        // 加载模板数据
-        const data = localStorage.getItem(`template_${id}`)
-        if (!data) {
-          throw new Error('模板不存在')
+        const response = await templateApi.copyTemplate(id)
+
+        // 将复制的模板添加到列表开头
+        const newTemplate: TemplateMetadata = {
+          id: response.id,
+          name: response.name,
+          description: response.description,
+          thumbnail: response.thumbnail,
+          createdAt: response.createdAt,
+          updatedAt: response.updatedAt,
         }
 
-        const template: TemplateData = JSON.parse(data)
+        this.templates.unshift(newTemplate)
+        this.pagination.total++
 
-        // 更新名称和修改时间
-        template.name = newName
-        template.updatedAt = new Date().toISOString()
-
-        // 保存模板数据
-        localStorage.setItem(`template_${id}`, JSON.stringify(template))
-
-        // 更新列表中的元数据
-        const index = this.templates.findIndex(t => t.id === id)
-        if (index !== -1) {
-          this.templates[index].name = newName
-          this.templates[index].updatedAt = new Date().toISOString()
-          this.saveTemplatesList()
-        }
-
-        return { success: true }
+        return { success: true, id: response.id }
       } catch (error) {
-        console.error('重命名模板失败:', error)
-        throw new Error('重命名模板失败')
+        console.error('复制模板失败:', error)
+        throw new Error('复制模板失败')
       }
     },
 
     /**
      * 导出模板为 JSON 文件
+     * 通过 API 获取完整模板数据
      */
-    exportTemplate(id: string) {
+    async exportTemplate(id: string) {
       try {
-        const data = localStorage.getItem(`template_${id}`)
-        if (!data) {
-          throw new Error('模板不存在')
+        const response = await templateApi.getTemplateDetail(id)
+
+        const templateData: TemplateData = {
+          id: response.id,
+          name: response.name,
+          description: response.description,
+          thumbnail: response.thumbnail,
+          createdAt: response.createdAt,
+          updatedAt: response.updatedAt,
+          canvas: {
+            width: response.data.width,
+            height: response.data.height,
+            backgroundColor: response.data.backgroundColor,
+            elements: response.data.elements as Element[],
+          },
         }
 
-        const template: TemplateData = JSON.parse(data)
-
         // 创建 Blob 并下载
-        const blob = new Blob([JSON.stringify(template, null, 2)], { type: 'application/json' })
+        const blob = new Blob([JSON.stringify(templateData, null, 2)], {
+          type: 'application/json',
+        })
         const url = URL.createObjectURL(blob)
         const link = document.createElement('a')
         link.href = url
-        link.download = `${template.name}.json`
+        link.download = `${templateData.name}.json`
         document.body.appendChild(link)
         link.click()
         document.body.removeChild(link)
@@ -229,37 +271,40 @@ export const useTemplatesStore = defineStore('templates', {
 
     /**
      * 导入模板从 JSON 文件
+     * 保留原有的导入功能
      */
     async importTemplate(file: File) {
       try {
         // 读取文件
         const text = await file.text()
-        const template = JSON.parse(text) as TemplateData
+        const importedData = JSON.parse(text) as TemplateData
 
         // 验证模板数据
-        if (!template.canvas || !template.name) {
+        if (!importedData.canvas || !importedData.name) {
           throw new Error('无效的模板文件')
         }
 
-        // 生成新ID（避免冲突）
-        const newId = `template-${Date.now()}`
-        template.id = newId
-        template.createdAt = new Date().toISOString()
-        template.updatedAt = new Date().toISOString()
-
-        // 保存模板
-        localStorage.setItem(`template_${newId}`, JSON.stringify(template))
-
-        // 更新列表
-        this.templates.push({
-          id: newId,
-          name: template.name,
-          createdAt: template.createdAt,
-          updatedAt: template.updatedAt,
+        // 调用 API 保存为新模板
+        const response = await templateApi.saveTemplate({
+          name: importedData.name,
+          description: importedData.description,
+          data: importedData.canvas,
         })
-        this.saveTemplatesList()
 
-        return { success: true, id: newId }
+        // 将新模板添加到列表开头
+        const newTemplate: TemplateMetadata = {
+          id: response.id,
+          name: response.name,
+          description: response.description,
+          thumbnail: response.thumbnail,
+          createdAt: response.createdAt,
+          updatedAt: response.updatedAt,
+        }
+
+        this.templates.unshift(newTemplate)
+        this.pagination.total++
+
+        return { success: true, id: response.id }
       } catch (error) {
         console.error('导入模板失败:', error)
         throw new Error('导入模板失败，请检查文件格式')
