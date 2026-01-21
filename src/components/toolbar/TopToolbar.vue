@@ -9,11 +9,10 @@ import { useRouter } from 'vue-router'
 import { useCanvasStore } from '@/stores/canvas'
 import { useAppStore } from '@/stores/app'
 import { exportAsImage, exportAsPDF } from '@/utils/export'
-import { useAutoSave } from '@/composables/autoSave/useAutoSave'
 import KeyboardShortcuts from '@/components/help/KeyboardShortcuts.vue'
 import ZoomControl from './ZoomControl.vue'
 import SvgIcon from '@/components/common/SvgIcon.vue'
-import type { CanvasState } from '@/types'
+import type { CanvasState, TextElement } from '@/types'
 
 /**
  * 面板引用类型
@@ -287,6 +286,56 @@ const onPresetChange = () => {
     }
   }
 }
+
+/**
+ * 清空画布
+ */
+const handleClearCanvas = () => {
+  if (confirm('确定要清空画布吗？此操作将删除所有元素，不可恢复。')) {
+    canvasStore.clearElements()
+  }
+}
+
+/**
+ * 当前选中的元素
+ */
+const selectedElements = computed(() => {
+  return canvasStore.canvas.elements.filter(el =>
+    canvasStore.canvas.selectedElementIds.includes(el.id)
+  )
+})
+
+/**
+ * 是否选中了单个文本元素
+ */
+const isSingleTextSelected = computed(() => {
+  const selected = selectedElements.value
+  return selected.length === 1 && selected[0].type === 'text'
+})
+
+/**
+ * 当前选中的文本元素
+ */
+const selectedTextElement = computed((): TextElement | null => {
+  if (!isSingleTextSelected.value) return null
+  return selectedElements.value[0] as TextElement
+})
+
+/**
+ * 设置文本水平对齐
+ */
+const setTextAlign = (align: 'left' | 'center' | 'right') => {
+  if (!selectedTextElement.value) return
+  canvasStore.updateElement(selectedTextElement.value.id, { textAlign: align })
+}
+
+/**
+ * 设置文本垂直对齐
+ */
+const setTextVerticalAlign = (align: 'top' | 'middle' | 'bottom') => {
+  if (!selectedTextElement.value) return
+  canvasStore.updateElement(selectedTextElement.value.id, { verticalAlign: align })
+}
 </script>
 
 <template>
@@ -337,70 +386,147 @@ const onPresetChange = () => {
 
     <!-- 第二行：画布信息和工具 -->
     <div class="toolbar-row toolbar-secondary">
-      <!-- 撤销/重做（仅图标） -->
-      <button class="icon-only-btn" :disabled="!canUndo" title="撤销 (Ctrl+Z)" @click="handleUndo">
-        <SvgIcon name="undo" :size="16" />
-      </button>
-
-      <button
-        class="icon-only-btn"
-        :disabled="!canRedo"
-        title="重做 (Ctrl+Shift+Z)"
-        @click="handleRedo"
-      >
-        <SvgIcon name="redo" :size="16" />
-      </button>
-
-      <!-- 缩放控制 -->
-      <ZoomControl />
-
-      <div class="toolbar-divider" />
-
-      <!-- 面板切换按钮（移到右侧） -->
-      <div class="panel-toggles">
-        <button
-          class="panel-toggle-btn"
-          :class="{ active: panelVisibility.elementPanel }"
-          title="元素库"
-          @click="togglePanel('elementPanel')"
-        >
-          <SvgIcon name="element" :size="18" />
-        </button>
-
-        <button
-          class="panel-toggle-btn"
-          :class="{ active: panelVisibility.propertiesPanel }"
-          title="属性"
-          @click="togglePanel('propertiesPanel')"
-        >
-          <SvgIcon name="properties" :size="18" />
-        </button>
-
-        <button
-          class="panel-toggle-btn"
-          :class="{ active: panelVisibility.layerPanel }"
-          title="图层"
-          @click="togglePanel('layerPanel')"
-        >
-          <SvgIcon name="layers" :size="18" />
-        </button>
-        <!-- 标尺（仅图标） -->
+      <!-- 左侧：撤销/重做、缩放、文本对齐 -->
+      <div class="toolbar-left-secondary">
+        <!-- 撤销/重做（仅图标） -->
         <button
           class="icon-only-btn"
-          :class="{ active: appStore.showRuler }"
-          title="显示/隐藏标尺"
-          @click="appStore.toggleRuler()"
+          :disabled="!canUndo"
+          title="撤销 (Ctrl+Z)"
+          @click="handleUndo"
         >
-          <SvgIcon name="ruler" :size="16" />
+          <SvgIcon name="undo" :size="16" />
         </button>
+
+        <button
+          class="icon-only-btn"
+          :disabled="!canRedo"
+          title="重做 (Ctrl+Shift+Z)"
+          @click="handleRedo"
+        >
+          <SvgIcon name="redo" :size="16" />
+        </button>
+
+        <!-- 缩放控制 -->
+        <ZoomControl />
+
+        <div class="toolbar-divider" />
+        <!-- 清空画布按钮 -->
+        <button class="icon-only-btn" title="清空画布" @click="handleClearCanvas">
+          <SvgIcon name="clear" :size="16" />
+        </button>
+
+        <div class="toolbar-divider" />
+
+        <!-- 文本对齐按钮组（仅当选中文本时可用） -->
+        <div class="text-align-group" v-if="isSingleTextSelected">
+          <button
+            class="icon-only-btn"
+            :class="{ active: selectedTextElement?.textAlign === 'left' }"
+            title="左对齐"
+            @click="setTextAlign('left')"
+          >
+            <SvgIcon name="alignLeftText" :size="16" />
+          </button>
+
+          <button
+            class="icon-only-btn"
+            :class="{ active: selectedTextElement?.textAlign === 'center' }"
+            title="居中对齐"
+            @click="setTextAlign('center')"
+          >
+            <SvgIcon name="alignCenterText" :size="16" />
+          </button>
+
+          <button
+            class="icon-only-btn"
+            :class="{ active: selectedTextElement?.textAlign === 'right' }"
+            title="右对齐"
+            @click="setTextAlign('right')"
+          >
+            <SvgIcon name="alignRightText" :size="16" />
+          </button>
+
+          <div class="toolbar-divider" style="width: 4px; margin: 0 4px" />
+
+          <button
+            class="icon-only-btn"
+            :class="{ active: selectedTextElement?.verticalAlign === 'top' }"
+            title="顶端对齐"
+            @click="setTextVerticalAlign('top')"
+          >
+            <SvgIcon name="alignTopText" :size="16" />
+          </button>
+
+          <button
+            class="icon-only-btn"
+            :class="{ active: selectedTextElement?.verticalAlign === 'middle' }"
+            title="垂直居中"
+            @click="setTextVerticalAlign('middle')"
+          >
+            <SvgIcon name="alignMiddleText" :size="16" />
+          </button>
+
+          <button
+            class="icon-only-btn"
+            :class="{ active: selectedTextElement?.verticalAlign === 'bottom' }"
+            title="底端对齐"
+            @click="setTextVerticalAlign('bottom')"
+          >
+            <SvgIcon name="alignBottomText" :size="16" />
+          </button>
+        </div>
       </div>
 
-      <div class="toolbar-divider" />
+      <!-- 右侧：面板切换按钮 -->
+      <div class="toolbar-right-secondary">
+        <!-- 面板切换按钮 -->
+        <div class="panel-toggles">
+          <button
+            class="panel-toggle-btn"
+            :class="{ active: panelVisibility.elementPanel }"
+            title="元素库"
+            @click="togglePanel('elementPanel')"
+          >
+            <SvgIcon name="element" :size="18" />
+          </button>
 
-      <!-- 帮助（仅图标） -->
-      <button class="icon-only-btn" @click="showShortcutsHelp" title="快捷键帮助 (Ctrl+/)">
-        <SvgIcon name="help" :size="16" />
-      </button>
+          <button
+            class="panel-toggle-btn"
+            :class="{ active: panelVisibility.propertiesPanel }"
+            title="属性"
+            @click="togglePanel('propertiesPanel')"
+          >
+            <SvgIcon name="properties" :size="18" />
+          </button>
+
+          <button
+            class="panel-toggle-btn"
+            :class="{ active: panelVisibility.layerPanel }"
+            title="图层"
+            @click="togglePanel('layerPanel')"
+          >
+            <SvgIcon name="layers" :size="18" />
+          </button>
+
+          <!-- 标尺（仅图标） -->
+          <button
+            class="icon-only-btn"
+            :class="{ active: appStore.showRuler }"
+            title="显示/隐藏标尺"
+            @click="appStore.toggleRuler()"
+          >
+            <SvgIcon name="ruler" :size="16" />
+          </button>
+        </div>
+
+        <div class="toolbar-divider" />
+
+        <!-- 帮助（仅图标） -->
+        <button class="icon-only-btn" @click="showShortcutsHelp" title="快捷键帮助 (Ctrl+/)">
+          <SvgIcon name="help" :size="16" />
+        </button>
+      </div>
     </div>
   </div>
 
@@ -550,8 +676,20 @@ const onPresetChange = () => {
   height: 40px;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
   background-color: rgba($bg-secondary, 0.5);
+}
+
+.toolbar-left-secondary {
+  display: flex;
+  align-items: center;
+  gap: $spacing-xs;
+}
+
+.toolbar-right-secondary {
+  display: flex;
+  align-items: center;
+  gap: $spacing-xs;
 }
 
 .toolbar-left {
@@ -800,6 +938,13 @@ const onPresetChange = () => {
   height: 20px;
   background-color: $border-color;
   margin: 0 $spacing-xs;
+}
+
+// 文本对齐按钮组
+.text-align-group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
 }
 
 // 导出格式选择器样式

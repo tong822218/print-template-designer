@@ -24,7 +24,9 @@
       "Bash(npx vue-tsc:*)",
       "Bash(for:*)",
       "Bash(done)",
-      "Bash(ls:*)"
+      "Bash(ls:*)",
+      "Bash(pkill:*)",
+      "Bash(pnpm run dev)"
     ]
   }
 }

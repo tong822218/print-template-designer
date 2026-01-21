@@ -319,6 +319,45 @@ export const icons: Record<string, SvgIcon> = {
     viewBox: '0 0 24 24',
     content: '<path d="M4 4h16v16H4V4zm2 2v12h12V6H6zm2 2h8v2H8V8zm0 4h8v2H8v-2zm0 4h5v2H8v-2z" />',
   },
+
+  // 文本对齐图标
+  alignLeftText: {
+    name: 'alignLeftText',
+    viewBox: '0 0 24 24',
+    content: '<line x1="17" y1="10" x2="3" y2="10" /><line x1="21" y1="6" x2="3" y2="6" /><line x1="21" y1="14" x2="3" y2="14" /><line x1="17" y1="18" x2="3" y2="18" />',
+  },
+  alignCenterText: {
+    name: 'alignCenterText',
+    viewBox: '0 0 24 24',
+    content: '<line x1="21" y1="6" x2="3" y2="6" /><line x1="17" y1="10" x2="7" y2="10" /><line x1="21" y1="14" x2="3" y2="14" /><line x1="17" y1="18" x2="7" y2="18" />',
+  },
+  alignRightText: {
+    name: 'alignRightText',
+    viewBox: '0 0 24 24',
+    content: '<line x1="21" y1="6" x2="3" y2="6" /><line x1="21" y1="10" x2="7" y2="10" /><line x1="21" y1="14" x2="3" y2="14" /><line x1="21" y1="18" x2="3" y2="18" />',
+  },
+  alignTopText: {
+    name: 'alignTopText',
+    viewBox: '0 0 24 24',
+    content: '<line x1="6" y1="21" x2="6" y2="3" /><line x1="10" y1="21" x2="10" y2="3" /><line x1="14" y1="21" x2="14" y2="3" /><line x1="18" y1="21" x2="18" y2="3" />',
+  },
+  alignMiddleText: {
+    name: 'alignMiddleText',
+    viewBox: '0 0 24 24',
+    content: '<line x1="6" y1="21" x2="6" y2="7" /><line x1="10" y1="21" x2="10" y2="3" /><line x1="14" y1="21" x2="14" y2="3" /><line x1="18" y1="21" x2="18" y2="7" />',
+  },
+  alignBottomText: {
+    name: 'alignBottomText',
+    viewBox: '0 0 24 24',
+    content: '<line x1="6" y1="21" x2="6" y2="3" /><line x1="10" y1="21" x2="10" y2="7" /><line x1="14" y1="21" x2="14" y2="3" /><line x1="18" y1="21" x2="18" y2="3" />',
+  },
+
+  // 清空画布图标
+  clear: {
+    name: 'clear',
+    viewBox: '0 0 24 24',
+    content: '<polyline points="3 6 5 6 21 6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /><line x1="10" y1="11" x2="10" y2="17" /><line x1="14" y1="11" x2="14" y2="17" />',
+  },
   elementImage: {
     name: 'elementImage',
     viewBox: '0 0 24 24',

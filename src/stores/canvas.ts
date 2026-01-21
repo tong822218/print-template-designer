@@ -198,6 +198,15 @@ export const useCanvasStore = defineStore('canvas', {
     },
 
     /**
+     * 清空画布所有元素
+     */
+    clearElements() {
+      this.saveToHistory()
+      this.present.elements = []
+      this.present.selectedElementIds = []
+    },
+
+    /**
      * 更新元素属性
      * @param skipAutoPosition 如果为 true，跳过直线元素的自动位置调整（用于拖动旋转时）
      */

@@ -235,7 +235,6 @@ const panelStyle = computed(() => {
     top: `${currentPosition.value.y}px`,
     width: `${props.defaultWidth}px`,
     height: isCollapsed.value ? '40px' : `${props.defaultHeight}px`,
-    minHeight: isCollapsed.value ? undefined : `${props.minHeight}px`,
     minWidth: `${props.minWidth}px`,
     display: isVisible.value ? 'block' : 'none',
   }
@@ -361,7 +360,7 @@ onBeforeUnmount(() => {
     </div>
 
     <!-- 面板内容 -->
-    <div class="panel-content" v-show="!isCollapsed">
+    <div class="panel-content">
       <slot></slot>
     </div>
   </div>
@@ -381,12 +380,6 @@ onBeforeUnmount(() => {
   &.dragging {
     box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
     opacity: 0.95;
-  }
-
-  &.collapsed {
-    .panel-content {
-      display: none;
-    }
   }
 }
 
@@ -481,6 +474,18 @@ onBeforeUnmount(() => {
   height: calc(100% - 40px);
   overflow: auto;
   padding: $spacing-md;
+  transition: opacity 0.25s ease 0.05s;
+  opacity: 1;
+
+  // 折叠状态
+  .draggable-panel.collapsed & {
+    height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    opacity: 0;
+    overflow: hidden;
+    transition: opacity 0.2s ease;
+  }
 
   // 自定义滚动条样式
   &::-webkit-scrollbar {
