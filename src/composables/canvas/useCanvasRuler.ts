@@ -9,6 +9,12 @@ import { useCanvasStore } from '@/stores/canvas'
 import { useConfig } from '@/composables/useConfig'
 
 /**
+ * 画布 wrapper 的 padding 值
+ * 需要与 CanvasPanel.vue 中的 .canvas-wrapper 的 padding 保持一致
+ */
+const WRAPPER_PADDING = 32
+
+/**
  * 标尺刻度项
  */
 export interface TickItem {
@@ -99,19 +105,22 @@ export function useCanvasRuler(panelRef: Ref<HTMLElement | undefined>) {
    * @param container 画布容器 DOM 元素
    */
   const initializeRulerPosition = (container: HTMLElement) => {
-    // 计算画布在容器中的偏移（画布居中后的空白区域）
-    const containerWidth = container.clientWidth
-    const containerHeight = container.clientHeight
-    const canvasWidth = canvasStore.canvas.width * appStore.zoomScale
-    const canvasHeight = canvasStore.canvas.height * appStore.zoomScale
+    // 直接获取 wrapper 元素（它是 canvas-container 的直接子元素）
+    const wrapper = container.firstElementChild as HTMLElement
+    if (!wrapper) return
 
-    // 画布偏移量（居中时的空白区域）
-    const offsetX = Math.max(0, (containerWidth - canvasWidth) / 2)
-    const offsetY = Math.max(0, (containerHeight - canvasHeight) / 2)
+    // 获取 wrapper 相对于容器的位置
+    const wrapperRect = wrapper.getBoundingClientRect()
+    const containerRect = container.getBoundingClientRect()
 
-    // 标尺0点位置 = 画布偏移 - 滚动偏移
-    startX.value = offsetX - container.scrollLeft
-    startY.value = offsetY - container.scrollTop
+    // 画布内容左上角相对于容器的位置
+    // wrapper 使用 flex 居中，所以需要计算实际位置
+    const canvasLeftInContainer = wrapperRect.left - containerRect.left
+    const canvasTopInContainer = wrapperRect.top - containerRect.top
+
+    // 标尺0点位置 = 画布内容在容器中的位置 + wrapper padding - 滚动偏移
+    startX.value = canvasLeftInContainer + WRAPPER_PADDING - container.scrollLeft
+    startY.value = canvasTopInContainer + WRAPPER_PADDING - container.scrollTop
   }
 
   /**
@@ -119,26 +128,26 @@ export function useCanvasRuler(panelRef: Ref<HTMLElement | undefined>) {
    *
    * 当画布滚动时，更新标尺的起始位置
    *
-   * 现在画布是居中显示的，需要计算画布在容器中的偏移量
-   *
    * @param e 滚动事件
    */
   const handleScroll = (e: Event) => {
     const target = e.currentTarget as HTMLElement
 
-    // 计算画布在容器中的偏移（画布居中后的空白区域）
-    const containerWidth = target.clientWidth
-    const containerHeight = target.clientHeight
-    const canvasWidth = canvasStore.canvas.width * appStore.zoomScale
-    const canvasHeight = canvasStore.canvas.height * appStore.zoomScale
+    // 直接获取 wrapper 元素（它是 canvas-container 的直接子元素）
+    const wrapper = target.firstElementChild as HTMLElement
+    if (!wrapper) return
 
-    // 画布偏移量（居中时的空白区域）
-    const offsetX = Math.max(0, (containerWidth - canvasWidth) / 2)
-    const offsetY = Math.max(0, (containerHeight - canvasHeight) / 2)
+    // 获取 wrapper 相对于容器的位置
+    const wrapperRect = wrapper.getBoundingClientRect()
+    const containerRect = target.getBoundingClientRect()
 
-    // 标尺0点位置 = 画布偏移 - 滚动偏移
-    startX.value = offsetX - target.scrollLeft
-    startY.value = offsetY - target.scrollTop
+    // 画布内容左上角相对于容器的位置
+    const canvasLeftInContainer = wrapperRect.left - containerRect.left
+    const canvasTopInContainer = wrapperRect.top - containerRect.top
+
+    // 标尺0点位置 = 画布内容在容器中的位置 + wrapper padding - 滚动偏移
+    startX.value = canvasLeftInContainer + WRAPPER_PADDING - target.scrollLeft
+    startY.value = canvasTopInContainer + WRAPPER_PADDING - target.scrollTop
   }
 
   return {

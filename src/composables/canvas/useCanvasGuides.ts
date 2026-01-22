@@ -7,6 +7,12 @@ import { useCanvasStore } from '@/stores/canvas'
 import { useAppStore } from '@/stores/app'
 
 /**
+ * 画布 wrapper 的 padding 值
+ * 需要与 CanvasPanel.vue 中的 .canvas-wrapper 的 padding 保持一致
+ */
+const WRAPPER_PADDING = 32
+
+/**
  * 坐标转换接口
  */
 interface Coordinates {
@@ -106,24 +112,32 @@ export function useCanvasGuides(coordinates: Coordinates) {
     const canvasContainer = document.querySelector('.canvas-container') as HTMLElement
     if (!canvasContainer) return
 
+    // 获取 wrapper 元素
+    const wrapper = canvasContainer.firstElementChild as HTMLElement
+    if (!wrapper) return
+
     const zoom = appStore.zoomScale
+
+    // 获取 wrapper 相对于容器的位置（与 useCanvasRuler 中的逻辑一致）
+    const wrapperRect = wrapper.getBoundingClientRect()
+    const containerRect = canvasContainer.getBoundingClientRect()
+
+    // 画布内容左上角相对于容器的位置
+    const canvasLeftInContainer = wrapperRect.left - containerRect.left
+    const canvasTopInContainer = wrapperRect.top - containerRect.top
+
+    // 标尺0点位置 = 画布内容在容器中的位置 + wrapper padding - 滚动偏移
+    const rulerStartX = canvasLeftInContainer + WRAPPER_PADDING - canvasContainer.scrollLeft
+    const rulerStartY = canvasTopInContainer + WRAPPER_PADDING - canvasContainer.scrollTop
 
     if (axis === 'x') {
       // 点击水平标尺（顶部），添加垂直辅助线
-      // 获取标尺元素的位置
       const ruler = (event.currentTarget as HTMLElement)
       const rulerRect = ruler.getBoundingClientRect()
 
       // 计算从标尺左边缘到点击位置的距离
       const clickOffsetInRuler = event.clientX - rulerRect.left
 
-      // 需要获取标尺的起始位置（startX），这与 useCanvasRuler 中的逻辑一致
-      // startX = offsetX - scrollLeft，其中 offsetX 是画布居中偏移
-      const displayedCanvasWidth = canvasStore.canvas.width * zoom
-      const offsetX = Math.max(0, (canvasContainer.clientWidth - displayedCanvasWidth) / 2)
-      const rulerStartX = offsetX - canvasContainer.scrollLeft
-
-      // 标尺0刻度在 rulerStartX 的位置
       // 点击位置相对于0刻度的距离
       const clickFromZero = clickOffsetInRuler - rulerStartX
 
@@ -149,12 +163,6 @@ export function useCanvasGuides(coordinates: Coordinates) {
     // 计算从标尺上边缘到点击位置的距离
     const clickOffsetInRuler = event.clientY - rulerRect.top
 
-    // 需要获取标尺的起始位置（startY）
-    const displayedCanvasHeight = canvasStore.canvas.height * zoom
-    const offsetY = Math.max(0, (canvasContainer.clientHeight - displayedCanvasHeight) / 2)
-    const rulerStartY = offsetY - canvasContainer.scrollTop
-
-    // 标尺0刻度在 rulerStartY 的位置
     // 点击位置相对于0刻度的距离
     const clickFromZero = clickOffsetInRuler - rulerStartY
 
@@ -200,19 +208,29 @@ export function useCanvasGuides(coordinates: Coordinates) {
     const canvasContainer = document.querySelector('.canvas-container') as HTMLElement
     if (!canvasContainer) return
 
+    // 获取 wrapper 元素
+    const wrapper = canvasContainer.firstElementChild as HTMLElement
+    if (!wrapper) return
+
     const zoom = appStore.zoomScale
     const current = guides.value
 
+    // 获取 wrapper 相对于容器的位置（与 useCanvasRuler 中的逻辑一致）
+    const wrapperRect = wrapper.getBoundingClientRect()
+    const containerRect = canvasContainer.getBoundingClientRect()
+
+    // 画布内容左上角相对于容器的位置
+    const canvasLeftInContainer = wrapperRect.left - containerRect.left
+    const canvasTopInContainer = wrapperRect.top - containerRect.top
+
+    // 标尺0点位置 = 画布内容在容器中的位置 + wrapper padding - 滚动偏移
+    const rulerStartX = canvasLeftInContainer + WRAPPER_PADDING - canvasContainer.scrollLeft
+    const rulerStartY = canvasTopInContainer + WRAPPER_PADDING - canvasContainer.scrollTop
+
     if (draggingGuide.value.axis === 'x') {
       // 更新垂直辅助线位置
-      // 计算画布居中偏移
-      const displayedCanvasWidth = canvasStore.canvas.width * zoom
-      const offsetX = Math.max(0, (canvasContainer.clientWidth - displayedCanvasWidth) / 2)
-      const rulerStartX = offsetX - canvasContainer.scrollLeft
-
       // 获取鼠标在画布容器中的位置
-      const rect = canvasContainer.getBoundingClientRect()
-      const xInContainer = event.clientX - rect.left
+      const xInContainer = event.clientX - containerRect.left
 
       // 计算相对于标尺0刻度的距离
       const clickFromZero = xInContainer - rulerStartX
@@ -228,14 +246,8 @@ export function useCanvasGuides(coordinates: Coordinates) {
     }
 
     // 更新水平辅助线位置
-    // 计算画布居中偏移
-    const displayedCanvasHeight = canvasStore.canvas.height * zoom
-    const offsetY = Math.max(0, (canvasContainer.clientHeight - displayedCanvasHeight) / 2)
-    const rulerStartY = offsetY - canvasContainer.scrollTop
-
     // 获取鼠标在画布容器中的位置
-    const rect = canvasContainer.getBoundingClientRect()
-    const yInContainer = event.clientY - rect.top
+    const yInContainer = event.clientY - containerRect.top
 
     // 计算相对于标尺0刻度的距离
     const clickFromZero = yInContainer - rulerStartY

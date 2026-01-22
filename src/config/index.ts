@@ -195,7 +195,7 @@ export const defaultConfig: DesignerConfig = {
       minWidth: 250,
       minHeight: 300,
       initiallyCollapsed: false,
-      initiallyVisible: true,
+      initiallyVisible: false,
     },
   },
   ruler: {

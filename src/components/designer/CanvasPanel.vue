@@ -529,8 +529,8 @@ const sortedElements = computed(() =>
   overflow: auto;
   background-color: $bg-tertiary;
   display: flex;
-  // 居中对齐画布
-  align-items: center;
+  // 只在水平方向居中，垂直方向从顶部开始，确保滚动可以覆盖整个画布
+  align-items: flex-start;
   justify-content: center;
 
   &.with-ruler {
@@ -541,8 +541,8 @@ const sortedElements = computed(() =>
 
 .canvas-wrapper {
   position: relative;
-  // 移除 padding，让画布直接居中
-  padding: 0;
+  // 添加 padding，让画布在容器较小时有边距，较大时滚动体验更好
+  padding: 32px;
 }
 
 .canvas {
