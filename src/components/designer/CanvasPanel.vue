@@ -19,6 +19,7 @@ import SelectionBox from './selection/SelectionBox.vue'
 import MultiSelectionBox from './selection/MultiSelectionBox.vue'
 import ContextMenu from './contextmenu/ContextMenu.vue'
 import Ruler from './Ruler.vue'
+import SmartGuides from './SmartGuides.vue'
 import { useSelectionBox } from '@/composables/selection/useSelectionBox'
 import { useCanvasCoordinates } from '@/composables/canvas/useCanvasCoordinates'
 import { useCanvasZoom } from '@/composables/canvas/useCanvasZoom'
@@ -55,6 +56,7 @@ const {
   isDragging,
   isDraggingMultiple,
   hasClickedElement,
+  smartGuides,
   startElementDrag: startElementDragBase,
   startMultiDrag: handleMultiDragStart,
   handleMove: handleDragMove,
@@ -488,6 +490,9 @@ const sortedElements = computed(() =>
             :zoom-scale="appStore.zoomScale"
             @drag-start="handleMultiDragStart"
           />
+
+          <!-- 智能辅助线 -->
+          <SmartGuides :guides="smartGuides" />
         </div>
       </div>
     </div>

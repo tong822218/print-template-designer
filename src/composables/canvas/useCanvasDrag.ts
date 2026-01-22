@@ -5,6 +5,7 @@
 import { ref, type ComputedRef } from 'vue'
 import { useCanvasStore } from '@/stores/canvas'
 import { useAppStore } from '@/stores/app'
+import { useSmartGuides } from './useSmartGuides'
 import type { Element } from '@/types'
 
 /**
@@ -23,6 +24,9 @@ export interface Guides {
 export function useCanvasDrag(guides: ComputedRef<Guides>) {
   const canvasStore = useCanvasStore()
   const appStore = useAppStore()
+
+  // 初始化智能辅助线系统
+  const { smartGuides, updateSmartGuides, clearSmartGuides } = useSmartGuides()
 
   /**
    * 是否正在拖拽
@@ -201,12 +205,17 @@ export function useCanvasDrag(guides: ComputedRef<Guides>) {
     let newX = event.clientX / appStore.zoomScale - dragOffset.value.x
     let newY = event.clientY / appStore.zoomScale - dragOffset.value.y
 
-    // 应用吸附逻辑
     const element = canvasStore.canvas.elements.find(el => el.id === dragElementId.value)
     if (element) {
+      // 先应用标尺辅助线吸附
       const snapped = applySnapping(newX, newY, element)
       newX = snapped.x
       newY = snapped.y
+
+      // 再应用智能辅助线吸附（元素间对齐）
+      const smartSnapped = updateSmartGuides(element, newX, newY)
+      newX = smartSnapped.x
+      newY = smartSnapped.y
     }
 
     // 所有元素（包括直线）都使用相同的方式更新位置
@@ -273,6 +282,9 @@ export function useCanvasDrag(guides: ComputedRef<Guides>) {
     isDraggingMultiple.value = false
     multiDragOffset.value = []
     hasSavedMultiDragHistory.value = false
+
+    // 清除智能辅助线
+    clearSmartGuides()
   }
 
   return {
@@ -280,6 +292,7 @@ export function useCanvasDrag(guides: ComputedRef<Guides>) {
     dragElementId,
     isDraggingMultiple,
     hasClickedElement,
+    smartGuides,
     startElementDrag,
     startMultiDrag,
     handleMove,
