@@ -189,10 +189,10 @@ export const defaultConfig: DesignerConfig = {
   panels: {
     elementPanel: {
       defaultWidth: 280,
-      defaultHeight: 600,
+      defaultHeight: 440,
       position: { left: 100, top: 135 },
       minWidth: 200,
-      minHeight: 300,
+      minHeight: 200,
       initiallyCollapsed: false,
       initiallyVisible: true,
     },
@@ -216,8 +216,8 @@ export const defaultConfig: DesignerConfig = {
     },
     dataPanel: {
       defaultWidth: 280,
-      defaultHeight: 400,
-      position: { left: 100, top: 750 },
+      defaultHeight: 500,
+      position: { left: 100, top: 600 },
       minWidth: 200,
       minHeight: 300,
       initiallyCollapsed: false,

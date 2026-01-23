@@ -262,9 +262,6 @@ defineExpose({
           <div class="element-label">
             {{ element.label }}
           </div>
-          <div class="element-description">
-            {{ element.description }}
-          </div>
         </div>
       </div>
     </div>
@@ -273,20 +270,23 @@ defineExpose({
 
 <style scoped lang="scss">
 .element-list {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
   gap: $spacing-sm;
 }
 
 .element-item {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  padding: $spacing-sm $spacing-md;
+  justify-content: center;
+  padding: $spacing-md $spacing-sm;
   background-color: $bg-primary;
   border: 1px solid $border-color;
   border-radius: $border-radius-md;
   cursor: grab;
   transition: all 0.15s ease;
+  height: 84px;
 
   &:hover {
     border-color: $primary-color;
@@ -301,8 +301,8 @@ defineExpose({
 }
 
 .element-icon {
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -312,7 +312,7 @@ defineExpose({
     rgba($primary-color, 0.05) 100%
   );
   border-radius: $border-radius-md;
-  margin-right: $spacing-md;
+  margin-bottom: $spacing-sm;
   color: $primary-color;
   flex-shrink: 0;
 
@@ -323,23 +323,13 @@ defineExpose({
 }
 
 .element-info {
-  flex: 1;
-  min-width: 0; // 防止文本溢出
+  width: 100%;
+  text-align: center;
 }
 
 .element-label {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 500;
   color: $text-primary;
-  margin-bottom: 2px;
-}
-
-.element-description {
-  font-size: 12px;
-  color: $text-secondary;
-  line-height: 1.4;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 </style>
