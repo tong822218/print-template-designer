@@ -190,7 +190,7 @@ export const defaultConfig: DesignerConfig = {
     elementPanel: {
       defaultWidth: 280,
       defaultHeight: 600,
-      position: { left: 100, top: 35 },
+      position: { left: 100, top: 135 },
       minWidth: 200,
       minHeight: 300,
       initiallyCollapsed: false,
@@ -199,7 +199,7 @@ export const defaultConfig: DesignerConfig = {
     propertiesPanel: {
       defaultWidth: 300,
       defaultHeight: 700,
-      position: { right: 100, top: 35},
+      position: { right: 100, top: 135},
       minWidth: 250,
       minHeight: 400,
       initiallyCollapsed: false,
@@ -217,11 +217,11 @@ export const defaultConfig: DesignerConfig = {
     dataPanel: {
       defaultWidth: 280,
       defaultHeight: 400,
-      position: { left: 100, top: 650 },
+      position: { left: 100, top: 750 },
       minWidth: 200,
       minHeight: 300,
       initiallyCollapsed: false,
-      initiallyVisible: false,
+      initiallyVisible: true,
     },
   },
   ruler: {

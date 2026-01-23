@@ -37,6 +37,8 @@ interface Props {
   collapsible?: boolean
   /** 是否可拖拽 */
   draggable?: boolean
+  /** 是否可调整大小 */
+  resizable?: boolean
   /** 最小宽度 */
   minWidth?: number
   /** 最小高度 */
@@ -52,6 +54,7 @@ const props = withDefaults(defineProps<Props>(), {
   initiallyVisible: true,
   collapsible: true,
   draggable: true,
+  resizable: true,
   minWidth: 200,
   minHeight: 100,
 })
@@ -61,6 +64,8 @@ const emit = defineEmits<{
   collapseChange: [collapsed: boolean]
   /** 位置变化 */
   positionChange: [position: { x: number; y: number }]
+  /** 尺寸变化 */
+  sizeChange: [size: { width: number; height: number }]
   /** 可见性变化 */
   visibleChange: [visible: boolean]
 }>()
@@ -125,6 +130,28 @@ const dragState = ref({
   startY: 0,
   initialX: 0,
   initialY: 0,
+})
+
+/**
+ * 调整大小状态
+ */
+const resizeState = ref({
+  isResizing: false,
+  startX: 0,
+  startY: 0,
+  startWidth: 0,
+  startHeight: 0,
+  startLeft: 0,
+  startTop: 0,
+  direction: '' as 'e' | 's' | 'se' | 'w' | 'sw',
+})
+
+/**
+ * 当前尺寸
+ */
+const currentSize = ref({
+  width: props.defaultWidth,
+  height: props.defaultHeight,
 })
 
 /**
@@ -193,21 +220,52 @@ const handleMouseDown = (event: MouseEvent) => {
  * 处理鼠标移动
  */
 const handleMouseMove = (event: MouseEvent) => {
-  if (!dragState.value.isDragging) return
+  if (dragState.value.isDragging) {
+    event.preventDefault()
 
-  event.preventDefault()
+    // 计算新位置
+    const newX = dragState.value.initialX + (event.clientX - dragState.value.startX)
+    const newY = dragState.value.initialY + (event.clientY - dragState.value.startY)
 
-  // 计算新位置
-  const newX = dragState.value.initialX + (event.clientX - dragState.value.startX)
-  const newY = dragState.value.initialY + (event.clientY - dragState.value.startY)
+    // 限制在视口内
+    const maxX = window.innerWidth - props.defaultWidth
+    const maxY = window.innerHeight - (isCollapsed.value ? 40 : props.defaultHeight)
 
-  // 限制在视口内
-  const maxX = window.innerWidth - props.defaultWidth
-  const maxY = window.innerHeight - (isCollapsed.value ? 40 : props.defaultHeight)
-
-  currentPosition.value = {
-    x: Math.max(0, Math.min(newX, maxX)),
-    y: Math.max(0, Math.min(newY, maxY)),
+    currentPosition.value = {
+      x: Math.max(0, Math.min(newX, maxX)),
+      y: Math.max(0, Math.min(newY, maxY)),
+    }
+  } else if (resizeState.value.isResizing) {
+    event.preventDefault()
+    
+    const deltaX = event.clientX - resizeState.value.startX
+    const deltaY = event.clientY - resizeState.value.startY
+    const direction = resizeState.value.direction
+    
+    let newWidth = resizeState.value.startWidth
+    let newHeight = resizeState.value.startHeight
+    let newX = resizeState.value.startLeft
+    
+    // 处理宽度
+    if (direction.includes('e')) {
+      newWidth = Math.max(props.minWidth, resizeState.value.startWidth + deltaX)
+    } else if (direction.includes('w')) {
+      const maxDelta = resizeState.value.startWidth - props.minWidth
+      const actualDelta = Math.min(deltaX, maxDelta)
+      
+      newWidth = resizeState.value.startWidth - actualDelta
+      newX = resizeState.value.startLeft + actualDelta
+    }
+    
+    // 处理高度
+    if (direction.includes('s')) {
+      newHeight = Math.max(props.minHeight, resizeState.value.startHeight + deltaY)
+    }
+    
+    currentSize.value = { width: newWidth, height: newHeight }
+    if (newX !== resizeState.value.startLeft) {
+      currentPosition.value = { x: newX, y: currentPosition.value.y }
+    }
   }
 }
 
@@ -215,16 +273,63 @@ const handleMouseMove = (event: MouseEvent) => {
  * 处理鼠标抬起
  */
 const handleMouseUp = () => {
-  if (!dragState.value.isDragging) return
-
-  const panel = panelRef.value
-  if (panel) {
-    panel.style.cursor = ''
-    panel.style.userSelect = ''
+  if (dragState.value.isDragging) {
+    const panel = panelRef.value
+    if (panel) {
+      panel.style.cursor = ''
+      panel.style.userSelect = ''
+    }
+    dragState.value.isDragging = false
+    emit('positionChange', currentPosition.value)
   }
 
-  dragState.value.isDragging = false
+  if (resizeState.value.isResizing) {
+    resizeState.value.isResizing = false
+    document.body.style.cursor = ''
+    document.body.style.userSelect = ''
+    emit('sizeChange', currentSize.value)
+    if (resizeState.value.direction.includes('w')) {
+      emit('positionChange', currentPosition.value)
+    }
+  }
 }
+
+/**
+ * 开始调整大小
+ */
+const handleResizeStart = (e: MouseEvent, direction: 'e' | 's' | 'se' | 'w' | 'sw') => {
+  e.stopPropagation()
+  e.preventDefault()
+  
+  resizeState.value = {
+    isResizing: true,
+    startX: e.clientX,
+    startY: e.clientY,
+    startWidth: currentSize.value.width,
+    startHeight: currentSize.value.height,
+    startLeft: currentPosition.value.x,
+    startTop: currentPosition.value.y,
+    direction,
+  }
+  
+  document.body.style.userSelect = 'none'
+  if (direction === 'e' || direction === 'w') document.body.style.cursor = 'ew-resize'
+  else if (direction === 's') document.body.style.cursor = 'ns-resize'
+  else if (direction === 'se') document.body.style.cursor = 'nwse-resize'
+  else if (direction === 'sw') document.body.style.cursor = 'nesw-resize'
+}
+
+/**
+ * 监听 defaultWidth/Height 的变化
+ */
+watch(
+  () => [props.defaultWidth, props.defaultHeight],
+  ([w, h]) => {
+    if (!resizeState.value.isResizing) {
+      currentSize.value = { width: w, height: h }
+    }
+  }
+)
 
 /**
  * 面板样式
@@ -233,8 +338,8 @@ const panelStyle = computed(() => {
   return {
     left: `${currentPosition.value.x}px`,
     top: `${currentPosition.value.y}px`,
-    width: `${props.defaultWidth}px`,
-    height: isCollapsed.value ? '40px' : `${props.defaultHeight}px`,
+    width: `${currentSize.value.width}px`,
+    height: isCollapsed.value ? '40px' : `${currentSize.value.height}px`,
     minWidth: `${props.minWidth}px`,
     display: isVisible.value ? 'block' : 'none',
   }
@@ -303,7 +408,11 @@ onBeforeUnmount(() => {
   <div
     ref="panelRef"
     class="draggable-panel"
-    :class="{ collapsed: isCollapsed, dragging: dragState.isDragging }"
+    :class="{
+      collapsed: isCollapsed,
+      dragging: dragState.isDragging,
+      resizing: resizeState.isResizing
+    }"
     :style="panelStyle"
   >
     <!-- 标题栏 -->
@@ -360,42 +469,126 @@ onBeforeUnmount(() => {
     </div>
 
     <!-- 面板内容 -->
-    <div class="panel-content">
-      <slot></slot>
+    <div v-show="!isCollapsed" class="panel-content">
+      <slot />
     </div>
+
+    <!-- 调整大小控制点 -->
+    <template v-if="!isCollapsed && resizable">
+      <div class="resize-handle handle-e" @mousedown="handleResizeStart($event, 'e')"></div>
+      <div class="resize-handle handle-s" @mousedown="handleResizeStart($event, 's')"></div>
+      <div class="resize-handle handle-se" @mousedown="handleResizeStart($event, 'se')"></div>
+      <div class="resize-handle handle-w" @mousedown="handleResizeStart($event, 'w')"></div>
+      <div class="resize-handle handle-sw" @mousedown="handleResizeStart($event, 'sw')"></div>
+    </template>
   </div>
 </template>
 
 <style scoped lang="scss">
 .draggable-panel {
-  position: absolute;
-  background: $bg-primary;
+  position: fixed;
+  background-color: $bg-primary;
   border: 1px solid $border-color;
-  border-radius: $border-radius-md;
+  border-radius: $border-radius-lg;
   box-shadow: $shadow-lg;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
-  transition: height 0.3s ease, width 0.3s ease, box-shadow 0.2s ease;
-  z-index: 100;
+  user-select: none;
+  transition: height 0.3s ease, opacity 0.2s ease;
 
   &.dragging {
-    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    box-shadow: $shadow-xl;
     opacity: 0.95;
+    transition: none;
   }
+
+  &.resizing {
+    box-shadow: $shadow-xl;
+    transition: none;
+  }
+}
+
+/* Resize Handles */
+.resize-handle {
+  position: absolute;
+  z-index: 10;
+  opacity: 0;
+  transition: opacity 0.2s;
+
+  &:hover {
+    opacity: 1;
+    background-color: rgba($primary-color, 0.2);
+  }
+}
+
+.handle-e {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 6px;
+  cursor: ew-resize;
+}
+
+.handle-s {
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 6px;
+  cursor: ns-resize;
+}
+
+.handle-se {
+  bottom: 0;
+  right: 0;
+  width: 12px;
+  height: 12px;
+  cursor: nwse-resize;
+  z-index: 11;
+  
+  /* 添加一个小三角形指示器 */
+  &::after {
+    content: '';
+    position: absolute;
+    right: 2px;
+    bottom: 2px;
+    width: 6px;
+    height: 6px;
+    border-right: 2px solid $text-tertiary;
+    border-bottom: 2px solid $text-tertiary;
+  }
+}
+
+.handle-w {
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 6px;
+  cursor: ew-resize;
+}
+
+.handle-sw {
+  bottom: 0;
+  left: 0;
+  width: 12px;
+  height: 12px;
+  cursor: nesw-resize;
+  z-index: 11;
 }
 
 .panel-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  height: 40px;
   padding: 0 $spacing-md;
-  background: $bg-secondary;
+  height: 40px;
   border-bottom: 1px solid $border-color;
-  user-select: none;
-  transition: background 0.2s ease;
+  cursor: grab;
+  background-color: $bg-secondary;
+  flex-shrink: 0;
 
-  &:hover {
-    background: darken($bg-secondary, 2%);
+  &:active {
+    cursor: grabbing;
   }
 }
 
