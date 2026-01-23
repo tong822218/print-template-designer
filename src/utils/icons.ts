@@ -393,6 +393,26 @@ export const icons: Record<string, SvgIcon> = {
     viewBox: '0 0 24 24',
     content: '<path d="M4 4h6v6H4V4zm8 0h6v6h-6V4zM4 14h6v6H4v-6zm8 0h2v2h-2v-2zm3 0h2v2h-2v-2z" />',
   },
+  database: {
+    name: 'database',
+    viewBox: '0 0 24 24',
+    content: '<ellipse cx="12" cy="5" rx="9" ry="3" /><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" /><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />',
+  },
+  eye: {
+    name: 'eye',
+    viewBox: '0 0 24 24',
+    content: '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" /><circle cx="12" cy="12" r="3" />',
+  },
+  arrowLeft: {
+    name: 'arrowLeft',
+    viewBox: '0 0 24 24',
+    content: '<line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" />',
+  },
+  arrowRight: {
+    name: 'arrowRight',
+    viewBox: '0 0 24 24',
+    content: '<line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" />',
+  },
 }
 
 /**

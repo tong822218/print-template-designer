@@ -601,7 +601,7 @@ export const useCanvasStore = defineStore('canvas', {
     /**
      * 添加文本元素
      */
-    addTextElement(x: number, y: number) {
+    addTextElement(x: number, y: number, content: string = '双击编辑文本') {
       const textElement: TextElement = {
         id: `text-${Date.now()}`,
         type: ElementType.TEXT,
@@ -610,7 +610,7 @@ export const useCanvasStore = defineStore('canvas', {
         width: 200,
         height: 40,
         rotation: 0,
-        content: '双击编辑文本',
+        content,
         fontSize: 14,
         fontFamily: 'Arial',
         color: '#000000',

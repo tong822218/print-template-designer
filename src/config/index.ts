@@ -71,6 +71,23 @@ export interface PanelConfig {
     /** 初始是否显示 */
     initiallyVisible: boolean
   }
+  /** 数据面板配置 */
+  dataPanel: {
+    /** 默认宽度 */
+    defaultWidth: number
+    /** 默认高度 */
+    defaultHeight: number
+    /** 初始位置 */
+    position: PanelPosition
+    /** 最小宽度 */
+    minWidth: number
+    /** 最小高度 */
+    minHeight: number
+    /** 初始是否折叠 */
+    initiallyCollapsed: boolean
+    /** 初始是否显示 */
+    initiallyVisible: boolean
+  }
 }
 
 /**
@@ -193,6 +210,15 @@ export const defaultConfig: DesignerConfig = {
       defaultHeight: 400,
       position: { right: 100, top: 750 },
       minWidth: 250,
+      minHeight: 300,
+      initiallyCollapsed: false,
+      initiallyVisible: false,
+    },
+    dataPanel: {
+      defaultWidth: 280,
+      defaultHeight: 400,
+      position: { left: 100, top: 650 },
+      minWidth: 200,
       minHeight: 300,
       initiallyCollapsed: false,
       initiallyVisible: false,

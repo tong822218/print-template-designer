@@ -5,6 +5,7 @@
  */
 import { computed, ref, nextTick } from 'vue'
 import type { TextElement } from '@/types'
+import { useDataSourceStore } from '@/stores/dataSource'
 
 interface Props {
   element: TextElement
@@ -25,6 +26,7 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 const emit = defineEmits<Emits>()
+const dataSourceStore = useDataSourceStore()
 
 // 是否在编辑模式
 const isEditing = ref(false)
@@ -32,6 +34,23 @@ const isEditing = ref(false)
 const editContent = ref('')
 // 输入框引用
 const inputRef = ref<HTMLInputElement>()
+
+/**
+ * 显示文本（处理变量替换）
+ */
+const displayText = computed(() => {
+  let text = props.element.content
+  
+  if (dataSourceStore.isPreviewMode) {
+    // 替换 {{ key }} 为真实数据
+    text = text.replace(/\{\{\s*(\w+)\s*\}\}/g, (match, key) => {
+      const value = dataSourceStore.currentRow[key]
+      return value !== undefined ? String(value) : match
+    })
+  }
+  
+  return text
+})
 
 /**
  * 元素样式
@@ -176,7 +195,7 @@ const handleRotateStart = (event: MouseEvent) => {
 
     <!-- 显示模式 -->
     <div v-else class="text-content" :style="textContainerStyle">
-      {{ element.content }}
+      {{ displayText }}
     </div>
 
     <!-- 选中时的控制 -->

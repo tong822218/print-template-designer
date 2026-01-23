@@ -6,6 +6,7 @@
 import { ref, computed } from 'vue'
 import TopToolbar from '@/components/toolbar/TopToolbar.vue'
 import ElementPanel from '@/components/toolbar/ElementPanel.vue'
+import DataPanel from '@/components/toolbar/DataPanel.vue'
 import CanvasPanel from '@/components/designer/CanvasPanel.vue'
 import PropertiesPanel from '@/components/properties/PropertiesPanel.vue'
 import LayerPanel from '@/components/properties/LayerPanel.vue'
@@ -15,6 +16,7 @@ import LayerPanel from '@/components/properties/LayerPanel.vue'
  * 用于 TopToolbar 控制面板的显示/隐藏
  */
 const elementPanelRef = ref<InstanceType<typeof ElementPanel>>()
+const dataPanelRef = ref<InstanceType<typeof DataPanel>>()
 const propertiesPanelRef = ref<InstanceType<typeof PropertiesPanel>>()
 const layerPanelRef = ref<InstanceType<typeof LayerPanel>>()
 
@@ -25,6 +27,9 @@ const layerPanelRef = ref<InstanceType<typeof LayerPanel>>()
 const panelRefs = {
   get elementPanel() {
     return elementPanelRef.value
+  },
+  get dataPanel() {
+    return dataPanelRef.value
   },
   get propertiesPanel() {
     return propertiesPanelRef.value
@@ -46,6 +51,7 @@ const panelRefs = {
     <div class="designer-main">
       <!-- 浮动面板（元素库、属性、图层） -->
       <ElementPanel ref="elementPanelRef" />
+      <DataPanel ref="dataPanelRef" />
       <PropertiesPanel ref="propertiesPanelRef" />
       <LayerPanel ref="layerPanelRef" />
 

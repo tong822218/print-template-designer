@@ -57,6 +57,11 @@ export function useConfig() {
   const layerPanelConfig = computed(() => config.value.panels.layerPanel)
 
   /**
+   * 获取数据面板配置
+   */
+  const dataPanelConfig = computed(() => config.value.panels.dataPanel)
+
+  /**
    * 获取标尺配置
    */
   const rulerConfig = computed(() => config.value.ruler)
@@ -89,6 +94,7 @@ export function useConfig() {
     elementPanelConfig,
     propertiesPanelConfig,
     layerPanelConfig,
+    dataPanelConfig,
     rulerConfig,
     canvasConfig,
     interactionConfig,

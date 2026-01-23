@@ -8,6 +8,7 @@ import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import { useCanvasStore } from '@/stores/canvas'
 import { useAppStore } from '@/stores/app'
+import { useDataSourceStore } from '@/stores/dataSource'
 import { exportAsImage, exportAsPDF } from '@/utils/export'
 import KeyboardShortcuts from '@/components/help/KeyboardShortcuts.vue'
 import ZoomControl from './ZoomControl.vue'
@@ -33,6 +34,11 @@ interface PanelRefs {
     closePanel: () => void
     getVisibility: () => boolean
   }
+  dataPanel?: {
+    showPanel: () => void
+    closePanel: () => void
+    getVisibility: () => boolean
+  }
 }
 
 // 定义 props
@@ -43,6 +49,7 @@ const props = defineProps<{
 const router = useRouter()
 const canvasStore = useCanvasStore()
 const appStore = useAppStore()
+const dataSourceStore = useDataSourceStore()
 
 // 快捷键帮助对话框引用
 const shortcutsRef = ref<InstanceType<typeof KeyboardShortcuts>>()
@@ -54,6 +61,7 @@ const panelVisibility = computed(() => ({
   elementPanel: props.panelRefs?.elementPanel?.getVisibility() ?? true,
   propertiesPanel: props.panelRefs?.propertiesPanel?.getVisibility() ?? true,
   layerPanel: props.panelRefs?.layerPanel?.getVisibility() ?? true,
+  dataPanel: props.panelRefs?.dataPanel?.getVisibility() ?? true,
 }))
 
 /**
@@ -73,7 +81,7 @@ const handleShowHelp = () => {
 /**
  * 切换面板显示/隐藏
  */
-const togglePanel = (panelName: 'elementPanel' | 'propertiesPanel' | 'layerPanel') => {
+const togglePanel = (panelName: 'elementPanel' | 'propertiesPanel' | 'layerPanel' | 'dataPanel') => {
   // 获取当前面板的实际可见性
   const currentVisibility = props.panelRefs?.[panelName]?.getVisibility() ?? true
   const shouldShow = !currentVisibility
@@ -358,6 +366,24 @@ const setTextVerticalAlign = (align: 'top' | 'middle' | 'bottom') => {
       </div>
 
       <div class="toolbar-right">
+        <!-- 数据预览控制 -->
+        <div class="preview-controls" v-if="dataSourceStore.isPreviewMode">
+          <button class="icon-only-btn" @click="dataSourceStore.prevRow" title="上一条数据">
+             <SvgIcon name="arrowLeft" :size="16" />
+          </button>
+          <span class="data-index">{{ dataSourceStore.currentDataIndex + 1 }} / {{ dataSourceStore.mockData.length }}</span>
+          <button class="icon-only-btn" @click="dataSourceStore.nextRow" title="下一条数据">
+             <SvgIcon name="arrowRight" :size="16" />
+          </button>
+        </div>
+
+        <button class="toolbar-btn" :class="{ active: dataSourceStore.isPreviewMode }" @click="dataSourceStore.togglePreviewMode">
+          <SvgIcon name="eye" :size="16" />
+          <span>{{ dataSourceStore.isPreviewMode ? '退出预览' : '数据预览' }}</span>
+        </button>
+
+        <div class="toolbar-divider" />
+
         <button class="toolbar-btn" @click="handleSave">
           <SvgIcon name="save" :size="16" />
           <span>保存</span>
@@ -489,6 +515,15 @@ const setTextVerticalAlign = (align: 'top' | 'middle' | 'bottom') => {
             @click="togglePanel('elementPanel')"
           >
             <SvgIcon name="element" :size="18" />
+          </button>
+
+          <button
+            class="panel-toggle-btn"
+            :class="{ active: panelVisibility.dataPanel }"
+            title="数据源"
+            @click="togglePanel('dataPanel')"
+          >
+            <SvgIcon name="database" :size="18" />
           </button>
 
           <button
@@ -702,6 +737,26 @@ const setTextVerticalAlign = (align: 'top' | 'middle' | 'bottom') => {
   display: flex;
   align-items: center;
   gap: $spacing-sm;
+}
+
+.preview-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background-color: rgba($primary-color, 0.05);
+  padding: 4px;
+  border-radius: $border-radius-md;
+  border: 1px solid rgba($primary-color, 0.1);
+  margin-right: 8px;
+}
+
+.data-index {
+  font-size: 13px;
+  font-family: monospace;
+  color: $primary-color;
+  font-weight: 600;
+  min-width: 40px;
+  text-align: center;
 }
 
 .toolbar-title {

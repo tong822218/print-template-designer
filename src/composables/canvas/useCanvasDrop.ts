@@ -62,6 +62,10 @@ export function useCanvasDrop(canvasRef: Ref<HTMLElement | undefined>) {
     event.preventDefault()
 
     const elementType = event.dataTransfer?.getData('elementType')
+    const elementContent = event.dataTransfer?.getData('text/plain')
+    
+    console.log('Drop:', { elementType, elementContent })
+
     if (!elementType || !canvasRef.value) return
 
     // 计算放置位置（相对于画布）
@@ -72,10 +76,10 @@ export function useCanvasDrop(canvasRef: Ref<HTMLElement | undefined>) {
     // 根据元素类型创建对应元素
     switch (elementType) {
       case ElementType.TEXT:
-        canvasStore.addTextElement(x, y)
+        canvasStore.addTextElement(x, y, elementContent || undefined)
         break
       case ElementType.IMAGE:
-        canvasStore.addImageElement(x, y, '')
+        canvasStore.addImageElement(x, y, elementContent || '')
         break
       case ElementType.TABLE:
         canvasStore.addTableElement(x, y)
