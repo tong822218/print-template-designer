@@ -81,15 +81,15 @@ defineExpose({
 <template>
   <DraggablePanel
     ref="draggablePanelRef"
-    title="数据源"
-    :default-width="dataPanelConfig.defaultWidth"
-    :default-height="dataPanelConfig.defaultHeight"
-    :position="dataPanelConfig.position"
-    :min-width="dataPanelConfig.minWidth"
-    :min-height="dataPanelConfig.minHeight"
-    :initially-collapsed="dataPanelConfig.initiallyCollapsed"
-    :initially-visible="dataPanelConfig.initiallyVisible"
-  >
+    :title="dataPanelConfig.title"
+    :default-width="260"
+    :default-height="400"
+    :position="{ right: 20, top: 80 }"
+    :min-width="200"
+    :min-height="200"
+    :initially-collapsed="false"
+    :initially-visible="dataPanelConfig.visible"
+    :style="dataPanelConfig.style">
     <template #icon>
       <svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
         <ellipse cx="12" cy="5" rx="9" ry="3" stroke-width="2" />

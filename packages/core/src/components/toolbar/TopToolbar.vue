@@ -5,15 +5,18 @@
  * 分为两行：第一行主要操作，第二行面板切换和工具
  */
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
-import { useRouter } from 'vue-router'
 import { useCanvasStore } from '@core/stores/canvas'
 import { useAppStore } from '@core/stores/app'
 import { useDataSourceStore } from '@core/stores/dataSource'
+import { useConfig } from '@core/composables/useConfig'
 import { exportAsImage, exportAsPDF } from '@core/utils/export'
 import KeyboardShortcuts from '@core/components/help/KeyboardShortcuts.vue'
 import ZoomControl from './ZoomControl.vue'
 import SvgIcon from '@core/components/common/SvgIcon.vue'
 import type { CanvasState, TextElement } from '@core/types'
+
+// 获取配置
+const { toolbarConfig } = useConfig()
 
 /**
  * 面板引用类型
@@ -46,7 +49,12 @@ const props = defineProps<{
   panelRefs?: PanelRefs
 }>()
 
-const router = useRouter()
+// 定义事件
+const emit = defineEmits<{
+  (e: 'preview'): void
+  (e: 'templates'): void
+}>()
+
 const canvasStore = useCanvasStore()
 const appStore = useAppStore()
 const dataSourceStore = useDataSourceStore()
@@ -256,12 +264,12 @@ const handleExport = async () => {
 
 // 预览
 const handlePreview = () => {
-  router.push('/preview')
+  emit('preview')
 }
 
 // 模板管理
 const handleTemplates = () => {
-  router.push('/templates')
+  emit('templates')
 }
 
 // 应用画布大小
@@ -352,7 +360,7 @@ const setTextVerticalAlign = (align: 'top' | 'middle' | 'bottom') => {
     <div class="toolbar-row toolbar-primary">
       <!-- 左侧：标题 -->
       <div class="toolbar-left">
-        <h1 class="toolbar-title">打印模板设计器</h1>
+        <h1 class="toolbar-title">模板设计器</h1>
         <!-- 画布信息（可点击调整） -->
         <div class="canvas-info">
           <div class="info-badge" @click="showAdjustSizeDialog" title="点击调整画布大小">
@@ -377,36 +385,56 @@ const setTextVerticalAlign = (align: 'top' | 'middle' | 'bottom') => {
           </button>
         </div>
 
-        <button class="toolbar-btn" :class="{ active: dataSourceStore.isPreviewMode }" @click="dataSourceStore.togglePreviewMode">
+        <button 
+          v-if="toolbarConfig.buttons.includes('preview')"
+          class="toolbar-btn" 
+          :class="{ active: dataSourceStore.isPreviewMode }" 
+          @click="dataSourceStore.togglePreviewMode"
+        >
           <SvgIcon name="eye" :size="16" />
           <span>{{ dataSourceStore.isPreviewMode ? '退出预览' : '数据预览' }}</span>
         </button>
 
-        <div class="toolbar-divider" />
+        <div class="toolbar-divider" v-if="toolbarConfig.buttons.includes('preview')" />
 
-        <button class="toolbar-btn" @click="handleSave">
+        <button v-if="toolbarConfig.buttons.includes('save')" class="toolbar-btn" @click="handleSave">
           <SvgIcon name="save" :size="16" />
           <span>保存</span>
         </button>
 
-        <button class="toolbar-btn" @click="handleLoad">
+        <button v-if="toolbarConfig.buttons.includes('load')" class="toolbar-btn" @click="handleLoad">
           <SvgIcon name="load" :size="16" />
           <span>加载</span>
         </button>
 
-        <button class="toolbar-btn" @click="handlePreview">
+        <button v-if="toolbarConfig.buttons.includes('preview')" class="toolbar-btn" @click="handlePreview">
           <SvgIcon name="preview" :size="16" />
           <span>预览</span>
         </button>
-        <button class="toolbar-btn" @click="showExportOptions">
+        <button v-if="toolbarConfig.buttons.includes('export')" class="toolbar-btn" @click="showExportOptions">
           <SvgIcon name="export" :size="16" />
           <span>导出</span>
         </button>
 
-        <button class="toolbar-btn" @click="handleTemplates">
+        <button v-if="toolbarConfig.buttons.includes('templates')" class="toolbar-btn" @click="handleTemplates">
           <SvgIcon name="template" :size="16" />
           <span>模板管理</span>
         </button>
+
+        <!-- 自定义按钮 -->
+        <template v-for="btn in toolbarConfig.customButtons" :key="btn.id">
+          <div v-if="btn.type === 'separator'" class="toolbar-divider" />
+          <button 
+            v-else
+            class="toolbar-btn" 
+            @click="btn.action?.()"
+            :disabled="typeof btn.disabled === 'function' ? btn.disabled() : btn.disabled"
+          >
+            <component :is="btn.icon" v-if="typeof btn.icon === 'object'" />
+            <SvgIcon v-else-if="typeof btn.icon === 'string'" :name="btn.icon" :size="16" />
+            <span v-if="btn.title">{{ btn.title }}</span>
+          </button>
+        </template>
       </div>
     </div>
 

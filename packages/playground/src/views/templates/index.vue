@@ -5,8 +5,7 @@
  */
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { useTemplatesStore, type TemplateMetadata } from '@core/stores/templates'
-import SvgIcon from '@core/components/common/SvgIcon.vue'
+import { useTemplatesStore, type TemplateMetadata, SvgIcon } from '@print-designer/core'
 
 const router = useRouter()
 const templatesStore = useTemplatesStore()
@@ -222,8 +221,7 @@ onMounted(async () => {
 
     <!-- 模板列表 -->
     <div class="templates-content">
-      <div v-if="isLoading"
-class="loading-state">
+      <div v-if="isLoading" class="loading-state">
         <p>加载中...</p>
       </div>
 
@@ -233,8 +231,7 @@ class="loading-state">
         <p class="empty-hint">保存当前设计为模板，或导入已有模板</p>
       </div>
 
-      <div v-else
-class="templates-grid">
+      <div v-else class="templates-grid">
         <div v-for="template in templates" :key="template.id" class="template-card">
           <!-- 模板预览（占位符） -->
           <div class="template-preview">
@@ -243,8 +240,7 @@ class="templates-grid">
 
           <!-- 模板信息 -->
           <div class="template-info">
-            <div class="template-name"
-:title="template.name">
+            <div class="template-name" :title="template.name">
               {{ template.name }}
             </div>
             <div class="template-date">创建于 {{ formatDate(template.createdAt) }}</div>
@@ -275,13 +271,11 @@ class="templates-grid">
 
     <!-- 保存对话框 -->
     <Teleport to="body">
-      <div v-if="showSaveDialog"
-class="dialog-overlay" @click.self="showSaveDialog = false">
+      <div v-if="showSaveDialog" class="dialog-overlay" @click.self="showSaveDialog = false">
         <div class="dialog-content">
           <div class="dialog-header">
             <h2>保存为模板</h2>
-            <button
-class="close-btn" @click="showSaveDialog = false">×</button>
+            <button class="close-btn" @click="showSaveDialog = false">×</button>
           </div>
           <div class="dialog-body">
             <div class="form-group">
@@ -296,10 +290,8 @@ class="close-btn" @click="showSaveDialog = false">×</button>
             </div>
           </div>
           <div class="dialog-footer">
-            <button
-class="dialog-btn" @click="showSaveDialog = false">取消</button>
-            <button
-class="dialog-btn primary" @click="saveTemplate">保存</button>
+            <button class="dialog-btn" @click="showSaveDialog = false">取消</button>
+            <button class="dialog-btn primary" @click="saveTemplate">保存</button>
           </div>
         </div>
       </div>
@@ -307,13 +299,11 @@ class="dialog-btn primary" @click="saveTemplate">保存</button>
 
     <!-- 重命名对话框 -->
     <Teleport to="body">
-      <div v-if="showRenameDialog"
-class="dialog-overlay" @click.self="showRenameDialog = false">
+      <div v-if="showRenameDialog" class="dialog-overlay" @click.self="showRenameDialog = false">
         <div class="dialog-content">
           <div class="dialog-header">
             <h2>重命名模板</h2>
-            <button
-class="close-btn" @click="showRenameDialog = false">×</button>
+            <button class="close-btn" @click="showRenameDialog = false">×</button>
           </div>
           <div class="dialog-body">
             <div class="form-group">
@@ -328,10 +318,8 @@ class="close-btn" @click="showRenameDialog = false">×</button>
             </div>
           </div>
           <div class="dialog-footer">
-            <button
-class="dialog-btn" @click="showRenameDialog = false">取消</button>
-            <button
-class="dialog-btn primary" @click="renameTemplate">确定</button>
+            <button class="dialog-btn" @click="showRenameDialog = false">取消</button>
+            <button class="dialog-btn primary" @click="renameTemplate">确定</button>
           </div>
         </div>
       </div>
@@ -339,23 +327,19 @@ class="dialog-btn primary" @click="renameTemplate">确定</button>
 
     <!-- 删除确认对话框 -->
     <Teleport to="body">
-      <div v-if="showDeleteDialog"
-class="dialog-overlay" @click.self="showDeleteDialog = false">
+      <div v-if="showDeleteDialog" class="dialog-overlay" @click.self="showDeleteDialog = false">
         <div class="dialog-content">
           <div class="dialog-header">
             <h2>确认删除</h2>
-            <button
-class="close-btn" @click="showDeleteDialog = false">×</button>
+            <button class="close-btn" @click="showDeleteDialog = false">×</button>
           </div>
           <div class="dialog-body">
             <p>确定要删除模板「{{ selectedTemplate?.name }}」吗？</p>
             <p class="text-warning">此操作不可恢复。</p>
           </div>
           <div class="dialog-footer">
-            <button
-class="dialog-btn" @click="showDeleteDialog = false">取消</button>
-            <button
-class="dialog-btn danger" @click="deleteTemplate">删除</button>
+            <button class="dialog-btn" @click="showDeleteDialog = false">取消</button>
+            <button class="dialog-btn danger" @click="deleteTemplate">删除</button>
           </div>
         </div>
       </div>

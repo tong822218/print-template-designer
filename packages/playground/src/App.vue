@@ -2,11 +2,37 @@
 import { ref, onMounted } from 'vue'
 import { Designer } from '@print-designer/core'
 import { fetchTemplateFields, fetchPreviewData } from '@/api/mock'
-import type { DataField } from '@print-designer/core'
+import type { DataField, DesignerConfig } from '@print-designer/core'
 
 const fields = ref<DataField[]>([])
 const dataset = ref<Record<string, any>[]>([])
 const loading = ref(true)
+
+// 辅助类型
+type DeepPartial<T> = {
+  [P in keyof T]?: T[P] extends object ? DeepPartial<T[P]> : T[P]
+}
+
+// 自定义配置
+const config = ref<DeepPartial<DesignerConfig>>({
+  elementPanel: {
+    title: '工具箱',
+    layout: 'grid',
+    gridColumns: 3, // 测试 3 列布局
+  },
+  toolbar: {
+    buttons: ['save', 'preview', 'clear', 'my-custom-btn'],
+    customButtons: [
+      {
+        id: 'my-custom-btn',
+        type: 'button',
+        title: '自定义按钮',
+        icon: 'star',
+        action: () => alert('点击了自定义按钮！')
+      }
+    ]
+  }
+})
 
 onMounted(async () => {
   try {
@@ -31,10 +57,11 @@ onMounted(async () => {
     <div v-if="loading" class="loading-state">
       加载数据中...
     </div>
-    <Designer 
+    <router-view 
       v-else
       :fields="fields" 
-      :data="dataset" 
+      :data="dataset"
+      :config="config"
     />
   </div>
 </template>

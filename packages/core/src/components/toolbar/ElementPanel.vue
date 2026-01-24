@@ -1,30 +1,39 @@
 <script setup lang="ts">
-/**
- * 元素面板组件
- * 显示可拖拽到画布的元素列表
- */
-import { ref, h } from 'vue'
+import { ref, h, computed, type CSSProperties } from 'vue'
 import { ElementType } from '@core/types'
+import type { ElementItem } from '@core/types/config'
 import DraggablePanel from '@core/components/designer/DraggablePanel.vue'
 import { useConfig } from '@core/composables/useConfig'
 
 // 获取配置
 const { elementPanelConfig } = useConfig()
 
+// 动态样式
+const listStyle = computed<CSSProperties>(() => {
+  if (elementPanelConfig.value.layout === 'list') {
+    return {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '8px'
+    }
+  }
+  return {
+    display: 'grid',
+    gridTemplateColumns: `repeat(${elementPanelConfig.value.gridColumns}, 1fr)`,
+    gap: '8px'
+  }
+})
+
+const itemStyle = computed<CSSProperties>(() => {
+  return {
+    height: `${elementPanelConfig.value.itemHeight}px`
+  }
+})
+
 /**
  * 内部 DraggablePanel 引用
  */
 const draggablePanelRef = ref<InstanceType<typeof DraggablePanel>>()
-
-/**
- * 元素项定义
- */
-interface ElementItem {
-  type: ElementType
-  label: string
-  icon: any // VNode
-  description: string
-}
 
 // 图标组件
 const TextIcon = () =>
@@ -156,62 +165,65 @@ const QrCodeIcon = () =>
     ]
   )
 
-// 可用的元素列表
-const elements = ref<ElementItem[]>([
+// 默认元素列表
+const defaultElements: ElementItem[] = [
   {
     type: ElementType.TEXT,
-    label: '文本',
+    title: '文本',
     icon: TextIcon,
     description: '添加文本内容，支持字体、颜色、大小等样式设置',
   },
   {
     type: ElementType.IMAGE,
-    label: '图片',
+    title: '图片',
     icon: ImageIcon,
     description: '添加图片，支持本地上传和网络图片',
   },
   {
     type: ElementType.TABLE,
-    label: '表格',
+    title: '表格',
     icon: TableIcon,
     description: '添加表格，支持行列自定义',
   },
   {
     type: ElementType.RECTANGLE,
-    label: '矩形',
+    title: '矩形',
     icon: RectangleIcon,
     description: '添加矩形形状',
   },
   {
     type: ElementType.CIRCLE,
-    label: '圆形',
+    title: '圆形',
     icon: CircleIcon,
     description: '添加圆形形状',
   },
   {
     type: ElementType.LINE,
-    label: '直线',
+    title: '直线',
     icon: LineIcon,
     description: '添加直线，支持拖拽端点调整',
   },
   {
     type: ElementType.BARCODE,
-    label: '条形码',
+    title: '条形码',
     icon: BarcodeIcon,
     description: '添加条形码，支持多种格式',
   },
   {
     type: ElementType.QR_CODE,
-    label: '二维码',
+    title: '二维码',
     icon: QrCodeIcon,
     description: '添加二维码，支持自定义内容',
   },
-])
+]
+
+// 可用的元素列表：优先使用配置中的 items，否则使用默认列表
+const elements = computed(() => elementPanelConfig.value.items || defaultElements)
 
 /**
  * 开始拖拽元素
  */
-const handleDragStart = (event: DragEvent, type: ElementType) => {
+const handleDragStart = (event: DragEvent, type: string) => {
   if (event.dataTransfer) {
     event.dataTransfer.setData('elementType', type)
     event.dataTransfer.effectAllowed = 'copy'
@@ -231,14 +243,15 @@ defineExpose({
 <template>
   <DraggablePanel
     ref="draggablePanelRef"
-    title="元素库"
-    :default-width="elementPanelConfig.defaultWidth"
-    :default-height="elementPanelConfig.defaultHeight"
-    :position="elementPanelConfig.position"
-    :min-width="elementPanelConfig.minWidth"
-    :min-height="elementPanelConfig.minHeight"
-    :initially-collapsed="elementPanelConfig.initiallyCollapsed"
-    :initially-visible="elementPanelConfig.initiallyVisible"
+    :title="elementPanelConfig.title"
+    :default-width="260"
+    :default-height="600"
+    :position="{ left: 20, top: 80 }"
+    :min-width="200"
+    :min-height="300"
+    :initially-collapsed="false"
+    :initially-visible="elementPanelConfig.visible"
+    :style="elementPanelConfig.style"
   >
     <template #icon>
       <svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
@@ -247,11 +260,12 @@ defineExpose({
       </svg>
     </template>
 
-    <div class="element-list">
+    <div class="element-list" :style="listStyle">
       <div
         v-for="element in elements"
         :key="element.type"
         class="element-item"
+        :style="itemStyle"
         draggable="true"
         @dragstart="handleDragStart($event, element.type)"
       >
@@ -260,7 +274,7 @@ defineExpose({
         </div>
         <div class="element-info">
           <div class="element-label">
-            {{ element.label }}
+            {{ element.title }}
           </div>
         </div>
       </div>
@@ -270,9 +284,7 @@ defineExpose({
 
 <style scoped lang="scss">
 .element-list {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: $spacing-sm;
+  // 样式由 computed listStyle 控制
 }
 
 .element-item {
@@ -286,7 +298,7 @@ defineExpose({
   border-radius: $border-radius-md;
   cursor: grab;
   transition: all 0.15s ease;
-  height: 84px;
+  // height 由 computed itemStyle 控制
 
   &:hover {
     border-color: $primary-color;

@@ -5,8 +5,8 @@
  */
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
-import { useCanvasStore } from '@core/stores/canvas'
-import { ElementType } from '@core/types'
+import { useCanvasStore, ElementType } from '@print-designer/core'
+// 手动引入核心组件，注意路径可能需要根据构建配置调整
 import TextElement from '@core/components/designer/elements/TextElement.vue'
 import ImageElement from '@core/components/designer/elements/ImageElement.vue'
 import RectangleElement from '@core/components/designer/elements/RectangleElement.vue'

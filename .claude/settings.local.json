@@ -26,7 +26,8 @@
       "Bash(done)",
       "Bash(ls:*)",
       "Bash(pkill:*)",
-      "Bash(pnpm run dev)"
+      "Bash(pnpm run dev)",
+      "Bash(tree:*)"
     ]
   }
 }

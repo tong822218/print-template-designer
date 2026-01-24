@@ -5,6 +5,8 @@
  */
 import { ref, onMounted, watch } from 'vue'
 import { useDataSourceStore, type DataField } from '@core/stores/dataSource'
+import { useConfig } from '@core/composables/useConfig'
+import type { DesignerConfig } from '@core/types/config'
 import TopToolbar from '@core/components/toolbar/TopToolbar.vue'
 import ElementPanel from '@core/components/toolbar/ElementPanel.vue'
 import DataPanel from '@core/components/toolbar/DataPanel.vue'
@@ -18,14 +20,22 @@ import LayerPanel from '@core/components/properties/LayerPanel.vue'
 interface Props {
   fields?: DataField[]
   data?: Record<string, any>[]
+  config?: DeepPartial<DesignerConfig>
+}
+
+// 辅助类型
+type DeepPartial<T> = {
+  [P in keyof T]?: T[P] extends object ? DeepPartial<T[P]> : T[P]
 }
 
 const props = withDefaults(defineProps<Props>(), {
   fields: () => [],
   data: () => [],
+  config: () => ({}),
 })
 
 const dataSourceStore = useDataSourceStore()
+const { setConfig } = useConfig()
 
 /**
  * 初始化或更新数据
@@ -42,6 +52,16 @@ watch(
   () => props.data,
   (newData) => {
     dataSourceStore.setData(newData)
+  },
+  { immediate: true, deep: true }
+)
+
+watch(
+  () => props.config,
+  (newConfig) => {
+    if (newConfig) {
+      setConfig(newConfig)
+    }
   },
   { immediate: true, deep: true }
 )
@@ -87,13 +107,17 @@ const panelRefs = {
   <div class="designer-container">
     <!-- 顶部工具栏 -->
     <div class="designer-header">
+      <slot name="toolbar-start" />
       <TopToolbar :panel-refs="panelRefs" />
+      <slot name="toolbar-end" />
     </div>
 
     <!-- 主体内容 -->
     <div class="designer-main">
       <!-- 浮动面板（元素库、属性、图层） -->
-      <ElementPanel ref="elementPanelRef" />
+      <slot name="element-panel">
+        <ElementPanel ref="elementPanelRef" />
+      </slot>
       <DataPanel ref="dataPanelRef" />
       <PropertiesPanel ref="propertiesPanelRef" />
       <LayerPanel ref="layerPanelRef" />
