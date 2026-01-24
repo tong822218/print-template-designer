@@ -1,10 +1,41 @@
 <script setup lang="ts">
+import { ref, onMounted } from 'vue'
 import { Designer } from '@print-designer/core'
+import { fetchTemplateFields, fetchPreviewData } from '@/api/mock'
+import type { DataField } from '@print-designer/core'
+
+const fields = ref<DataField[]>([])
+const dataset = ref<Record<string, any>[]>([])
+const loading = ref(true)
+
+onMounted(async () => {
+  try {
+    loading.value = true
+    const [fieldsData, previewData] = await Promise.all([
+      fetchTemplateFields(),
+      fetchPreviewData()
+    ])
+    
+    fields.value = fieldsData
+    dataset.value = previewData
+  } catch (error) {
+    console.error('Failed to load data:', error)
+  } finally {
+    loading.value = false
+  }
+})
 </script>
 
 <template>
   <div class="playground-container">
-    <Designer />
+    <div v-if="loading" class="loading-state">
+      加载数据中...
+    </div>
+    <Designer 
+      v-else
+      :fields="fields" 
+      :data="dataset" 
+    />
   </div>
 </template>
 
@@ -16,5 +47,13 @@ body {
 .playground-container {
   width: 100vw;
   height: 100vh;
+}
+.loading-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  font-size: 16px;
+  color: #666;
 }
 </style>

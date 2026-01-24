@@ -3,13 +3,56 @@
  * 设计器主视图
  * 包含工具栏、画布、属性面板等组件
  */
-import { ref, computed } from 'vue'
+import { ref, onMounted, watch } from 'vue'
+import { useDataSourceStore, type DataField } from '@core/stores/dataSource'
 import TopToolbar from '@core/components/toolbar/TopToolbar.vue'
 import ElementPanel from '@core/components/toolbar/ElementPanel.vue'
 import DataPanel from '@core/components/toolbar/DataPanel.vue'
 import CanvasPanel from '@core/components/designer/CanvasPanel.vue'
 import PropertiesPanel from '@core/components/properties/PropertiesPanel.vue'
 import LayerPanel from '@core/components/properties/LayerPanel.vue'
+
+/**
+ * 外部注入的 Props
+ */
+interface Props {
+  fields?: DataField[]
+  data?: Record<string, any>[]
+}
+
+const props = withDefaults(defineProps<Props>(), {
+  fields: () => [],
+  data: () => [],
+})
+
+const dataSourceStore = useDataSourceStore()
+
+/**
+ * 初始化或更新数据
+ */
+watch(
+  () => props.fields,
+  (newFields) => {
+    dataSourceStore.setFields(newFields)
+  },
+  { immediate: true, deep: true }
+)
+
+watch(
+  () => props.data,
+  (newData) => {
+    dataSourceStore.setData(newData)
+  },
+  { immediate: true, deep: true }
+)
+
+/**
+ * 暴露方法供外部调用
+ */
+defineExpose({
+  setFields: dataSourceStore.setFields,
+  setData: dataSourceStore.setData,
+})
 
 /**
  * 面板引用

@@ -1,6 +1,5 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import { mockFields, mockDataset } from '@core/mock/dataSource'
 
 export interface DataField {
   name: string
@@ -11,10 +10,10 @@ export interface DataField {
 
 export const useDataSourceStore = defineStore('dataSource', () => {
   // 定义的字段列表
-  const fields = ref<DataField[]>(mockFields)
+  const fields = ref<DataField[]>([])
 
   // 模拟数据源（多行数据）
-  const mockData = ref<Record<string, any>[]>(mockDataset)
+  const mockData = ref<Record<string, any>[]>([])
 
   // 当前预览的数据行索引
   const currentDataIndex = ref(0)
@@ -32,6 +31,7 @@ export const useDataSourceStore = defineStore('dataSource', () => {
 
   // 切换下一条数据
   const nextRow = () => {
+    if (mockData.value.length === 0) return
     if (currentDataIndex.value < mockData.value.length - 1) {
       currentDataIndex.value++
     } else {
@@ -41,6 +41,7 @@ export const useDataSourceStore = defineStore('dataSource', () => {
 
   // 切换上一条数据
   const prevRow = () => {
+    if (mockData.value.length === 0) return
     if (currentDataIndex.value > 0) {
       currentDataIndex.value--
     } else {
@@ -59,6 +60,17 @@ export const useDataSourceStore = defineStore('dataSource', () => {
     }
   }
 
+  // 设置字段列表
+  const setFields = (newFields: DataField[]) => {
+    fields.value = newFields
+  }
+
+  // 设置数据源
+  const setData = (newData: Record<string, any>[]) => {
+    mockData.value = newData
+    currentDataIndex.value = 0
+  }
+
   return {
     fields,
     mockData,
@@ -68,6 +80,8 @@ export const useDataSourceStore = defineStore('dataSource', () => {
     togglePreviewMode,
     nextRow,
     prevRow,
-    addField
+    addField,
+    setFields,
+    setData
   }
 })
