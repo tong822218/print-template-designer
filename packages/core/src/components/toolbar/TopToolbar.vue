@@ -679,6 +679,8 @@ class="btn btn-primary" @click="applyCanvasSize">应用</button>
 </template>
 
 <style scoped lang="scss">
+@use 'sass:color';
+
 .top-toolbar {
   width: 100%;
   display: flex;
@@ -1233,7 +1235,7 @@ class="btn btn-primary" @click="applyCanvasSize">应用</button>
     color: #ffffff;
 
     &:hover {
-      background-color: darken($primary-color, 10%);
+      background-color: color.adjust($primary-color, $lightness: -10%);
       box-shadow: 0 2px 8px rgba($primary-color, 0.3);
     }
 

@@ -348,6 +348,8 @@ onMounted(async () => {
 </template>
 
 <style scoped lang="scss">
+@use 'sass:color';
+
 .templates-container {
   display: flex;
   flex-direction: column;
@@ -405,8 +407,8 @@ onMounted(async () => {
     color: white;
 
     &:hover {
-      background-color: darken($primary-color, 10%);
-      border-color: darken($primary-color, 10%);
+      background-color: color.adjust($primary-color, $lightness: -10%);
+      border-color: color.adjust($primary-color, $lightness: -10%);
       color: white;
     }
   }
@@ -536,7 +538,7 @@ onMounted(async () => {
     color: white;
 
     &:hover {
-      background-color: darken($primary-color, 10%);
+      background-color: color.adjust($primary-color, $lightness: -10%);
     }
   }
 
@@ -673,7 +675,7 @@ onMounted(async () => {
     color: white;
 
     &:hover {
-      background-color: darken($primary-color, 10%);
+      background-color: color.adjust($primary-color, $lightness: -10%);
     }
   }
 

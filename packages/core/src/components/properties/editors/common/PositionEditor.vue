@@ -69,6 +69,8 @@ type="number" class="property-input small" :value="element.rotation || 0" @input
 </template>
 
 <style scoped lang="scss">
+@use 'sass:color';
+
 .property-group {
   margin-bottom: $spacing-lg;
 
@@ -151,7 +153,7 @@ type="number" class="property-input small" :value="element.rotation || 0" @input
   transition: all 0.15s ease;
 
   &:hover {
-    background: darken($border-color, 10%);
+    background: color.adjust($border-color, $lightness: -10%);
   }
 
   &::-webkit-slider-thumb {
