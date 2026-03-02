@@ -13,12 +13,7 @@ import jsPDF from 'jspdf'
  * @param format - 图片格式 (png, jpeg)
  * @param quality - 图片质量 (0-1, 仅对 jpeg 有效)
  */
-export async function exportAsImage(
-  canvasElement: HTMLElement,
-  filename = 'template',
-  format: 'png' | 'jpeg' = 'png',
-  quality = 0.95
-): Promise<void> {
+export async function exportAsImage(canvasElement: HTMLElement, filename = 'template', format: 'png' | 'jpeg' = 'png', quality = 0.95): Promise<void> {
   try {
     let dataUrl: string
 
@@ -67,11 +62,7 @@ export async function exportAsImage(
  * @param filename - 文件名
  * @param paperSize - 纸张尺寸 (默认 A4)
  */
-export async function exportAsPDF(
-  canvasElement: HTMLElement,
-  filename = 'template',
-  paperSize = 'a4'
-): Promise<void> {
+export async function exportAsPDF(canvasElement: HTMLElement, filename = 'template', paperSize = 'a4'): Promise<void> {
   try {
     // 先导出为高质量图片
     const dataUrl = await domtoimage.toPng(canvasElement, {
@@ -135,10 +126,7 @@ export async function exportAsPDF(
  * @param selectedElements - 选中的元素列表
  * @param filename - 文件名
  */
-export async function exportSelectedAsImage(
-  selectedElements: HTMLElement[],
-  filename = 'selected-elements'
-): Promise<void> {
+export async function exportSelectedAsImage(selectedElements: HTMLElement[], filename = 'selected-elements'): Promise<void> {
   if (selectedElements.length === 0) {
     throw new Error('没有选中的元素')
   }

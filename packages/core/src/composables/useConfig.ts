@@ -6,46 +6,46 @@ import { ref, computed, type Ref } from 'vue'
 import type { DesignerConfig } from '@core/types/config'
 
 // 默认配置
-const defaultDesignerConfig: DesignerConfig = {
+export const defaultDesignerConfig: DesignerConfig = {
   elementPanel: {
     visible: true,
     title: '组件库',
     layout: 'grid',
     gridColumns: 2,
-    itemHeight: 84
+    itemHeight: 84,
   },
   toolbar: {
     visible: true,
-    buttons: ['preview', 'save', 'load', 'export', 'templates', 'clear', 'undo', 'redo', 'zoom', 'alignment']
+    buttons: ['preview', 'save', 'load', 'export', 'templates', 'clear', 'undo', 'redo', 'zoom', 'alignment'],
   },
   panels: {
     element: { title: '组件库', visible: true },
-    layer: { 
-      title: '图层管理', 
+    layer: {
+      title: '图层管理',
       visible: true,
       defaultWidth: 260,
       defaultHeight: 400,
       minWidth: 200,
       minHeight: 200,
-      position: { left: 20, bottom: 20 }
+      position: { left: 20, bottom: 20 },
     },
-    properties: { 
-      title: '属性设置', 
+    properties: {
+      title: '属性设置',
       visible: true,
       defaultWidth: 300,
       defaultHeight: 600,
       minWidth: 250,
       minHeight: 300,
-      position: { right: 20, top: 500 }
+      position: { right: 20, top: 500 },
     },
-    data: { title: '数据源', visible: true }
+    data: { title: '数据源', visible: true },
   },
   ruler: {
     visible: true,
     thickness: 20,
     minorStep: 10,
-    majorStep: 100
-  }
+    majorStep: 100,
+  },
 }
 
 /**
@@ -123,7 +123,7 @@ export function useConfig() {
     dataPanelConfig,
     propertiesPanelConfig,
     layerPanelConfig,
-    rulerConfig
+    rulerConfig,
   }
 }
 
@@ -139,10 +139,7 @@ type DeepPartial<T> = {
  * @param source 源对象
  * @returns 合并后的对象
  */
-function deepMerge<T extends Record<string, any>>(
-  target: T,
-  source: DeepPartial<T>
-): T {
+function deepMerge<T extends Record<string, any>>(target: T, source: DeepPartial<T>): T {
   const result = { ...target } as any
 
   for (const key in source) {
@@ -150,14 +147,7 @@ function deepMerge<T extends Record<string, any>>(
       const sourceValue = source[key]
       const targetValue = result[key]
 
-      if (
-        sourceValue !== null &&
-        typeof sourceValue === 'object' &&
-        !Array.isArray(sourceValue) &&
-        targetValue !== null &&
-        typeof targetValue === 'object' &&
-        !Array.isArray(targetValue)
-      ) {
+      if (sourceValue !== null && typeof sourceValue === 'object' && !Array.isArray(sourceValue) && targetValue !== null && typeof targetValue === 'object' && !Array.isArray(targetValue)) {
         // 递归合并嵌套对象
         result[key] = deepMerge(targetValue, sourceValue)
       } else if (sourceValue !== undefined) {

@@ -36,18 +36,24 @@ const handleResetZoom = () => {
 <template>
   <div class="zoom-controls">
     <!-- 缩小按钮 -->
-    <button class="zoom-btn" @click="handleZoomOut" title="缩小 (Ctrl+-)">
-      <SvgIcon name="minusFill" :size="16" />
+    <button class="zoom-btn"
+@click="handleZoomOut" title="缩小 (Ctrl+-)">
+      <SvgIcon name="minusFill"
+:size="16" />
     </button>
 
     <!-- 当前缩放显示（可单击重置） -->
-    <div class="zoom-display" @click="handleResetZoom" title="单击重置为100%">
-      {{ zoom }}%
-    </div>
+    <div class="zoom-display"
+@click="handleResetZoom" title="单击重置为100%"
+>
+{{ zoom }}%
+</div>
 
     <!-- 放大按钮 -->
-    <button class="zoom-btn" @click="handleZoomIn" title="放大 (Ctrl++)">
-      <SvgIcon name="plusFill" :size="16" />
+    <button class="zoom-btn"
+@click="handleZoomIn" title="放大 (Ctrl++)">
+      <SvgIcon name="plusFill"
+:size="16" />
     </button>
   </div>
 </template>

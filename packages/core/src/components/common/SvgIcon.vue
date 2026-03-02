@@ -49,7 +49,8 @@ const svgContent = computed(() => {
 </script>
 
 <template>
-  <span v-if="exists" class="svg-icon" :style="{ width: `${size}px`, height: `${size}px` }">
+  <span v-if="exists"
+class="svg-icon" :style="{ width: `${size}px`, height: `${size}px` }">
     <svg
       :viewBox="icon!.viewBox || '0 0 24 24'"
       :fill="isFillIcon ? color : stroke ? 'none' : color"
@@ -58,10 +59,11 @@ const svgContent = computed(() => {
       :width="size"
       :height="size"
     >
-      <g v-html="svgContent"></g>
+      <g v-html="svgContent" />
     </svg>
   </span>
-  <span v-else class="svg-icon svg-icon--missing">?</span>
+  <span v-else
+class="svg-icon svg-icon--missing">?</span>
 </template>
 
 <style scoped>

@@ -127,16 +127,8 @@ const handleItemClick = (action: string) => {
 
 <template>
   <Teleport to="body">
-    <div
-      v-if="visible"
-      class="context-menu-overlay"
-      @click="emit('close')"
-    >
-      <div
-        class="context-menu"
-        :style="menuStyle"
-        @click.stop
-      >
+    <div v-if="visible" class="context-menu-overlay" @click="emit('close')">
+      <div class="context-menu" :style="menuStyle" @click.stop>
         <div
           v-for="(item, index) in menuItems"
           :key="index"
@@ -149,11 +141,13 @@ const handleItemClick = (action: string) => {
           @click="!item.disabled && item.type !== 'divider' && item.action && handleItemClick(item.action)"
         >
           <template v-if="item.type !== 'divider'">
-            <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg class="menu-icon"
+viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path :d="item.icon" />
             </svg>
             <span class="menu-label">{{ item.label }}</span>
-            <span v-if="item.shortcut" class="menu-shortcut">{{ item.shortcut }}</span>
+            <span v-if="item.shortcut"
+class="menu-shortcut">{{ item.shortcut }}</span>
           </template>
         </div>
       </div>

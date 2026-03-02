@@ -28,7 +28,7 @@ const service: AxiosInstance = axios.create({
  * 请求拦截器
  */
 service.interceptors.request.use(
-  (config) => {
+  config => {
     // 在这里可以添加 token 等认证信息
     // const token = localStorage.getItem('token')
     // if (token) {
@@ -36,7 +36,7 @@ service.interceptors.request.use(
     // }
     return config
   },
-  (error) => {
+  error => {
     console.error('Request error:', error)
     return Promise.reject(error)
   }
@@ -57,7 +57,7 @@ service.interceptors.response.use(
       return Promise.reject(new Error(message || 'Error'))
     }
   },
-  (error) => {
+  error => {
     console.error('Response error:', error)
     return Promise.reject(error)
   }

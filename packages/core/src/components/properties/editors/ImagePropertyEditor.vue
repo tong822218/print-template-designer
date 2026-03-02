@@ -34,22 +34,15 @@ const imageFitOptions = [
     <div class="group-title">图片属性</div>
     <div class="property-row">
       <label class="property-label">图片URL</label>
-      <input
-        type="text"
-        class="property-input"
-        :value="element.src"
-        placeholder="输入图片 URL"
-        @input="updateProp('src', ($event.target as HTMLInputElement).value)"
-      />
+      <input type="text"
+class="property-input" :value="element.src" placeholder="输入图片 URL" @input="updateProp('src', ($event.target as HTMLInputElement).value)"
+/>
     </div>
     <div class="property-row">
       <label class="property-label">适配方式</label>
-      <select
-        class="property-select"
-        :value="element.fit"
-        @change="updateProp('fit', ($event.target as HTMLSelectElement).value)"
-      >
-        <option v-for="fit in imageFitOptions" :key="fit.value" :value="fit.value">
+      <select class="property-select" :value="element.fit" @change="updateProp('fit', ($event.target as HTMLSelectElement).value)">
+        <option v-for="fit in imageFitOptions"
+:key="fit.value" :value="fit.value">
           {{ fit.label }}
         </option>
       </select>

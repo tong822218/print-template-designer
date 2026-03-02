@@ -117,9 +117,7 @@ const currentPosition = ref(calculateInitialPosition())
 /**
  * 当前使用的定位方式（left 或 right）
  */
-const positioningMode = ref<'left' | 'right'>(
-  props.position.left !== undefined ? 'left' : 'right'
-)
+const positioningMode = ref<'left' | 'right'>(props.position.left !== undefined ? 'left' : 'right')
 
 /**
  * 拖拽状态
@@ -160,7 +158,7 @@ const currentSize = ref({
  */
 watch(
   () => props.position,
-  (newPosition) => {
+  newPosition => {
     // 只在非拖拽状态下更新位置
     if (!dragState.value.isDragging) {
       currentPosition.value = calculateInitialPosition()
@@ -237,31 +235,31 @@ const handleMouseMove = (event: MouseEvent) => {
     }
   } else if (resizeState.value.isResizing) {
     event.preventDefault()
-    
+
     const deltaX = event.clientX - resizeState.value.startX
     const deltaY = event.clientY - resizeState.value.startY
     const direction = resizeState.value.direction
-    
+
     let newWidth = resizeState.value.startWidth
     let newHeight = resizeState.value.startHeight
     let newX = resizeState.value.startLeft
-    
+
     // 处理宽度
     if (direction.includes('e')) {
       newWidth = Math.max(props.minWidth, resizeState.value.startWidth + deltaX)
     } else if (direction.includes('w')) {
       const maxDelta = resizeState.value.startWidth - props.minWidth
       const actualDelta = Math.min(deltaX, maxDelta)
-      
+
       newWidth = resizeState.value.startWidth - actualDelta
       newX = resizeState.value.startLeft + actualDelta
     }
-    
+
     // 处理高度
     if (direction.includes('s')) {
       newHeight = Math.max(props.minHeight, resizeState.value.startHeight + deltaY)
     }
-    
+
     currentSize.value = { width: newWidth, height: newHeight }
     if (newX !== resizeState.value.startLeft) {
       currentPosition.value = { x: newX, y: currentPosition.value.y }
@@ -300,7 +298,7 @@ const handleMouseUp = () => {
 const handleResizeStart = (e: MouseEvent, direction: 'e' | 's' | 'se' | 'w' | 'sw') => {
   e.stopPropagation()
   e.preventDefault()
-  
+
   resizeState.value = {
     isResizing: true,
     startX: e.clientX,
@@ -311,7 +309,7 @@ const handleResizeStart = (e: MouseEvent, direction: 'e' | 's' | 'se' | 'w' | 's
     startTop: currentPosition.value.y,
     direction,
   }
-  
+
   document.body.style.userSelect = 'none'
   if (direction === 'e' || direction === 'w') document.body.style.cursor = 'ew-resize'
   else if (direction === 's') document.body.style.cursor = 'ns-resize'
@@ -355,21 +353,21 @@ const headerStyle = computed(() => ({
 /**
  * 监听折叠状态变化
  */
-watch(isCollapsed, (newVal) => {
+watch(isCollapsed, newVal => {
   emit('collapseChange', newVal)
 })
 
 /**
  * 监听可见性变化
  */
-watch(isVisible, (newVal) => {
+watch(isVisible, newVal => {
   emit('visibleChange', newVal)
 })
 
 /**
  * 监听位置变化
  */
-watch(currentPosition, (newVal) => {
+watch(currentPosition, newVal => {
   emit('positionChange', newVal)
 })
 
@@ -411,20 +409,18 @@ onBeforeUnmount(() => {
     :class="{
       collapsed: isCollapsed,
       dragging: dragState.isDragging,
-      resizing: resizeState.isResizing
+      resizing: resizeState.isResizing,
     }"
     :style="panelStyle"
   >
     <!-- 标题栏 -->
-    <div
-      class="panel-header"
-      :style="headerStyle"
-      @mousedown="handleMouseDown"
-    >
+    <div class="panel-header" :style="headerStyle" @mousedown="handleMouseDown">
       <div class="header-left">
         <slot name="icon">
-          <svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-            <rect x="3" y="3" width="18" height="18" rx="2" stroke-width="2"/>
+          <svg class="header-icon"
+viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <rect x="3"
+y="3" width="18" height="18" rx="2" stroke-width="2" />
           </svg>
         </slot>
         <span class="header-title">{{ title }}</span>
@@ -432,54 +428,43 @@ onBeforeUnmount(() => {
 
       <div class="header-right">
         <!-- 关闭按钮 -->
-        <button
-          class="header-button"
-          title="关闭"
-          @click.stop="closePanel"
-        >
-          <svg
-            class="close-icon"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-          >
-            <line x1="18" y1="6" x2="6" y2="18" stroke-width="2"/>
-            <line x1="6" y1="6" x2="18" y2="18" stroke-width="2"/>
+        <button class="header-button" title="关闭" @click.stop="closePanel">
+          <svg class="close-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <line x1="18"
+y1="6" x2="6" y2="18" stroke-width="2" />
+            <line x1="6"
+y1="6" x2="18" y2="18" stroke-width="2" />
           </svg>
         </button>
 
         <!-- 折叠按钮 -->
-        <button
-          v-if="collapsible"
-          class="header-button"
-          :title="isCollapsed ? '展开' : '折叠'"
-          @click.stop="toggleCollapse"
-        >
-          <svg
-            class="collapse-icon"
-            :class="{ collapsed: isCollapsed }"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-          >
-            <polyline points="6 9 12 15 18 9" stroke-width="2"/>
+        <button v-if="collapsible" class="header-button" :title="isCollapsed ? '展开' : '折叠'" @click.stop="toggleCollapse">
+          <svg class="collapse-icon" :class="{ collapsed: isCollapsed }" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <polyline points="6 9 12 15 18 9"
+stroke-width="2" />
           </svg>
         </button>
       </div>
     </div>
 
     <!-- 面板内容 -->
-    <div v-show="!isCollapsed" class="panel-content">
+    <div v-show="!isCollapsed"
+class="panel-content">
       <slot />
     </div>
 
     <!-- 调整大小控制点 -->
     <template v-if="!isCollapsed && resizable">
-      <div class="resize-handle handle-e" @mousedown="handleResizeStart($event, 'e')"></div>
-      <div class="resize-handle handle-s" @mousedown="handleResizeStart($event, 's')"></div>
-      <div class="resize-handle handle-se" @mousedown="handleResizeStart($event, 'se')"></div>
-      <div class="resize-handle handle-w" @mousedown="handleResizeStart($event, 'w')"></div>
-      <div class="resize-handle handle-sw" @mousedown="handleResizeStart($event, 'sw')"></div>
+      <div
+class="resize-handle handle-e" @mousedown="handleResizeStart($event, 'e')" />
+      <div
+class="resize-handle handle-s" @mousedown="handleResizeStart($event, 's')" />
+      <div
+class="resize-handle handle-se" @mousedown="handleResizeStart($event, 'se')" />
+      <div
+class="resize-handle handle-w" @mousedown="handleResizeStart($event, 'w')" />
+      <div
+class="resize-handle handle-sw" @mousedown="handleResizeStart($event, 'sw')" />
     </template>
   </div>
 </template>
@@ -496,7 +481,9 @@ onBeforeUnmount(() => {
   flex-direction: column;
   overflow: hidden;
   user-select: none;
-  transition: height 0.3s ease, opacity 0.2s ease;
+  transition:
+    height 0.3s ease,
+    opacity 0.2s ease;
 
   &.dragging {
     box-shadow: $shadow-xl;
@@ -546,7 +533,7 @@ onBeforeUnmount(() => {
   height: 12px;
   cursor: nwse-resize;
   z-index: 11;
-  
+
   /* 添加一个小三角形指示器 */
   &::after {
     content: '';

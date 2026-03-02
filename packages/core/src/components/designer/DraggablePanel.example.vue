@@ -29,20 +29,15 @@ const layersCollapsed = ref(false)
 <template>
   <div class="example-container">
     <!-- 示例 1: 元素库面板 -->
-    <DraggablePanel
-      title="元素库"
-      :default-x="10"
-      :default-y="10"
-      :default-width="260"
-      :default-height="500"
-      :initially-collapsed="false"
-      @collapse-change="handleElementLibraryCollapse"
-    >
+    <DraggablePanel title="元素库" :default-x="10" :default-y="10" :default-width="260" :default-height="500" :initially-collapsed="false" @collapse-change="handleElementLibraryCollapse">
       <!-- 自定义图标插槽 -->
       <template #icon>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-          <path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6z" stroke-width="2"/>
-          <path d="M12 8v8M8 12h8" stroke-width="2"/>
+        <svg viewBox="0 0 24 24"
+fill="none" stroke="currentColor">
+          <path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6z"
+stroke-width="2" />
+          <path d="M12 8v8M8 12h8"
+stroke-width="2" />
         </svg>
       </template>
 
@@ -69,56 +64,52 @@ const layersCollapsed = ref(false)
     </DraggablePanel>
 
     <!-- 示例 2: 属性面板（右侧，使用自定义位置） -->
-    <DraggablePanel
-      title="属性面板"
-      :default-x="propertiesPanelPosition.x"
-      :default-y="propertiesPanelPosition.y"
-      :default-width="280"
-      :default-height="600"
-      @position-change="handlePropertiesPositionChange"
-    >
+    <DraggablePanel title="属性面板" :default-x="propertiesPanelPosition.x" :default-y="propertiesPanelPosition.y" :default-width="280" :default-height="600" @position-change="handlePropertiesPositionChange">
       <template #icon>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-          <circle cx="12" cy="12" r="3" stroke-width="2"/>
-          <path d="M12 1v6m0 6v6M1 12h6m6 0h6" stroke-width="2"/>
+        <svg viewBox="0 0 24 24"
+fill="none" stroke="currentColor">
+          <circle cx="12"
+cy="12" r="3" stroke-width="2" />
+          <path d="M12 1v6m0 6v6M1 12h6m6 0h6"
+stroke-width="2" />
         </svg>
       </template>
 
       <div class="properties-content">
         <div class="property-group">
           <label>宽度</label>
-          <input type="number" value="100" />
+          <input
+type="number" value="100" />
         </div>
         <div class="property-group">
           <label>高度</label>
-          <input type="number" value="100" />
+          <input
+type="number" value="100" />
         </div>
         <div class="property-group">
           <label>X 坐标</label>
-          <input type="number" value="10" />
+          <input
+type="number" value="10" />
         </div>
         <div class="property-group">
           <label>Y 坐标</label>
-          <input type="number" value="10" />
+          <input
+type="number" value="10" />
         </div>
       </div>
     </DraggablePanel>
 
     <!-- 示例 3: 图层面板 -->
-    <DraggablePanel
-      title="图层"
-      :default-x="10"
-      :default-y="530"
-      :default-width="260"
-      :default-height="300"
-      :initially-collapsed="false"
-      @collapse-change="(val) => layersCollapsed = val"
-    >
+    <DraggablePanel title="图层" :default-x="10" :default-y="530" :default-width="260" :default-height="300" :initially-collapsed="false" @collapse-change="val => (layersCollapsed = val)">
       <template #icon>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-          <polygon points="12 2 2 7 12 12 22 7 12 2" stroke-width="2"/>
-          <polyline points="2 17 12 22 22 17" stroke-width="2"/>
-          <polyline points="2 12 12 17 22 12" stroke-width="2"/>
+        <svg viewBox="0 0 24 24"
+fill="none" stroke="currentColor">
+          <polygon points="12 2 2 7 12 12 22 7 12 2"
+stroke-width="2" />
+          <polyline points="2 17 12 22 22 17"
+stroke-width="2" />
+          <polyline points="2 12 12 17 22 12"
+stroke-width="2" />
         </svg>
       </template>
 
@@ -130,15 +121,7 @@ const layersCollapsed = ref(false)
     </DraggablePanel>
 
     <!-- 示例 4: 不可拖拽、不可折叠的面板 -->
-    <DraggablePanel
-      title="信息面板"
-      :default-x="300"
-      :default-y="10"
-      :default-width="300"
-      :default-height="150"
-      :draggable="false"
-      :collapsible="false"
-    >
+    <DraggablePanel title="信息面板" :default-x="300" :default-y="10" :default-width="300" :default-height="150" :draggable="false" :collapsible="false">
       <div class="info-content">
         <p>这是一个不可拖拽、不可折叠的面板示例。</p>
         <p>适用于固定位置的信息展示。</p>

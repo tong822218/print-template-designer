@@ -208,15 +208,7 @@ export interface QrCodeElement extends DesignerElement {
 /**
  * 元素联合类型
  */
-export type Element =
-  | TextElement
-  | ImageElement
-  | TableElement
-  | RectangleElement
-  | CircleElement
-  | LineElement
-  | BarcodeElement
-  | QrCodeElement
+export type Element = TextElement | ImageElement | TableElement | RectangleElement | CircleElement | LineElement | BarcodeElement | QrCodeElement
 
 /**
  * 设计器画布状态

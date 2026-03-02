@@ -67,8 +67,9 @@ const moveLayerUp = (index: number) => {
   const currentZIndex = currentElement.zIndex || 0
   const aboveZIndex = aboveElement.zIndex || 0
 
-  canvasStore.updateElement(currentElement.id, { zIndex: aboveZIndex })
-  canvasStore.updateElement(aboveElement.id, { zIndex: currentZIndex })
+  canvasStore.saveToHistory()
+  canvasStore.updateElementWithoutHistory(currentElement.id, { zIndex: aboveZIndex })
+  canvasStore.updateElementWithoutHistory(aboveElement.id, { zIndex: currentZIndex })
 }
 
 /**
@@ -84,8 +85,9 @@ const moveLayerDown = (index: number) => {
   const currentZIndex = currentElement.zIndex || 0
   const belowZIndex = belowElement.zIndex || 0
 
-  canvasStore.updateElement(currentElement.id, { zIndex: belowZIndex })
-  canvasStore.updateElement(belowElement.id, { zIndex: currentZIndex })
+  canvasStore.saveToHistory()
+  canvasStore.updateElementWithoutHistory(currentElement.id, { zIndex: belowZIndex })
+  canvasStore.updateElementWithoutHistory(belowElement.id, { zIndex: currentZIndex })
 }
 
 /**
@@ -163,7 +165,8 @@ defineExpose({
     :initially-visible="layerPanelConfig.initiallyVisible"
   >
     <template #icon>
-      <SvgIcon name="layers" :size="18" class="header-icon" />
+      <SvgIcon name="layers"
+:size="18" class="header-icon" />
     </template>
 
     <template #default>
@@ -172,16 +175,11 @@ defineExpose({
       </div>
 
       <div class="layer-list">
-        <div
-          v-for="(element, index) in elements"
-          :key="element.id"
-          class="layer-item"
-          :class="{ 'is-selected': selectedElementIds.includes(element.id) }"
-          @click="selectElement(element.id, $event)"
-        >
+        <div v-for="(element, index) in elements" :key="element.id" class="layer-item" :class="{ 'is-selected': selectedElementIds.includes(element.id) }" @click="selectElement(element.id, $event)">
           <!-- 元素图标 -->
           <div class="layer-icon">
-            <SvgIcon :name="getElementIcon(element.type)" :size="16" />
+            <SvgIcon :name="getElementIcon(element.type)"
+:size="16" />
           </div>
 
           <!-- 元素名称 -->
@@ -190,52 +188,39 @@ defineExpose({
           </div>
 
           <!-- 操作按钮 -->
-          <div class="layer-actions" @click.stop>
+          <div class="layer-actions"
+@click.stop>
             <!-- 上移按钮 -->
-            <button
-              class="action-btn"
-              :disabled="!canMoveUp(index)"
-              title="上移图层"
-              @click="moveLayerUp(index)"
-            >
-              <SvgIcon name="chevronUpDouble" :size="14" />
+            <button class="action-btn" :disabled="!canMoveUp(index)" title="上移图层" @click="moveLayerUp(index)">
+              <SvgIcon name="chevronUpDouble"
+:size="14" />
             </button>
 
             <!-- 下移按钮 -->
-            <button
-              class="action-btn"
-              :disabled="!canMoveDown(index)"
-              title="下移图层"
-              @click="moveLayerDown(index)"
-            >
-              <SvgIcon name="chevronDownDouble" :size="14" />
+            <button class="action-btn" :disabled="!canMoveDown(index)" title="下移图层" @click="moveLayerDown(index)">
+              <SvgIcon name="chevronDownDouble"
+:size="14" />
             </button>
 
             <!-- 可见性切换 -->
-            <button
-              class="action-btn"
-              :class="{ 'is-active': element.visible !== false }"
-              title="显示/隐藏"
-              @click="toggleVisibility(element.id, element.visible !== false)"
-            >
-              <SvgIcon :name="element.visible !== false ? 'visible' : 'invisible'" :size="14" />
+            <button class="action-btn" :class="{ 'is-active': element.visible !== false }" title="显示/隐藏" @click="toggleVisibility(element.id, element.visible !== false)">
+              <SvgIcon :name="element.visible !== false ? 'visible' : 'invisible'"
+:size="14" />
             </button>
 
             <!-- 锁定切换 -->
-            <button
-              class="action-btn"
-              :class="{ 'is-active': element.locked }"
-              title="锁定/解锁"
-              @click="toggleLock(element.id, element.locked || false)"
-            >
-              <SvgIcon :name="element.locked ? 'locked' : 'unlocked'" :size="14" />
+            <button class="action-btn" :class="{ 'is-active': element.locked }" title="锁定/解锁" @click="toggleLock(element.id, element.locked || false)">
+              <SvgIcon :name="element.locked ? 'locked' : 'unlocked'"
+:size="14" />
             </button>
           </div>
         </div>
 
         <!-- 空状态 -->
-        <div v-if="elements.length === 0" class="empty-state">
-          <SvgIcon name="layers" :size="48" />
+        <div v-if="elements.length === 0"
+class="empty-state">
+          <SvgIcon name="layers"
+:size="48" />
           <p>暂无图层</p>
           <p class="empty-hint">从左侧拖拽元素到画布</p>
         </div>

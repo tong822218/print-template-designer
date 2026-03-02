@@ -138,14 +138,8 @@ export function useCanvasResize() {
    *
    * @param data 列宽调整起始数据
    */
-  const startColumnResize = (data: {
-    elementId: string
-    columnIndex: number
-    startX: number
-  }) => {
-    const element = canvasStore.canvas.elements.find(
-      el => el.id === data.elementId
-    ) as import('@core/types').TableElement
+  const startColumnResize = (data: { elementId: string; columnIndex: number; startX: number }) => {
+    const element = canvasStore.canvas.elements.find(el => el.id === data.elementId) as import('@core/types').TableElement
 
     if (!element || !element.columnWidths) return
 
@@ -161,14 +155,8 @@ export function useCanvasResize() {
    *
    * @param data 行高调整起始数据
    */
-  const startRowResize = (data: {
-    elementId: string
-    rowIndex: number
-    startY: number
-  }) => {
-    const element = canvasStore.canvas.elements.find(
-      el => el.id === data.elementId
-    ) as import('@core/types').TableElement
+  const startRowResize = (data: { elementId: string; rowIndex: number; startY: number }) => {
+    const element = canvasStore.canvas.elements.find(el => el.id === data.elementId) as import('@core/types').TableElement
 
     if (!element || !element.rowHeights) return
 
@@ -233,12 +221,7 @@ export function useCanvasResize() {
          * 应用轴约束
          * 计算直线在画布边界内的有效范围
          */
-        const applyAxisConstraint = (
-          endCoord: number,
-          dirCoord: number,
-          min: number,
-          max: number
-        ) => {
+        const applyAxisConstraint = (endCoord: number, dirCoord: number, min: number, max: number) => {
           if (dirCoord === 0) {
             if (endCoord < min || endCoord > max) {
               tMin = 1
@@ -315,16 +298,11 @@ export function useCanvasResize() {
     }
 
     const deltaX = (event.clientX - resizingColumn.value.startX) / appStore.zoomScale
-    const element = canvasStore.canvas.elements.find(
-      el => el.id === resizingColumn.value?.elementId
-    ) as import('@core/types').TableElement
+    const element = canvasStore.canvas.elements.find(el => el.id === resizingColumn.value?.elementId) as import('@core/types').TableElement
 
     if (element && resizingColumn.value.initialColumnWidths) {
       const newColumnWidths = [...resizingColumn.value.initialColumnWidths]
-      newColumnWidths[resizingColumn.value.columnIndex] = Math.max(
-        30,
-        resizingColumn.value.initialWidth + deltaX
-      )
+      newColumnWidths[resizingColumn.value.columnIndex] = Math.max(30, resizingColumn.value.initialWidth + deltaX)
 
       canvasStore.updateElementWithoutHistory(resizingColumn.value.elementId, {
         columnWidths: newColumnWidths,
@@ -352,16 +330,11 @@ export function useCanvasResize() {
     }
 
     const deltaY = (event.clientY - resizingRow.value.startY) / appStore.zoomScale
-    const element = canvasStore.canvas.elements.find(
-      el => el.id === resizingRow.value?.elementId
-    ) as import('@core/types').TableElement
+    const element = canvasStore.canvas.elements.find(el => el.id === resizingRow.value?.elementId) as import('@core/types').TableElement
 
     if (element && resizingRow.value.initialRowHeights) {
       const newRowHeights = [...resizingRow.value.initialRowHeights]
-      newRowHeights[resizingRow.value.rowIndex] = Math.max(
-        30,
-        resizingRow.value.initialHeight + deltaY
-      )
+      newRowHeights[resizingRow.value.rowIndex] = Math.max(30, resizingRow.value.initialHeight + deltaY)
 
       canvasStore.updateElementWithoutHistory(resizingRow.value.elementId, {
         rowHeights: newRowHeights,

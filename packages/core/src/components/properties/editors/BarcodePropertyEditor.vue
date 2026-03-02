@@ -36,111 +36,70 @@ const formatOptions = [
     <div class="group-title">条形码属性</div>
     <div class="property-row">
       <label class="property-label">数据</label>
-      <input
-        type="text"
-        class="property-input"
-        :value="element.data"
-        placeholder="输入条形码数据"
-        @input="updateProp('data', ($event.target as HTMLInputElement).value)"
-      />
+      <input type="text"
+class="property-input" :value="element.data" placeholder="输入条形码数据" @input="updateProp('data', ($event.target as HTMLInputElement).value)"
+/>
     </div>
     <div class="property-row">
       <label class="property-label">格式</label>
-      <select
-        class="property-select"
-        :value="element.format"
-        @change="updateProp('format', ($event.target as HTMLSelectElement).value)"
-      >
-        <option v-for="format in formatOptions" :key="format.value" :value="format.value">
+      <select class="property-select" :value="element.format" @change="updateProp('format', ($event.target as HTMLSelectElement).value)">
+        <option v-for="format in formatOptions"
+:key="format.value" :value="format.value">
           {{ format.label }}
         </option>
       </select>
     </div>
     <div class="property-row">
       <label class="property-label">条形宽度</label>
-      <input
-        type="number"
-        class="property-input"
-        :value="element.barWidth"
-        min="1"
-        max="10"
-        @input="updateProp('barWidth', Number(($event.target as HTMLInputElement).value))"
-      />
+      <input type="number"
+class="property-input" :value="element.barWidth" min="1" max="10" @input="updateProp('barWidth', Number(($event.target as HTMLInputElement).value))"
+/>
     </div>
     <div class="property-row">
       <label class="property-label">条形高度</label>
-      <input
-        type="number"
-        class="property-input"
-        :value="element.barHeight"
-        min="10"
-        max="200"
-        @input="updateProp('barHeight', Number(($event.target as HTMLInputElement).value))"
-      />
+      <input type="number"
+class="property-input" :value="element.barHeight" min="10" max="200" @input="updateProp('barHeight', Number(($event.target as HTMLInputElement).value))"
+/>
     </div>
     <div class="property-row">
       <label class="property-label">显示数值</label>
-      <input
-        type="checkbox"
-        :checked="element.displayValue"
-        @change="updateProp('displayValue', ($event.target as HTMLInputElement).checked)"
-      />
+      <input type="checkbox"
+:checked="element.displayValue" @change="updateProp('displayValue', ($event.target as HTMLInputElement).checked)"
+/>
     </div>
     <div class="property-row">
       <label class="property-label">字号</label>
-      <input
-        type="number"
-        class="property-input"
-        :value="element.fontSize || 12"
-        min="8"
-        max="48"
-        @input="updateProp('fontSize', Number(($event.target as HTMLInputElement).value))"
-      />
+      <input type="number"
+class="property-input" :value="element.fontSize || 12" min="8" max="48" @input="updateProp('fontSize', Number(($event.target as HTMLInputElement).value))"
+/>
     </div>
     <div class="property-row">
       <label class="property-label">条形颜色</label>
       <div class="color-picker-wrapper">
-        <input
-          type="color"
-          class="color-picker"
-          :value="element.lineColor || '#000000'"
-          @input="updateProp('lineColor', ($event.target as HTMLInputElement).value)"
-        />
-        <input
-          type="text"
-          class="property-input"
-          :value="element.lineColor || '#000000'"
-          @input="updateProp('lineColor', ($event.target as HTMLInputElement).value)"
-        />
+        <input type="color"
+class="color-picker" :value="element.lineColor || '#000000'" @input="updateProp('lineColor', ($event.target as HTMLInputElement).value)"
+/>
+        <input type="text"
+class="property-input" :value="element.lineColor || '#000000'" @input="updateProp('lineColor', ($event.target as HTMLInputElement).value)"
+/>
       </div>
     </div>
     <div class="property-row">
       <label class="property-label">背景颜色</label>
       <div class="color-picker-wrapper">
-        <input
-          type="color"
-          class="color-picker"
-          :value="element.backgroundColor || '#ffffff'"
-          @input="updateProp('backgroundColor', ($event.target as HTMLInputElement).value)"
-        />
-        <input
-          type="text"
-          class="property-input"
-          :value="element.backgroundColor || '#ffffff'"
-          @input="updateProp('backgroundColor', ($event.target as HTMLInputElement).value)"
-        />
+        <input type="color"
+class="color-picker" :value="element.backgroundColor || '#ffffff'" @input="updateProp('backgroundColor', ($event.target as HTMLInputElement).value)"
+/>
+        <input type="text"
+class="property-input" :value="element.backgroundColor || '#ffffff'" @input="updateProp('backgroundColor', ($event.target as HTMLInputElement).value)"
+/>
       </div>
     </div>
     <div class="property-row">
       <label class="property-label">边距</label>
-      <input
-        type="number"
-        class="property-input"
-        :value="element.margin || 10"
-        min="0"
-        max="50"
-        @input="updateProp('margin', Number(($event.target as HTMLInputElement).value))"
-      />
+      <input type="number"
+class="property-input" :value="element.margin || 10" min="0" max="50" @input="updateProp('margin', Number(($event.target as HTMLInputElement).value))"
+/>
     </div>
   </div>
 </template>

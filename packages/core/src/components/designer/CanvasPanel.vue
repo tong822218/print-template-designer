@@ -42,26 +42,10 @@ const canvasRef = ref<HTMLElement>()
 const coordinates = useCanvasCoordinates(canvasContainerRef)
 
 // 初始化辅助线系统
-const {
-  guides,
-  startGuideDrag,
-  removeGuide,
-  handleRulerClick: handleRulerMouseDown,
-  handleGuideDragMove: updateGuidePosition,
-  endGuideDrag: finishGuideDrag,
-} = useCanvasGuides(coordinates)
+const { guides, startGuideDrag, removeGuide, handleRulerClick: handleRulerMouseDown, handleGuideDragMove: updateGuidePosition, endGuideDrag: finishGuideDrag } = useCanvasGuides(coordinates)
 
 // 初始化拖拽系统
-const {
-  isDragging,
-  isDraggingMultiple,
-  hasClickedElement,
-  smartGuides,
-  startElementDrag: startElementDragBase,
-  startMultiDrag: handleMultiDragStart,
-  handleMove: handleDragMove,
-  endDrag,
-} = useCanvasDrag(guides)
+const { isDragging, isDraggingMultiple, hasClickedElement, smartGuides, startElementDrag: startElementDragBase, startMultiDrag: handleMultiDragStart, handleMove: handleDragMove, endDrag } = useCanvasDrag(guides)
 
 /**
  * 处理元素鼠标按下（开始拖拽或选择）
@@ -86,15 +70,7 @@ const { handleDragEnter, handleDragOver, handleDrop } = useCanvasDrop(canvasRef)
 const selectedElements = computed(() => canvasStore.selectedElements)
 
 // 初始化右键菜单系统
-const {
-  contextMenuVisible,
-  contextMenuX,
-  contextMenuY,
-  contextMenuElement,
-  showContextMenu: handleElementContextMenu,
-  closeContextMenu,
-  menuActions,
-} = useCanvasContextMenu()
+const { contextMenuVisible, contextMenuX, contextMenuY, contextMenuElement, showContextMenu: handleElementContextMenu, closeContextMenu, menuActions } = useCanvasContextMenu()
 
 // 初始化键盘快捷键系统
 const { handleKeydown } = useCanvasShortcuts()
@@ -112,19 +88,13 @@ const {
 } = useCanvasResize()
 
 // 初始化旋转系统
-const {
-  isRotating,
-  startRotate: handleRotateStart,
-  handleRotateMove,
-  endRotate,
-} = useCanvasRotate(canvasRef)
+const { isRotating, startRotate: handleRotateStart, handleRotateMove, endRotate } = useCanvasRotate(canvasRef)
 
 // 框选功能
-const { isSelecting, selectionBoxStyle, startSelection, updateSelection, endSelection } =
-  useSelectionBox(
-    canvasRef,
-    computed(() => appStore.zoomScale)
-  )
+const { isSelecting, selectionBoxStyle, startSelection, updateSelection, endSelection } = useSelectionBox(
+  canvasRef,
+  computed(() => appStore.zoomScale)
+)
 
 // 标尺组件引用
 const rulerRef = ref<InstanceType<typeof Ruler>>()
@@ -142,12 +112,35 @@ const handleScroll = (e: Event) => {
   rulerRef.value?.handleScroll(e)
 }
 
+const handleWindowClick = () => {
+  if (contextMenuVisible.value) {
+    closeContextMenu()
+  }
+}
+
+const handleUpdateCellStyle = (e: Event) => {
+  const customEvent = e as CustomEvent<{
+    elementId: string
+    cells: Array<{ row: number; col: number }>
+    style: Partial<import('@core/types').CellStyle>
+  }>
+  canvasStore.updateCellStyle(customEvent.detail.elementId, customEvent.detail.cells, customEvent.detail.style)
+}
+
 // 初始化
 onMounted(() => {
   const container = canvasContainerRef.value
 
   // 注册滚轮缩放事件监听
   container?.addEventListener('wheel', handleWheel, { passive: false })
+
+  if (typeof window !== 'undefined') {
+    window.addEventListener('mousemove', handleMouseMove)
+    window.addEventListener('mouseup', handleMouseUp)
+    window.addEventListener('keydown', handleKeydown)
+    window.addEventListener('click', handleWindowClick)
+    window.addEventListener('update-cell-style', handleUpdateCellStyle)
+  }
 })
 
 /**
@@ -182,11 +175,7 @@ const handleTableCellSelection = (data: {
 /**
  * 处理表格单元格操作
  */
-const handleTableCellOperation = (data: {
-  type: string
-  elementId: string
-  [key: string]: any
-}) => {
+const handleTableCellOperation = (data: { type: string; elementId: string; [key: string]: any }) => {
   switch (data.type) {
     case 'merge':
       canvasStore.mergeTableCells(data.elementId, data.range)
@@ -343,37 +332,14 @@ const handleCanvasClick = () => {
   closeContextMenu()
 }
 
-// 注册全局事件监听
-if (typeof window !== 'undefined') {
-  window.addEventListener('mousemove', handleMouseMove)
-  window.addEventListener('mouseup', handleMouseUp)
-  window.addEventListener('keydown', handleKeydown)
-  window.addEventListener('click', () => {
-    // 点击其他地方时关闭右键菜单
-    if (contextMenuVisible.value) {
-      closeContextMenu()
-    }
-  })
-  window.addEventListener('update-cell-style', (e: Event) => {
-    const customEvent = e as CustomEvent<{
-      elementId: string
-      cells: Array<{ row: number; col: number }>
-      style: Partial<import('@core/types').CellStyle>
-    }>
-    canvasStore.updateCellStyle(
-      customEvent.detail.elementId,
-      customEvent.detail.cells,
-      customEvent.detail.style
-    )
-  })
-}
-
 // 组件卸载时移除事件监听
 onBeforeUnmount(() => {
   if (typeof window !== 'undefined') {
     window.removeEventListener('mousemove', handleMouseMove)
     window.removeEventListener('mouseup', handleMouseUp)
     window.removeEventListener('keydown', handleKeydown)
+    window.removeEventListener('click', handleWindowClick)
+    window.removeEventListener('update-cell-style', handleUpdateCellStyle)
   }
 
   // 移除滚轮缩放事件监听
@@ -409,34 +375,17 @@ const elementComponentMap: Record<ElementType, any> = {
 /**
  * 所有可见元素按 zIndex 排序（统一排序以正确处理不同类型元素之间的遮挡关系）
  */
-const sortedElements = computed(() =>
-  canvasStore.canvas.elements
-    .filter(el => el.visible !== false)
-    .sort((a, b) => (a.zIndex || 0) - (b.zIndex || 0))
-)
+const sortedElements = computed(() => canvasStore.canvas.elements.filter(el => el.visible !== false).sort((a, b) => (a.zIndex || 0) - (b.zIndex || 0)))
 </script>
 
 <template>
   <div class="canvas-panel-root">
-    <Ruler ref="rulerRef" :panel-ref="canvasContainerRef as any" :on-ruler-click="handleRulerMouseDown" />
+    <Ruler ref="rulerRef"
+:panel-ref="canvasContainerRef as any" :on-ruler-click="handleRulerMouseDown" />
 
-    <div
-      ref="canvasContainerRef"
-      class="canvas-container"
-      :class="{ 'with-ruler': appStore.showRuler }"
-      @scroll="handleScroll"
-    >
+    <div ref="canvasContainerRef" class="canvas-container" :class="{ 'with-ruler': appStore.showRuler }" @scroll="handleScroll">
       <div class="canvas-wrapper">
-        <div
-          ref="canvasRef"
-          class="canvas"
-          :style="canvasStyle"
-          @dragenter="handleDragEnter"
-          @dragover="handleDragOver"
-          @drop="handleDrop"
-          @mousedown="handleCanvasMouseDown"
-          @click="handleCanvasClick"
-        >
+        <div ref="canvasRef" class="canvas" :style="canvasStyle" @dragenter="handleDragEnter" @dragover="handleDragOver" @drop="handleDrop" @mousedown="handleCanvasMouseDown" @click="handleCanvasClick">
           <template v-if="appStore.showRuler">
             <div
               v-for="(x, index) in guides.v"
@@ -464,10 +413,7 @@ const sortedElements = computed(() =>
             v-for="element in sortedElements"
             :key="element.id"
             :element="element as any"
-            :is-selected="
-              canvasStore.canvas.selectedElementIds.includes(element.id) &&
-              selectedElements.length <= 1
-            "
+            :is-selected="canvasStore.canvas.selectedElementIds.includes(element.id) && selectedElements.length <= 1"
             @mousedown="handleElementMouseDown($event, element.id)"
             @contextmenu="handleElementContextMenu($event, element.id)"
             @resize-start="handleResizeStart"
@@ -481,15 +427,11 @@ const sortedElements = computed(() =>
           />
 
           <!-- 框选框 -->
-          <SelectionBox :is-selecting="isSelecting" :style="selectionBoxStyle" />
+          <SelectionBox :is-selecting="isSelecting"
+:style="selectionBoxStyle" />
 
           <!-- 多选包围盒 -->
-          <MultiSelectionBox
-            v-if="selectedElements.length > 1"
-            :elements="selectedElements"
-            :zoom-scale="appStore.zoomScale"
-            @drag-start="handleMultiDragStart"
-          />
+          <MultiSelectionBox v-if="selectedElements.length > 1" :elements="selectedElements" :zoom-scale="appStore.zoomScale" @drag-start="handleMultiDragStart" />
 
           <!-- 智能辅助线 -->
           <SmartGuides :guides="smartGuides" />

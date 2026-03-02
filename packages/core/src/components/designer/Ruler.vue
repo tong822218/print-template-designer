@@ -19,8 +19,7 @@ const { panelRef } = toRefs(props)
 const appStore = useAppStore()
 
 // 初始化标尺系统
-const { horizontalTicks, verticalTicks, initializeRulerPosition, handleScroll, THICKNESS } =
-  useCanvasRuler(panelRef)
+const { horizontalTicks, verticalTicks, initializeRulerPosition, handleScroll, THICKNESS } = useCanvasRuler(panelRef)
 
 /**
  * 初始化标尺位置
@@ -59,45 +58,21 @@ defineExpose({
 </script>
 
 <template>
-  <div
-    v-if="appStore.showRuler"
-    class="ruler-corner"
-    :style="{ width: `${THICKNESS}px`, height: `${THICKNESS}px` }"
-  />
+  <div v-if="appStore.showRuler" class="ruler-corner" :style="{ width: `${THICKNESS}px`, height: `${THICKNESS}px` }" />
 
   <!-- 水平标尺 -->
-  <div
-    v-if="appStore.showRuler"
-    class="ruler ruler-x"
-    :style="{ left: `${THICKNESS}px`, height: `${THICKNESS}px` }"
-    @mousedown.prevent="onRulerClick('x', $event)"
-  >
-    <div
-      v-for="tick in horizontalTicks"
-      :key="`x-${tick.label || ''}-${tick.pos}`"
-      class="ruler-tick"
-      :class="{ major: tick.isMajor }"
-      :style="{ left: `${tick.pos}px` }"
-    >
-      <span v-if="tick.label" class="ruler-label">{{ tick.label }}</span>
+  <div v-if="appStore.showRuler" class="ruler ruler-x" :style="{ left: `${THICKNESS}px`, height: `${THICKNESS}px` }" @mousedown.prevent="onRulerClick('x', $event)">
+    <div v-for="tick in horizontalTicks" :key="`x-${tick.label || ''}-${tick.pos}`" class="ruler-tick" :class="{ major: tick.isMajor }" :style="{ left: `${tick.pos}px` }">
+      <span v-if="tick.label"
+class="ruler-label">{{ tick.label }}</span>
     </div>
   </div>
 
   <!-- 垂直标尺 -->
-  <div
-    v-if="appStore.showRuler"
-    class="ruler ruler-y"
-    :style="{ top: `${THICKNESS}px`, width: `${THICKNESS}px` }"
-    @mousedown.prevent="onRulerClick('y', $event)"
-  >
-    <div
-      v-for="tick in verticalTicks"
-      :key="`y-${tick.label || ''}-${tick.pos}`"
-      class="ruler-tick"
-      :class="{ major: tick.isMajor }"
-      :style="{ top: `${tick.pos}px` }"
-    >
-      <span v-if="tick.label" class="ruler-label">{{ tick.label }}</span>
+  <div v-if="appStore.showRuler" class="ruler ruler-y" :style="{ top: `${THICKNESS}px`, width: `${THICKNESS}px` }" @mousedown.prevent="onRulerClick('y', $event)">
+    <div v-for="tick in verticalTicks" :key="`y-${tick.label || ''}-${tick.pos}`" class="ruler-tick" :class="{ major: tick.isMajor }" :style="{ top: `${tick.pos}px` }">
+      <span v-if="tick.label"
+class="ruler-label">{{ tick.label }}</span>
     </div>
   </div>
 </template>

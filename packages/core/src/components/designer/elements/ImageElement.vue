@@ -13,10 +13,7 @@ interface Props {
 
 interface Emits {
   (e: 'update:element', element: ImageElement): void
-  (
-    e: 'resize-start',
-    data: { elementId: string; direction: string; startX: number; startY: number }
-  ): void
+  (e: 'resize-start', data: { elementId: string; direction: string; startX: number; startY: number }): void
   (e: 'rotate-start', data: { elementId: string; startX: number; startY: number }): void
 }
 
@@ -138,73 +135,48 @@ const handleRotateStart = (event: MouseEvent) => {
 </script>
 
 <template>
-  <div
-    class="image-element"
-    :class="{ 'is-selected': isSelected }"
-    :style="elementStyle"
-    @mousedown="handleElementMouseDown"
-    @mouseup="handleElementMouseUp"
-  >
+  <div class="image-element" :class="{ 'is-selected': isSelected }" :style="elementStyle" @mousedown="handleElementMouseDown" @mouseup="handleElementMouseUp">
     <!-- 图片 -->
-    <img v-if="element.src" :src="element.src" :style="imageStyle" alt="" />
+    <img
+v-if="element.src" :src="element.src" :style="imageStyle" alt="" />
 
     <!-- 占位符（没有图片时） -->
-    <div v-else class="image-placeholder">
+    <div v-else
+class="image-placeholder">
       <div class="placeholder-icon">🖼️</div>
       <div class="placeholder-text">点击上传图片</div>
     </div>
 
     <!-- 上传按钮（选中时显示） -->
-    <input
-      ref="fileInputRef"
-      type="file"
-      accept="image/*"
-      style="display: none"
-      @change="handleFileChange"
-    />
+    <input ref="fileInputRef"
+type="file" accept="image/*" style="display: none" @change="handleFileChange"
+/>
 
     <!-- 选中时的控制 -->
-    <div v-if="isSelected" class="selection-controls">
+    <div v-if="isSelected"
+class="selection-controls">
       <!-- 边框 -->
       <div class="selection-border" />
 
       <!-- 调整大小的控制点 -->
-      <div class="resize-handle top-left" @mousedown.stop="handleResizeStart($event, 'top-left')" />
-      <div
-        class="resize-handle top-center"
-        @mousedown.stop="handleResizeStart($event, 'top-center')"
-      />
-      <div
-        class="resize-handle top-right"
-        @mousedown.stop="handleResizeStart($event, 'top-right')"
-      />
-      <div
-        class="resize-handle middle-left"
-        @mousedown.stop="handleResizeStart($event, 'middle-left')"
-      />
-      <div
-        class="resize-handle middle-right"
-        @mousedown.stop="handleResizeStart($event, 'middle-right')"
-      />
-      <div
-        class="resize-handle bottom-left"
-        @mousedown.stop="handleResizeStart($event, 'bottom-left')"
-      />
-      <div
-        class="resize-handle bottom-center"
-        @mousedown.stop="handleResizeStart($event, 'bottom-center')"
-      />
-      <div
-        class="resize-handle bottom-right"
-        @mousedown.stop="handleResizeStart($event, 'bottom-right')"
-      />
+      <div class="resize-handle top-left"
+@mousedown.stop="handleResizeStart($event, 'top-left')" />
+      <div class="resize-handle top-center" @mousedown.stop="handleResizeStart($event, 'top-center')" />
+      <div class="resize-handle top-right" @mousedown.stop="handleResizeStart($event, 'top-right')" />
+      <div class="resize-handle middle-left" @mousedown.stop="handleResizeStart($event, 'middle-left')" />
+      <div class="resize-handle middle-right" @mousedown.stop="handleResizeStart($event, 'middle-right')" />
+      <div class="resize-handle bottom-left" @mousedown.stop="handleResizeStart($event, 'bottom-left')" />
+      <div class="resize-handle bottom-center" @mousedown.stop="handleResizeStart($event, 'bottom-center')" />
+      <div class="resize-handle bottom-right" @mousedown.stop="handleResizeStart($event, 'bottom-right')" />
 
       <!-- 旋转控制点 -->
-      <div class="rotate-handle" @mousedown.stop="handleRotateStart($event)" />
+      <div class="rotate-handle"
+@mousedown.stop="handleRotateStart($event)" />
       <div class="rotate-line" />
 
       <!-- 上传按钮 -->
-      <div class="upload-button" @mousedown.stop @click.stop="triggerFileSelect">更换图片</div>
+      <div
+class="upload-button" @mousedown.stop @click.stop="triggerFileSelect">更换图片</div>
     </div>
   </div>
 </template>

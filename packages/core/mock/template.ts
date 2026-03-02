@@ -66,9 +66,7 @@ export default [
 
       // 关键词搜索
       if (keyword) {
-        filteredTemplates = templates.filter(
-          (t: any) => t.name.includes(keyword) || t.description?.includes(keyword)
-        )
+        filteredTemplates = templates.filter((t: any) => t.name.includes(keyword) || t.description?.includes(keyword))
       }
 
       const total = filteredTemplates.length

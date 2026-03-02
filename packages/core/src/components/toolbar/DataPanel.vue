@@ -49,7 +49,7 @@ const handleDragStart = (event: DragEvent, field: DataField) => {
     // 根据字段类型决定创建什么元素
     let elementType = ElementType.TEXT
     let content = `{{${field.name}}}`
-    
+
     if (field.type === 'image') {
       elementType = ElementType.IMAGE
       // 对于图片，我们可能需要一个占位符或者默认值，这里暂传 content
@@ -89,23 +89,22 @@ defineExpose({
     :min-height="200"
     :initially-collapsed="false"
     :initially-visible="dataPanelConfig.visible"
-    :style="dataPanelConfig.style">
+    :style="dataPanelConfig.style"
+  >
     <template #icon>
-      <svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-        <ellipse cx="12" cy="5" rx="9" ry="3" stroke-width="2" />
-        <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" stroke-width="2" />
-        <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" stroke-width="2" />
+      <svg class="header-icon"
+viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <ellipse cx="12"
+cy="5" rx="9" ry="3" stroke-width="2" />
+        <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"
+stroke-width="2" />
+        <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"
+stroke-width="2" />
       </svg>
     </template>
 
     <div class="field-list">
-      <div
-        v-for="field in dataSourceStore.fields"
-        :key="field.name"
-        class="field-item"
-        draggable="true"
-        @dragstart="handleDragStart($event, field)"
-      >
+      <div v-for="field in dataSourceStore.fields" :key="field.name" class="field-item" draggable="true" @dragstart="handleDragStart($event, field)">
         <div class="field-icon">
           <FieldIcon />
         </div>

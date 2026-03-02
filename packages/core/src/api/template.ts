@@ -2,13 +2,7 @@
  * 模板管理 API
  */
 import { http } from '@core/utils/request'
-import type {
-  Template,
-  TemplateListQuery,
-  TemplateListResponse,
-  SaveTemplateRequest,
-  UpdateTemplateRequest,
-} from '@core/types/api'
+import type { Template, TemplateListQuery, TemplateListResponse, SaveTemplateRequest, UpdateTemplateRequest } from '@core/types/api'
 
 /**
  * 获取模板列表

@@ -34,28 +34,19 @@ const strokeStyleOptions = [
     <div class="property-row">
       <label class="property-label">线条颜色</label>
       <div class="color-picker-wrapper">
-        <input
-          type="color"
-          class="color-picker"
-          :value="element.strokeColor"
-          @input="updateProp('strokeColor', ($event.target as HTMLInputElement).value)"
-        />
-        <input
-          type="text"
-          class="property-input"
-          :value="element.strokeColor"
-          @input="updateProp('strokeColor', ($event.target as HTMLInputElement).value)"
-        />
+        <input type="color"
+class="color-picker" :value="element.strokeColor" @input="updateProp('strokeColor', ($event.target as HTMLInputElement).value)"
+/>
+        <input type="text"
+class="property-input" :value="element.strokeColor" @input="updateProp('strokeColor', ($event.target as HTMLInputElement).value)"
+/>
       </div>
     </div>
     <div class="property-row">
       <label class="property-label">线条样式</label>
-      <select
-        class="property-select"
-        :value="element.strokeStyle"
-        @change="updateProp('strokeStyle', ($event.target as HTMLSelectElement).value)"
-      >
-        <option v-for="style in strokeStyleOptions" :key="style.value" :value="style.value">
+      <select class="property-select" :value="element.strokeStyle" @change="updateProp('strokeStyle', ($event.target as HTMLSelectElement).value)">
+        <option v-for="style in strokeStyleOptions"
+:key="style.value" :value="style.value">
           {{ style.label }}
         </option>
       </select>

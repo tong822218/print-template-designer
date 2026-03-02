@@ -48,13 +48,7 @@ defineProps<Props>()
   top: 0;
   bottom: 0;
   width: 1px;
-  background: linear-gradient(
-    to bottom,
-    transparent 0%,
-    #f59e0b 10%,
-    #f59e0b 90%,
-    transparent 100%
-  );
+  background: linear-gradient(to bottom, transparent 0%, #f59e0b 10%, #f59e0b 90%, transparent 100%);
 }
 
 // 水平辅助线
@@ -62,12 +56,6 @@ defineProps<Props>()
   left: 0;
   right: 0;
   height: 1px;
-  background: linear-gradient(
-    to right,
-    transparent 0%,
-    #f59e0b 10%,
-    #f59e0b 90%,
-    transparent 100%
-  );
+  background: linear-gradient(to right, transparent 0%, #f59e0b 10%, #f59e0b 90%, transparent 100%);
 }
 </style>

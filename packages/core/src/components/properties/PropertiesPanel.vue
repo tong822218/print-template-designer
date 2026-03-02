@@ -140,40 +140,34 @@ defineExpose({
     :initially-visible="propertiesPanelConfig.initiallyVisible"
   >
     <template #icon>
-      <svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-        <circle cx="12" cy="12" r="3" stroke-width="2" />
-        <path d="M12 1v6m0 6v6M1 12h6m6 0h6" stroke-width="2" />
+      <svg class="header-icon"
+viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <circle cx="12"
+cy="12" r="3" stroke-width="2" />
+        <path d="M12 1v6m0 6v6M1 12h6m6 0h6"
+stroke-width="2" />
       </svg>
     </template>
 
-    <div v-if="!selectedElement" class="panel-empty">
-      <svg
-        width="48"
-        height="48"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.5"
-      >
-        <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-        <circle cx="8.5" cy="8.5" r="1.5" />
+    <div v-if="!selectedElement"
+class="panel-empty">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="3"
+y="3" width="18" height="18" rx="2" ry="2" />
+        <circle cx="8.5"
+cy="8.5" r="1.5" />
         <polyline points="21 15 16 10 5 21" />
       </svg>
       <p v-if="isMultiSelection">
-        已选中 {{ canvasStore.canvas.selectedElementIds.length }} 个元素
-      </p>
+已选中 {{ canvasStore.canvas.selectedElementIds.length }} 个元素
+</p>
       <p v-else>请选择一个元素</p>
     </div>
 
-    <div v-else class="panel-content">
+    <div v-else
+class="panel-content">
       <!-- 动态渲染所有适用的属性编辑器 -->
-      <component
-        :is="EditorComponent"
-        v-for="EditorComponent in editorComponents"
-        :key="EditorComponent.__name || EditorComponent.name"
-        :element="selectedElement"
-        :on-update="updateProp"
-      />
+      <component :is="EditorComponent" v-for="EditorComponent in editorComponents" :key="EditorComponent.__name || EditorComponent.name" :element="selectedElement" :on-update="updateProp" />
     </div>
   </DraggablePanel>
 </template>

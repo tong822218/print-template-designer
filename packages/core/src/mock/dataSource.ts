@@ -7,7 +7,7 @@ export const mockFields: DataField[] = [
   { name: 'price', displayName: '价格', type: 'text', defaultValue: '¥ 299.00' },
   { name: 'createTime', displayName: '创建时间', type: 'text', defaultValue: '2023-10-01 12:00:00' },
   { name: 'avatar', displayName: '用户头像', type: 'image', defaultValue: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Felix' },
-  { name: 'qrContent', displayName: '二维码内容', type: 'qrcode', defaultValue: 'https://example.com' }
+  { name: 'qrContent', displayName: '二维码内容', type: 'qrcode', defaultValue: 'https://example.com' },
 ]
 
 export const mockDataset: Record<string, any>[] = [
@@ -18,7 +18,7 @@ export const mockDataset: Record<string, any>[] = [
     price: '¥ 299.00',
     createTime: '2023-10-01 12:00:00',
     avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Felix',
-    qrContent: 'https://example.com/order/1'
+    qrContent: 'https://example.com/order/1',
   },
   {
     username: '李四',
@@ -27,7 +27,7 @@ export const mockDataset: Record<string, any>[] = [
     price: '¥ 159.00',
     createTime: '2023-10-02 14:30:00',
     avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Aneka',
-    qrContent: 'https://example.com/order/2'
+    qrContent: 'https://example.com/order/2',
   },
   {
     username: '王五',
@@ -36,6 +36,6 @@ export const mockDataset: Record<string, any>[] = [
     price: '¥ 1999.00',
     createTime: '2023-10-03 09:15:00',
     avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Bob',
-    qrContent: 'https://example.com/order/3'
-  }
+    qrContent: 'https://example.com/order/3',
+  },
 ]

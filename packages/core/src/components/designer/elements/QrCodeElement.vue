@@ -15,10 +15,7 @@ interface Props {
 
 interface Emits {
   (e: 'mousedown', event: MouseEvent): void
-  (
-    e: 'resize-start',
-    data: { elementId: string; direction: string; startX: number; startY: number }
-  ): void
+  (e: 'resize-start', data: { elementId: string; direction: string; startX: number; startY: number }): void
   (e: 'rotate-start', data: { elementId: string; startX: number; startY: number }): void
 }
 
@@ -82,13 +79,7 @@ onMounted(() => {
  * 监听二维码属性变化，重新生成
  */
 watch(
-  () => [
-    props.element.data,
-    props.element.darkColor,
-    props.element.lightColor,
-    props.element.errorCorrectionLevel,
-    props.element.margin,
-  ],
+  () => [props.element.data, props.element.darkColor, props.element.lightColor, props.element.errorCorrectionLevel, props.element.margin],
   () => {
     generateQrCode()
   },
@@ -105,11 +96,14 @@ const handleMouseDown = (event: MouseEvent) => {
 </script>
 
 <template>
-  <div :style="qrCodeStyle" class="qrcode-element" @mousedown="handleMouseDown">
-    <img v-if="qrCodeDataUrl" :src="qrCodeDataUrl" alt="QR Code" class="qrcode-image" />
+  <div :style="qrCodeStyle"
+class="qrcode-element" @mousedown="handleMouseDown">
+    <img
+v-if="qrCodeDataUrl" :src="qrCodeDataUrl" alt="QR Code" class="qrcode-image" />
 
     <!-- 选中时的边框 -->
-    <div v-if="isSelected" class="selection-border" />
+    <div v-if="isSelected"
+class="selection-border" />
 
     <!-- 调整大小手柄 -->
     <template v-if="isSelected">
@@ -171,14 +165,7 @@ const handleMouseDown = (event: MouseEvent) => {
         })
       "
     >
-      <svg
-        width="16"
-        height="16"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-      >
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
         <path d="M3 3v5h5" />
       </svg>

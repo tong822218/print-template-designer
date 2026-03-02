@@ -93,7 +93,6 @@ export class AlignmentService {
     const totalWidth = right - left
     const gap = totalWidth / (sorted.length - 1)
 
-    const updates: Partial<Element>[] = []
     const positions = new Map<string, number>()
 
     sorted.forEach((element, index) => {
@@ -107,15 +106,11 @@ export class AlignmentService {
       }
     })
 
-    // 为原始元素数组生成更新
-    elements.forEach(element => {
+    // 返回与输入元素一一对应的更新，避免调用方按索引应用时错位
+    return elements.map(element => {
       const newX = positions.get(element.id)
-      if (newX !== undefined && newX !== element.x) {
-        updates.push({ id: element.id, x: newX })
-      }
+      return newX !== undefined ? { x: newX } : {}
     })
-
-    return updates.map(u => ({ x: (u as any).x }))
   }
 
   /**
@@ -131,7 +126,6 @@ export class AlignmentService {
     const totalHeight = bottom - top
     const gap = totalHeight / (sorted.length - 1)
 
-    const updates: Partial<Element>[] = []
     const positions = new Map<string, number>()
 
     sorted.forEach((element, index) => {
@@ -145,15 +139,11 @@ export class AlignmentService {
       }
     })
 
-    // 为原始元素数组生成更新
-    elements.forEach(element => {
+    // 返回与输入元素一一对应的更新，避免调用方按索引应用时错位
+    return elements.map(element => {
       const newY = positions.get(element.id)
-      if (newY !== undefined && newY !== element.y) {
-        updates.push({ id: element.id, y: newY })
-      }
+      return newY !== undefined ? { y: newY } : {}
     })
-
-    return updates.map(u => ({ y: (u as any).y }))
   }
 
   /**

@@ -82,6 +82,6 @@ export const useDataSourceStore = defineStore('dataSource', () => {
     prevRow,
     addField,
     setFields,
-    setData
+    setData,
   }
 })

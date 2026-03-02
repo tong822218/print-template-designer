@@ -34,26 +34,14 @@ const errorCorrectionLevelOptions = [
     <div class="group-title">二维码属性</div>
     <div class="property-row">
       <label class="property-label">数据</label>
-      <input
-        type="text"
-        class="property-input"
-        :value="element.data"
-        placeholder="输入二维码内容或URL"
-        @input="updateProp('data', ($event.target as HTMLInputElement).value)"
-      />
+      <input type="text"
+class="property-input" :value="element.data" placeholder="输入二维码内容或URL" @input="updateProp('data', ($event.target as HTMLInputElement).value)"
+/>
     </div>
     <div class="property-row">
       <label class="property-label">纠错级别</label>
-      <select
-        class="property-select"
-        :value="element.errorCorrectionLevel || 'M'"
-        @change="updateProp('errorCorrectionLevel', ($event.target as HTMLSelectElement).value)"
-      >
-        <option
-          v-for="level in errorCorrectionLevelOptions"
-          :key="level.value"
-          :value="level.value"
-        >
+      <select class="property-select" :value="element.errorCorrectionLevel || 'M'" @change="updateProp('errorCorrectionLevel', ($event.target as HTMLSelectElement).value)">
+        <option v-for="level in errorCorrectionLevelOptions" :key="level.value" :value="level.value">
           {{ level.label }}
         </option>
       </select>
@@ -61,47 +49,30 @@ const errorCorrectionLevelOptions = [
     <div class="property-row">
       <label class="property-label">前景颜色</label>
       <div class="color-picker-wrapper">
-        <input
-          type="color"
-          class="color-picker"
-          :value="element.darkColor || '#000000'"
-          @input="updateProp('darkColor', ($event.target as HTMLInputElement).value)"
-        />
-        <input
-          type="text"
-          class="property-input"
-          :value="element.darkColor || '#000000'"
-          @input="updateProp('darkColor', ($event.target as HTMLInputElement).value)"
-        />
+        <input type="color"
+class="color-picker" :value="element.darkColor || '#000000'" @input="updateProp('darkColor', ($event.target as HTMLInputElement).value)"
+/>
+        <input type="text"
+class="property-input" :value="element.darkColor || '#000000'" @input="updateProp('darkColor', ($event.target as HTMLInputElement).value)"
+/>
       </div>
     </div>
     <div class="property-row">
       <label class="property-label">背景颜色</label>
       <div class="color-picker-wrapper">
-        <input
-          type="color"
-          class="color-picker"
-          :value="element.lightColor || '#ffffff'"
-          @input="updateProp('lightColor', ($event.target as HTMLInputElement).value)"
-        />
-        <input
-          type="text"
-          class="property-input"
-          :value="element.lightColor || '#ffffff'"
-          @input="updateProp('lightColor', ($event.target as HTMLInputElement).value)"
-        />
+        <input type="color"
+class="color-picker" :value="element.lightColor || '#ffffff'" @input="updateProp('lightColor', ($event.target as HTMLInputElement).value)"
+/>
+        <input type="text"
+class="property-input" :value="element.lightColor || '#ffffff'" @input="updateProp('lightColor', ($event.target as HTMLInputElement).value)"
+/>
       </div>
     </div>
     <div class="property-row">
       <label class="property-label">边距</label>
-      <input
-        type="number"
-        class="property-input"
-        :value="element.margin || 1"
-        min="0"
-        max="10"
-        @input="updateProp('margin', Number(($event.target as HTMLInputElement).value))"
-      />
+      <input type="number"
+class="property-input" :value="element.margin || 1" min="0" max="10" @input="updateProp('margin', Number(($event.target as HTMLInputElement).value))"
+/>
     </div>
   </div>
 </template>

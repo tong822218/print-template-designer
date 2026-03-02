@@ -27,8 +27,7 @@ const selectedCells = computed(() => props.element.selectedCells)
  * 是否显示单元格编辑器
  */
 const showCellEditor = computed(() => {
-  return (selectedCell.value !== null && selectedCell.value !== undefined) ||
-         (selectedCells.value && selectedCells.value.length > 0)
+  return (selectedCell.value !== null && selectedCell.value !== undefined) || (selectedCells.value && selectedCells.value.length > 0)
 })
 
 /**
@@ -143,8 +142,8 @@ const updateCellProp = (key: string, value: unknown) => {
     detail: {
       elementId: props.element.id,
       cells: cellsToUpdate,
-      style: { [key]: value }
-    }
+      style: { [key]: value },
+    },
   })
   window.dispatchEvent(event)
 }
@@ -181,29 +180,23 @@ const verticalAlignOptions = [
 </script>
 
 <template>
-  <div v-if="showCellEditor" class="property-group">
+  <div v-if="showCellEditor"
+class="property-group">
     <div class="group-title">单元格文本属性</div>
 
     <!-- 文本内容 -->
     <div class="property-row">
       <label class="property-label">文本内容</label>
-      <textarea
-        class="property-textarea"
-        :value="firstCellText"
-        @input="updateCellText(($event.target as HTMLTextAreaElement).value)"
-        rows="3"
-        placeholder="请输入单元格文本内容"
-      />
+      <textarea class="property-textarea" :value="firstCellText"
+rows="3" placeholder="请输入单元格文本内容" @input="updateCellText(($event.target as HTMLTextAreaElement).value)"
+/>
     </div>
 
     <div class="property-row">
       <label class="property-label">字体</label>
-      <select
-        class="property-select"
-        :value="firstCellStyle?.fontFamily"
-        @change="updateCellProp('fontFamily', ($event.target as HTMLSelectElement).value)"
-      >
-        <option v-for="font in fontFamilies" :key="font.value" :value="font.value">
+      <select class="property-select" :value="firstCellStyle?.fontFamily" @change="updateCellProp('fontFamily', ($event.target as HTMLSelectElement).value)">
+        <option v-for="font in fontFamilies"
+:key="font.value" :value="font.value">
           {{ font.label }}
         </option>
       </select>
@@ -211,42 +204,28 @@ const verticalAlignOptions = [
 
     <div class="property-row">
       <label class="property-label">字号</label>
-      <input
-        type="number"
-        class="property-input"
-        :value="firstCellStyle?.fontSize"
-        min="8"
-        max="200"
-        @input="updateCellProp('fontSize', Number(($event.target as HTMLInputElement).value))"
-      />
+      <input type="number"
+class="property-input" :value="firstCellStyle?.fontSize" min="8" max="200" @input="updateCellProp('fontSize', Number(($event.target as HTMLInputElement).value))"
+/>
     </div>
 
     <div class="property-row">
       <label class="property-label">文字颜色</label>
       <div class="color-picker-wrapper">
-        <input
-          type="color"
-          class="color-picker"
-          :value="firstCellStyle?.color"
-          @input="updateCellProp('color', ($event.target as HTMLInputElement).value)"
-        />
-        <input
-          type="text"
-          class="property-input"
-          :value="firstCellStyle?.color"
-          @input="updateCellProp('color', ($event.target as HTMLInputElement).value)"
-        />
+        <input type="color"
+class="color-picker" :value="firstCellStyle?.color" @input="updateCellProp('color', ($event.target as HTMLInputElement).value)"
+/>
+        <input type="text"
+class="property-input" :value="firstCellStyle?.color" @input="updateCellProp('color', ($event.target as HTMLInputElement).value)"
+/>
       </div>
     </div>
 
     <div class="property-row">
       <label class="property-label">水平对齐</label>
-      <select
-        class="property-select"
-        :value="firstCellStyle?.textAlign"
-        @change="updateCellProp('textAlign', ($event.target as HTMLSelectElement).value)"
-      >
-        <option v-for="align in textAlignOptions" :key="align.value" :value="align.value">
+      <select class="property-select" :value="firstCellStyle?.textAlign" @change="updateCellProp('textAlign', ($event.target as HTMLSelectElement).value)">
+        <option v-for="align in textAlignOptions"
+:key="align.value" :value="align.value">
           {{ align.label }}
         </option>
       </select>
@@ -254,12 +233,9 @@ const verticalAlignOptions = [
 
     <div class="property-row">
       <label class="property-label">垂直对齐</label>
-      <select
-        class="property-select"
-        :value="firstCellStyle?.verticalAlign"
-        @change="updateCellProp('verticalAlign', ($event.target as HTMLSelectElement).value)"
-      >
-        <option v-for="align in verticalAlignOptions" :key="align.value" :value="align.value">
+      <select class="property-select" :value="firstCellStyle?.verticalAlign" @change="updateCellProp('verticalAlign', ($event.target as HTMLSelectElement).value)">
+        <option v-for="align in verticalAlignOptions"
+:key="align.value" :value="align.value">
           {{ align.label }}
         </option>
       </select>
@@ -267,38 +243,37 @@ const verticalAlignOptions = [
 
     <div class="property-row row-checkbox">
       <label class="checkbox-label">
-        <input
-          type="checkbox"
-          :checked="firstCellStyle?.fontWeight === 'bold'"
-          @change="updateCellProp('fontWeight', ($event.target as HTMLInputElement).checked ? 'bold' : 'normal')"
-        />
+        <input type="checkbox"
+:checked="firstCellStyle?.fontWeight === 'bold'" @change="updateCellProp('fontWeight', ($event.target as HTMLInputElement).checked ? 'bold' : 'normal')"
+/>
         <span>加粗</span>
       </label>
       <label class="checkbox-label">
-        <input
-          type="checkbox"
-          :checked="firstCellStyle?.fontStyle === 'italic'"
-          @change="updateCellProp('fontStyle', ($event.target as HTMLInputElement).checked ? 'italic' : 'normal')"
-        />
+        <input type="checkbox"
+:checked="firstCellStyle?.fontStyle === 'italic'" @change="updateCellProp('fontStyle', ($event.target as HTMLInputElement).checked ? 'italic' : 'normal')"
+/>
         <span>斜体</span>
       </label>
       <label class="checkbox-label">
-        <input
-          type="checkbox"
-          :checked="firstCellStyle?.textDecoration === 'underline'"
-          @change="updateCellProp('textDecoration', ($event.target as HTMLInputElement).checked ? 'underline' : 'none')"
-        />
+        <input type="checkbox"
+:checked="firstCellStyle?.textDecoration === 'underline'" @change="updateCellProp('textDecoration', ($event.target as HTMLInputElement).checked ? 'underline' : 'none')"
+/>
         <span>下划线</span>
       </label>
     </div>
   </div>
 
-  <div v-else class="property-group empty-state">
+  <div v-else
+class="property-group empty-state">
     <div class="empty-hint">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-        <line x1="9" y1="3" x2="9" y2="21" />
-        <line x1="3" y1="9" x2="21" y2="9" />
+      <svg width="24"
+height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3"
+y="3" width="18" height="18" rx="2" ry="2" />
+        <line x1="9"
+y1="3" x2="9" y2="21" />
+        <line x1="3"
+y1="9" x2="21" y2="9" />
       </svg>
       <p>请点击选择一个单元格以编辑其属性</p>
     </div>

@@ -62,7 +62,7 @@ export const useTemplatesStore = defineStore('templates', {
         this.isLoading = true
         const response = await templateApi.getTemplateList(params)
 
-        this.templates = response.list.map((t) => ({
+        this.templates = response.list.map(t => ({
           id: t.id,
           name: t.name,
           description: t.description,
@@ -162,7 +162,7 @@ export const useTemplatesStore = defineStore('templates', {
         })
 
         // 更新列表中的模板信息
-        const index = this.templates.findIndex((t) => t.id === id)
+        const index = this.templates.findIndex(t => t.id === id)
         if (index !== -1) {
           this.templates[index] = {
             id: response.id,
@@ -189,7 +189,7 @@ export const useTemplatesStore = defineStore('templates', {
         await templateApi.deleteTemplate(id)
 
         // 从列表中移除
-        this.templates = this.templates.filter((t) => t.id !== id)
+        this.templates = this.templates.filter(t => t.id !== id)
         this.pagination.total--
 
         return { success: true }

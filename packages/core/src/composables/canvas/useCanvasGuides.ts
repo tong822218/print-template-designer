@@ -79,7 +79,7 @@ export function useCanvasGuides(coordinates: Coordinates) {
     // 添加新辅助线并排序
     guides.value = {
       h: current.h,
-      v: [...current.v, x].sort((a, b) => a - b)
+      v: [...current.v, x].sort((a, b) => a - b),
     }
   }
 
@@ -98,7 +98,7 @@ export function useCanvasGuides(coordinates: Coordinates) {
     // 添加新辅助线并排序
     guides.value = {
       h: [...current.h, y].sort((a, b) => a - b),
-      v: current.v
+      v: current.v,
     }
   }
 
@@ -132,7 +132,7 @@ export function useCanvasGuides(coordinates: Coordinates) {
 
     if (axis === 'x') {
       // 点击水平标尺（顶部），添加垂直辅助线
-      const ruler = (event.currentTarget as HTMLElement)
+      const ruler = event.currentTarget as HTMLElement
       const rulerRect = ruler.getBoundingClientRect()
 
       // 计算从标尺左边缘到点击位置的距离
@@ -150,14 +150,14 @@ export function useCanvasGuides(coordinates: Coordinates) {
       if (!current.v.includes(x)) {
         guides.value = {
           h: current.h,
-          v: [...current.v, x].sort((a, b) => a - b)
+          v: [...current.v, x].sort((a, b) => a - b),
         }
       }
       return
     }
 
     // 点击垂直标尺（左侧），添加水平辅助线
-    const ruler = (event.currentTarget as HTMLElement)
+    const ruler = event.currentTarget as HTMLElement
     const rulerRect = ruler.getBoundingClientRect()
 
     // 计算从标尺上边缘到点击位置的距离
@@ -175,7 +175,7 @@ export function useCanvasGuides(coordinates: Coordinates) {
     if (!current.h.includes(y)) {
       guides.value = {
         h: [...current.h, y].sort((a, b) => a - b),
-        v: current.v
+        v: current.v,
       }
     }
   }

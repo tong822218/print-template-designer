@@ -54,117 +54,82 @@ const verticalAlignOptions = [
     <div class="group-title">文本属性</div>
     <div class="property-row">
       <label class="property-label">内容</label>
-      <input
-        type="text"
-        class="property-input"
-        :value="element.content"
-        @input="updateProp('content', ($event.target as HTMLInputElement).value)"
-      />
+      <input type="text"
+class="property-input" :value="element.content" @input="updateProp('content', ($event.target as HTMLInputElement).value)"
+/>
     </div>
     <div class="property-row">
       <label class="property-label">字体</label>
-      <select
-        class="property-select"
-        :value="element.fontFamily"
-        @change="updateProp('fontFamily', ($event.target as HTMLSelectElement).value)"
-      >
-        <option v-for="font in fontFamilies" :key="font.value" :value="font.value">
+      <select class="property-select" :value="element.fontFamily" @change="updateProp('fontFamily', ($event.target as HTMLSelectElement).value)">
+        <option v-for="font in fontFamilies"
+:key="font.value" :value="font.value">
           {{ font.label }}
         </option>
       </select>
     </div>
     <div class="property-row">
       <label class="property-label">字号</label>
-      <input
-        type="number"
-        class="property-input"
-        :value="element.fontSize"
-        min="8"
-        max="200"
-        @input="updateProp('fontSize', Number(($event.target as HTMLInputElement).value))"
-      />
+      <input type="number"
+class="property-input" :value="element.fontSize" min="8" max="200" @input="updateProp('fontSize', Number(($event.target as HTMLInputElement).value))"
+/>
     </div>
     <div class="property-row">
       <label class="property-label">文字颜色</label>
       <div class="color-picker-wrapper">
-        <input
-          type="color"
-          class="color-picker"
-          :value="element.color"
-          @input="updateProp('color', ($event.target as HTMLInputElement).value)"
-        />
-        <input
-          type="text"
-          class="property-input"
-          :value="element.color"
-          @input="updateProp('color', ($event.target as HTMLInputElement).value)"
-        />
+        <input type="color"
+class="color-picker" :value="element.color" @input="updateProp('color', ($event.target as HTMLInputElement).value)"
+/>
+        <input type="text"
+class="property-input" :value="element.color" @input="updateProp('color', ($event.target as HTMLInputElement).value)"
+/>
       </div>
     </div>
     <div class="property-row">
       <label class="property-label">背景颜色</label>
       <div class="color-picker-wrapper">
-        <input
-          type="color"
-          class="color-picker"
-          :value="element.backgroundColor || '#ffffff'"
-          @input="updateProp('backgroundColor', ($event.target as HTMLInputElement).value)"
-        />
-        <input
-          type="text"
-          class="property-input"
-          :value="element.backgroundColor || 'transparent'"
-          @input="updateProp('backgroundColor', ($event.target as HTMLInputElement).value)"
-        />
+        <input type="color"
+class="color-picker" :value="element.backgroundColor || '#ffffff'" @input="updateProp('backgroundColor', ($event.target as HTMLInputElement).value)"
+/>
+        <input type="text"
+class="property-input" :value="element.backgroundColor || 'transparent'" @input="updateProp('backgroundColor', ($event.target as HTMLInputElement).value)"
+/>
       </div>
     </div>
     <div class="property-row">
       <label class="property-label">水平对齐</label>
-      <select
-        class="property-select"
-        :value="element.textAlign"
-        @change="updateProp('textAlign', ($event.target as HTMLSelectElement).value)"
-      >
-        <option v-for="align in textAlignOptions" :key="align.value" :value="align.value">
+      <select class="property-select" :value="element.textAlign" @change="updateProp('textAlign', ($event.target as HTMLSelectElement).value)">
+        <option v-for="align in textAlignOptions"
+:key="align.value" :value="align.value">
           {{ align.label }}
         </option>
       </select>
     </div>
     <div class="property-row">
       <label class="property-label">垂直对齐</label>
-      <select
-        class="property-select"
-        :value="element.verticalAlign"
-        @change="updateProp('verticalAlign', ($event.target as HTMLSelectElement).value)"
-      >
-        <option v-for="align in verticalAlignOptions" :key="align.value" :value="align.value">
+      <select class="property-select" :value="element.verticalAlign" @change="updateProp('verticalAlign', ($event.target as HTMLSelectElement).value)">
+        <option v-for="align in verticalAlignOptions"
+:key="align.value" :value="align.value">
           {{ align.label }}
         </option>
       </select>
     </div>
     <div class="property-row row-checkbox">
       <label class="checkbox-label">
-        <input
-          type="checkbox"
-          :checked="element.bold"
-          @change="updateProp('bold', ($event.target as HTMLInputElement).checked)"
-        />
+        <input type="checkbox"
+:checked="element.bold" @change="updateProp('bold', ($event.target as HTMLInputElement).checked)"
+/>
         <span>加粗</span>
       </label>
       <label class="checkbox-label">
-        <input
-          type="checkbox"
-          :checked="element.italic"
-          @change="updateProp('italic', ($event.target as HTMLInputElement).checked)"
-        />
+        <input type="checkbox"
+:checked="element.italic" @change="updateProp('italic', ($event.target as HTMLInputElement).checked)"
+/>
         <span>斜体</span>
       </label>
       <label class="checkbox-label">
-        <input
-          type="checkbox"
-          :checked="element.underline"
-          @change="updateProp('underline', ($event.target as HTMLInputElement).checked)"
-        />
+        <input type="checkbox"
+:checked="element.underline" @change="updateProp('underline', ($event.target as HTMLInputElement).checked)"
+/>
         <span>下划线</span>
       </label>
     </div>

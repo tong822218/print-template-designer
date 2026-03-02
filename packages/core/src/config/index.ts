@@ -199,7 +199,7 @@ export const defaultConfig: DesignerConfig = {
     propertiesPanel: {
       defaultWidth: 300,
       defaultHeight: 700,
-      position: { right: 100, top: 135},
+      position: { right: 100, top: 135 },
       minWidth: 250,
       minHeight: 400,
       initiallyCollapsed: false,

@@ -58,10 +58,7 @@ export function useCanvasRuler(panelRef: Ref<HTMLElement | undefined>) {
     const zoom = appStore.zoomScale
     const size = axis === 'x' ? canvasStore.canvas.width : canvasStore.canvas.height
     const THICKNESS = rulerConfig.value.thickness
-    const rulerSize = Math.max(
-      0,
-      (axis === 'x' ? panelWidth.value : panelHeight.value) - (appStore.showRuler ? THICKNESS : 0)
-    )
+    const rulerSize = Math.max(0, (axis === 'x' ? panelWidth.value : panelHeight.value) - (appStore.showRuler ? THICKNESS : 0))
     const start = axis === 'x' ? startX.value : startY.value
 
     // 刻度步长（次要和主要）

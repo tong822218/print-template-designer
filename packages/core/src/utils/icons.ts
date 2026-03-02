@@ -16,26 +16,22 @@ export const icons: Record<string, SvgIcon> = {
   save: {
     name: 'save',
     viewBox: '0 0 24 24',
-    content:
-      '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" /><polyline points="17 21 17 13 7 13 7 21" /><polyline points="7 3 7 8 15 8" />',
+    content: '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" /><polyline points="17 21 17 13 7 13 7 21" /><polyline points="7 3 7 8 15 8" />',
   },
   load: {
     name: 'load',
     viewBox: '0 0 24 24',
-    content:
-      '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />',
+    content: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />',
   },
   preview: {
     name: 'preview',
     viewBox: '0 0 24 24',
-    content:
-      '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" /><circle cx="12" cy="12" r="3" />',
+    content: '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" /><circle cx="12" cy="12" r="3" />',
   },
   export: {
     name: 'export',
     viewBox: '0 0 24 24',
-    content:
-      '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />',
+    content: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />',
   },
   template: {
     name: 'template',
@@ -46,66 +42,56 @@ export const icons: Record<string, SvgIcon> = {
   undo: {
     name: 'undo',
     viewBox: '0 0 24 24',
-    content:
-      '<polyline points="1 4 1 10 7 10" /><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />',
+    content: '<polyline points="1 4 1 10 7 10" /><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />',
   },
   redo: {
     name: 'redo',
     viewBox: '0 0 24 24',
-    content:
-      '<polyline points="23 4 23 10 17 10" /><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />',
+    content: '<polyline points="23 4 23 10 17 10" /><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />',
   },
   ruler: {
     name: 'ruler',
     viewBox: '0 0 24 24',
-    content:
-      '<path d="M2 12h20" /><path d="M2 17h20" /><path d="M2 7h20" /><path d="M6 7v10" /><path d="M10 7v10" /><path d="M14 7v10" /><path d="M18 7v10" />',
+    content: '<path d="M2 12h20" /><path d="M2 17h20" /><path d="M2 7h20" /><path d="M6 7v10" /><path d="M10 7v10" /><path d="M14 7v10" /><path d="M18 7v10" />',
   },
   help: {
     name: 'help',
     viewBox: '0 0 24 24',
-    content:
-      '<circle cx="12" cy="12" r="10" /><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" /><line x1="12" y1="17" x2="12.01" y2="17" />',
+    content: '<circle cx="12" cy="12" r="10" /><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" /><line x1="12" y1="17" x2="12.01" y2="17" />',
   },
 
   // 面板图标
   element: {
     name: 'element',
     viewBox: '0 0 24 24',
-    content:
-      '<rect x="3" y="3" width="18" height="18" rx="2" ry="2" /><path d="M12 8v8M8 12h8" />',
+    content: '<rect x="3" y="3" width="18" height="18" rx="2" ry="2" /><path d="M12 8v8M8 12h8" />',
   },
   properties: {
     name: 'properties',
     viewBox: '0 0 24 24',
-    content:
-      '<circle cx="12" cy="12" r="3" /><path d="M12 1v6m0 6v6M1 12h6m6 0h6" />',
+    content: '<circle cx="12" cy="12" r="3" /><path d="M12 1v6m0 6v6M1 12h6m6 0h6" />',
   },
   layers: {
     name: 'layers',
     viewBox: '0 0 24 24',
-    content:
-      '<polygon points="12 2 2 7 12 12 22 7 12 2" /><polyline points="2 17 12 22 22 17" /><polyline points="2 12 12 17 22 12" />',
+    content: '<polygon points="12 2 2 7 12 12 22 7 12 2" /><polyline points="2 17 12 22 22 17" /><polyline points="2 12 12 17 22 12" />',
   },
 
   // 元素图标
   text: {
     name: 'text',
     viewBox: '0 0 24 24',
-    content:
-      '<path d="M4 7V4h16v3" /><path d="M9 20h6" /><path d="M12 4v16" />',
+    content: '<path d="M4 7V4h16v3" /><path d="M9 20h6" /><path d="M12 4v16" />',
   },
   image: {
     name: 'image',
     viewBox: '0 0 24 24',
-    content:
-      '<rect x="3" y="3" width="18" height="18" rx="2" ry="2" /><circle cx="8.5" cy="8.5" r="1.5" /><polyline points="21 15 16 10 5 21" />',
+    content: '<rect x="3" y="3" width="18" height="18" rx="2" ry="2" /><circle cx="8.5" cy="8.5" r="1.5" /><polyline points="21 15 16 10 5 21" />',
   },
   table: {
     name: 'table',
     viewBox: '0 0 24 24',
-    content:
-      '<path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4m-12 0V3m0 6v18m0-18h10m-10 18H5a2 2 0 0 1-2-2v-4m18 4v-4M3 13v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4" /><line x1="9" y1="9" x2="9" y2="21" />',
+    content: '<path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4m-12 0V3m0 6v18m0-18h10m-10 18H5a2 2 0 0 1-2-2v-4m18 4v-4M3 13v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4" /><line x1="9" y1="9" x2="9" y2="21" />',
   },
   rectangle: {
     name: 'rectangle',
@@ -125,8 +111,7 @@ export const icons: Record<string, SvgIcon> = {
   barcode: {
     name: 'barcode',
     viewBox: '0 0 24 24',
-    content:
-      '<path d="M3 5v14h18V5H3zm2 2h2v10H5V7zm4 0h2v10H9V7zm3 0h2v12h-2V7zm2 0h2v12h-2V7zm3 0h1v12h-1V7z" />',
+    content: '<path d="M3 5v14h18V5H3zm2 2h2v10H5V7zm4 0h2v10H9V7zm3 0h2v12h-2V7zm2 0h2v12h-2V7zm3 0h1v12h-1V7z" />',
   },
   qrcode: {
     name: 'qrcode',
@@ -165,22 +150,19 @@ export const icons: Record<string, SvgIcon> = {
   edit: {
     name: 'edit',
     viewBox: '0 0 24 24',
-    content:
-      '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 3.5-3.5a2.121 2.121 0 0 1 3-3z" />',
+    content: '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 3.5-3.5a2.121 2.121 0 0 1 3-3z" />',
   },
   copy: {
     name: 'copy',
     viewBox: '0 0 24 24',
-    content:
-      '<rect x="9" y="9" width="13" height="13" rx="2" ry="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />',
+    content: '<rect x="9" y="9" width="13" height="13" rx="2" ry="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />',
   },
 
   // 状态图标
   visible: {
     name: 'visible',
     viewBox: '0 0 24 24',
-    content:
-      '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" /><circle cx="12" cy="12" r="3" />',
+    content: '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" /><circle cx="12" cy="12" r="3" />',
   },
   invisible: {
     name: 'invisible',
@@ -235,8 +217,7 @@ export const icons: Record<string, SvgIcon> = {
   grid: {
     name: 'grid',
     viewBox: '0 0 24 24',
-    content:
-      '<rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /><rect x="3" y="14" width="7" height="7" />',
+    content: '<rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /><rect x="3" y="14" width="7" height="7" />',
   },
   canvas: {
     name: 'canvas',
@@ -356,7 +337,8 @@ export const icons: Record<string, SvgIcon> = {
   clear: {
     name: 'clear',
     viewBox: '0 0 24 24',
-    content: '<polyline points="3 6 5 6 21 6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /><line x1="10" y1="11" x2="10" y2="17" /><line x1="14" y1="11" x2="14" y2="17" />',
+    content:
+      '<polyline points="3 6 5 6 21 6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /><line x1="10" y1="11" x2="10" y2="17" /><line x1="14" y1="11" x2="14" y2="17" />',
   },
   elementImage: {
     name: 'elementImage',

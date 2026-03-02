@@ -14,9 +14,7 @@ const { alignElements, canAlign } = useAlignment()
 /**
  * 选中的元素
  */
-const selectedElements = computed(() =>
-  canvasStore.canvas.elements.filter(el => canvasStore.canvas.selectedElementIds.includes(el.id))
-)
+const selectedElements = computed(() => canvasStore.canvas.elements.filter(el => canvasStore.canvas.selectedElementIds.includes(el.id)))
 
 /**
  * 对齐操作
@@ -26,10 +24,19 @@ const handleAlign = (type: string) => {
   const updates = alignElements(elements, type as any)
 
   if (updates) {
+    // 批量操作只记录一次历史
+    canvasStore.saveToHistory()
+
     // 应用更新
     updates.forEach((update, index) => {
       if (update && elements[index]) {
-        canvasStore.updateElement(elements[index].id, update)
+        const element = elements[index]
+        const hasXChanged = update.x !== undefined && update.x !== element.x
+        const hasYChanged = update.y !== undefined && update.y !== element.y
+
+        if (hasXChanged || hasYChanged) {
+          canvasStore.updateElementWithoutHistory(element.id, update)
+        }
       }
     })
   }
@@ -62,15 +69,9 @@ const alignButtons = [
     <div class="toolbar-group">
       <div class="toolbar-title">对齐</div>
       <div class="toolbar-buttons">
-        <button
-          v-for="btn in alignButtons"
-          :key="btn.type"
-          class="align-btn"
-          :disabled="!canAlignAction(btn.type)"
-          :title="btn.label"
-          @click="handleAlign(btn.type)"
-        >
-          <SvgIcon :name="btn.icon" :size="16" />
+        <button v-for="btn in alignButtons" :key="btn.type" class="align-btn" :disabled="!canAlignAction(btn.type)" :title="btn.label" @click="handleAlign(btn.type)">
+          <SvgIcon :name="btn.icon"
+:size="16" />
         </button>
       </div>
     </div>

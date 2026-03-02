@@ -25,64 +25,38 @@ const updateProp = (key: string, value: unknown) => {
     <div class="group-title">表格属性</div>
     <div class="property-row">
       <label class="property-label">行数</label>
-      <input
-        type="number"
-        class="property-input"
-        :value="element.rows"
-        min="1"
-        max="50"
-        @input="updateProp('rows', Number(($event.target as HTMLInputElement).value))"
-      />
+      <input type="number"
+class="property-input" :value="element.rows" min="1" max="50" @input="updateProp('rows', Number(($event.target as HTMLInputElement).value))"
+/>
     </div>
     <div class="property-row">
       <label class="property-label">列数</label>
-      <input
-        type="number"
-        class="property-input"
-        :value="element.columns"
-        min="1"
-        max="20"
-        @input="updateProp('columns', Number(($event.target as HTMLInputElement).value))"
-      />
+      <input type="number"
+class="property-input" :value="element.columns" min="1" max="20" @input="updateProp('columns', Number(($event.target as HTMLInputElement).value))"
+/>
     </div>
     <div class="property-row">
       <label class="property-label">边框宽度</label>
-      <input
-        type="number"
-        class="property-input"
-        :value="element.borderWidth || 0"
-        min="0"
-        max="10"
-        @input="updateProp('borderWidth', Number(($event.target as HTMLInputElement).value))"
-      />
+      <input type="number"
+class="property-input" :value="element.borderWidth || 0" min="0" max="10" @input="updateProp('borderWidth', Number(($event.target as HTMLInputElement).value))"
+/>
     </div>
     <div class="property-row">
       <label class="property-label">边框颜色</label>
       <div class="color-picker-wrapper">
-        <input
-          type="color"
-          class="color-picker"
-          :value="element.borderColor || '#000000'"
-          @input="updateProp('borderColor', ($event.target as HTMLInputElement).value)"
-        />
-        <input
-          type="text"
-          class="property-input"
-          :value="element.borderColor || '#000000'"
-          @input="updateProp('borderColor', ($event.target as HTMLInputElement).value)"
-        />
+        <input type="color"
+class="color-picker" :value="element.borderColor || '#000000'" @input="updateProp('borderColor', ($event.target as HTMLInputElement).value)"
+/>
+        <input type="text"
+class="property-input" :value="element.borderColor || '#000000'" @input="updateProp('borderColor', ($event.target as HTMLInputElement).value)"
+/>
       </div>
     </div>
     <div class="property-row">
       <label class="property-label">单元格内边距</label>
-      <input
-        type="number"
-        class="property-input"
-        :value="element.cellPadding || 4"
-        min="0"
-        max="20"
-        @input="updateProp('cellPadding', Number(($event.target as HTMLInputElement).value))"
-      />
+      <input type="number"
+class="property-input" :value="element.cellPadding || 4" min="0" max="20" @input="updateProp('cellPadding', Number(($event.target as HTMLInputElement).value))"
+/>
     </div>
   </div>
 
@@ -91,63 +65,50 @@ const updateProp = (key: string, value: unknown) => {
     <div class="property-row">
       <label class="property-label">启用表头</label>
       <label class="switch">
-        <input
-          type="checkbox"
-          :checked="element.headerRow || false"
-          @change="updateProp('headerRow', ($event.target as HTMLInputElement).checked)"
-        />
+        <input type="checkbox"
+:checked="element.headerRow || false" @change="updateProp('headerRow', ($event.target as HTMLInputElement).checked)"
+/>
         <span class="slider" />
       </label>
     </div>
-    <div v-if="element.headerRow" class="property-row">
+    <div v-if="element.headerRow"
+class="property-row">
       <label class="property-label">表头背景色</label>
       <div class="color-picker-wrapper">
-        <input
-          type="color"
-          class="color-picker"
-          :value="element.headerBackgroundColor || '#f0f0f0'"
-          @input="updateProp('headerBackgroundColor', ($event.target as HTMLInputElement).value)"
-        />
-        <input
-          type="text"
-          class="property-input"
-          :value="element.headerBackgroundColor || '#f0f0f0'"
-          @input="updateProp('headerBackgroundColor', ($event.target as HTMLInputElement).value)"
-        />
+        <input type="color"
+class="color-picker" :value="element.headerBackgroundColor || '#f0f0f0'" @input="updateProp('headerBackgroundColor', ($event.target as HTMLInputElement).value)"
+/>
+        <input type="text"
+class="property-input" :value="element.headerBackgroundColor || '#f0f0f0'" @input="updateProp('headerBackgroundColor', ($event.target as HTMLInputElement).value)"
+/>
       </div>
     </div>
     <div class="property-row">
       <label class="property-label">斑马纹</label>
       <label class="switch">
-        <input
-          type="checkbox"
-          :checked="element.zebraStriping || false"
-          @change="updateProp('zebraStriping', ($event.target as HTMLInputElement).checked)"
-        />
+        <input type="checkbox"
+:checked="element.zebraStriping || false" @change="updateProp('zebraStriping', ($event.target as HTMLInputElement).checked)"
+/>
         <span class="slider" />
       </label>
     </div>
-    <div v-if="element.zebraStriping" class="property-row">
+    <div v-if="element.zebraStriping"
+class="property-row">
       <label class="property-label">斑马纹颜色</label>
       <div class="color-picker-wrapper">
-        <input
-          type="color"
-          class="color-picker"
-          :value="element.zebraColor || '#f9f9f9'"
-          @input="updateProp('zebraColor', ($event.target as HTMLInputElement).value)"
-        />
-        <input
-          type="text"
-          class="property-input"
-          :value="element.zebraColor || '#f9f9f9'"
-          @input="updateProp('zebraColor', ($event.target as HTMLInputElement).value)"
-        />
+        <input type="color"
+class="color-picker" :value="element.zebraColor || '#f9f9f9'" @input="updateProp('zebraColor', ($event.target as HTMLInputElement).value)"
+/>
+        <input type="text"
+class="property-input" :value="element.zebraColor || '#f9f9f9'" @input="updateProp('zebraColor', ($event.target as HTMLInputElement).value)"
+/>
       </div>
     </div>
   </div>
 
   <!-- 单元格文本属性编辑器 -->
-  <TableCellStyleEditor :element="element" :on-update="onUpdate" />
+  <TableCellStyleEditor :element="element"
+:on-update="onUpdate" />
 </template>
 
 <style scoped lang="scss">

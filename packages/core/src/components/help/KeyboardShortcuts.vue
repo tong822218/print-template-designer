@@ -141,15 +141,21 @@ defineExpose({
 
 <template>
   <Teleport to="body">
-    <div v-if="isVisible"
-class="dialog-overlay" @click.self="hide">
+    <div
+v-if="isVisible" class="dialog-overlay"
+@click.self="hide"
+>
       <div class="dialog-content">
         <div class="dialog-header">
           <h2>键盘快捷键</h2>
-          <button class="close-btn"
-@click="hide" title="关闭">
-            <svg viewBox="0 0 24 24"
-fill="none" stroke="currentColor" stroke-width="2">
+          <button
+class="close-btn" @click="hide"
+title="关闭"
+>
+            <svg
+viewBox="0 0 24 24" fill="none"
+stroke="currentColor" stroke-width="2"
+>
               <line
 x1="18" y1="6" x2="6" y2="18" />
               <line
@@ -159,14 +165,18 @@ x1="6" y1="6" x2="18" y2="18" />
         </div>
 
         <div class="dialog-body">
-          <div v-for="group in categorizedShortcuts"
-:key="group.category" class="shortcut-group">
+          <div
+v-for="group in categorizedShortcuts" :key="group.category"
+class="shortcut-group"
+>
             <h3 class="group-title">
               {{ group.category }}
             </h3>
             <div class="shortcut-list">
-              <div v-for="item in group.items"
-:key="item.key" class="shortcut-item">
+              <div
+v-for="item in group.items" :key="item.key"
+class="shortcut-item"
+>
                 <kbd class="shortcut-key">{{ item.key }}</kbd>
                 <span class="shortcut-description">{{ item.description }}</span>
               </div>

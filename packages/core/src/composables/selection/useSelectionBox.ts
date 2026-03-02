@@ -20,10 +20,7 @@ interface SelectionRect {
 /**
  * 框选功能 Hook
  */
-export function useSelectionBox(
-  canvasRef: { value: HTMLElement | undefined },
-  zoomScale: { value: number }
-) {
+export function useSelectionBox(canvasRef: { value: HTMLElement | undefined }, zoomScale: { value: number }) {
   // 是否正在框选
   const isSelecting = ref(false)
 
@@ -118,13 +115,7 @@ export function useSelectionBox(
   /**
    * 判断元素是否在框选区域内
    */
-  const isElementInSelection = (
-    element: Element,
-    selectionX: number,
-    selectionY: number,
-    selectionWidth: number,
-    selectionHeight: number
-  ) => {
+  const isElementInSelection = (element: Element, selectionX: number, selectionY: number, selectionWidth: number, selectionHeight: number) => {
     // 元素的边界
     const elementLeft = element.x
     const elementTop = element.y
@@ -149,8 +140,7 @@ export function useSelectionBox(
     }
 
     // 计算交集面积
-    const intersectionArea =
-      (intersectionRight - intersectionLeft) * (intersectionBottom - intersectionTop)
+    const intersectionArea = (intersectionRight - intersectionLeft) * (intersectionBottom - intersectionTop)
 
     // 计算元素面积
     const elementArea = element.width * element.height

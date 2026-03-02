@@ -128,8 +128,7 @@ export function useCanvasRotate(canvasRef: Ref<HTMLElement | undefined>) {
     const mouseY = (event.clientY - rect.top) / appStore.zoomScale
 
     const currentAngle = Math.atan2(mouseY - centerY, mouseX - centerX)
-    let newRotation =
-      rotateStartRotation.value + ((currentAngle - rotateStartAngle.value) * 180) / Math.PI
+    let newRotation = rotateStartRotation.value + ((currentAngle - rotateStartAngle.value) * 180) / Math.PI
 
     // 标准化角度到 0-360
     newRotation = ((newRotation % 360) + 360) % 360

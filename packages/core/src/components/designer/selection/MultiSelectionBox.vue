@@ -118,26 +118,15 @@ const alignButtons = [
 </script>
 
 <template>
-  <div
-    v-if="boundingBox"
-    class="multi-selection-box"
-    :style="boxStyle as any"
-    @mousedown="handleDragStart"
-  >
+  <div v-if="boundingBox" class="multi-selection-box" :style="boxStyle as any" @mousedown="handleDragStart">
     <!-- 边框 -->
     <div class="selection-border" />
 
     <!-- 对齐工具栏 -->
     <div class="alignment-toolbar">
-      <button
-        v-for="btn in alignButtons"
-        :key="btn.type"
-        class="align-btn"
-        :disabled="!canAlignAction(btn.type)"
-        :title="btn.label"
-        @click.stop="handleAlign(btn.type)"
-      >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <button v-for="btn in alignButtons" :key="btn.type" class="align-btn" :disabled="!canAlignAction(btn.type)" :title="btn.label" @click.stop="handleAlign(btn.type)">
+        <svg viewBox="0 0 24 24"
+fill="none" stroke="currentColor" stroke-width="2">
           <path :d="btn.icon" />
         </svg>
       </button>

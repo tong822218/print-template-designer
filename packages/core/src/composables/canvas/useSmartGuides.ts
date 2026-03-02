@@ -64,19 +64,13 @@ export function useSmartGuides() {
    * @param targetY 目标 Y 坐标
    * @returns 检测到的对齐辅助线和吸附后的坐标
    */
-  const detectAlignment = (
-    draggingElement: Element,
-    targetX: number,
-    targetY: number
-  ): { guides: SmartGuideLine[]; snappedX: number; snappedY: number } => {
+  const detectAlignment = (draggingElement: Element, targetX: number, targetY: number): { guides: SmartGuideLine[]; snappedX: number; snappedY: number } => {
     // 创建临时元素对象用于检测
     const tempElement = { ...draggingElement, x: targetX, y: targetY }
     const draggingPoints = getElementKeyPoints(tempElement)
 
     // 获取所有其他可见元素
-    const otherElements = canvasStore.canvas.elements.filter(
-      el => el.id !== draggingElement.id && el.visible !== false
-    )
+    const otherElements = canvasStore.canvas.elements.filter(el => el.id !== draggingElement.id && el.visible !== false)
 
     const guides: SmartGuideLine[] = []
     let snappedX = targetX
@@ -153,12 +147,7 @@ export function useSmartGuides() {
     }
 
     // 去重：同一位置的多条辅助线只保留一条
-    const uniqueGuides = guides.filter((guide, index, self) =>
-      index === self.findIndex(g =>
-        g.axis === guide.axis &&
-        g.position === guide.position
-      )
-    )
+    const uniqueGuides = guides.filter((guide, index, self) => index === self.findIndex(g => g.axis === guide.axis && g.position === guide.position))
 
     return {
       guides: uniqueGuides,
@@ -174,11 +163,7 @@ export function useSmartGuides() {
    * @param targetY 目标 Y 坐标
    * @returns 吸附后的坐标
    */
-  const updateSmartGuides = (
-    draggingElement: Element | null,
-    targetX: number,
-    targetY: number
-  ): { x: number; y: number } => {
+  const updateSmartGuides = (draggingElement: Element | null, targetX: number, targetY: number): { x: number; y: number } => {
     if (!draggingElement) {
       smartGuides.value = []
       return { x: targetX, y: targetY }

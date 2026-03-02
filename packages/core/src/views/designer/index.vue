@@ -3,7 +3,7 @@
  * 设计器主视图
  * 包含工具栏、画布、属性面板等组件
  */
-import { ref, onMounted, watch } from 'vue'
+import { ref, watch } from 'vue'
 import { useDataSourceStore, type DataField } from '@core/stores/dataSource'
 import { useConfig } from '@core/composables/useConfig'
 import type { DesignerConfig } from '@core/types/config'
@@ -42,7 +42,7 @@ const { setConfig } = useConfig()
  */
 watch(
   () => props.fields,
-  (newFields) => {
+  newFields => {
     dataSourceStore.setFields(newFields)
   },
   { immediate: true, deep: true }
@@ -50,7 +50,7 @@ watch(
 
 watch(
   () => props.data,
-  (newData) => {
+  newData => {
     dataSourceStore.setData(newData)
   },
   { immediate: true, deep: true }
@@ -58,7 +58,7 @@ watch(
 
 watch(
   () => props.config,
-  (newConfig) => {
+  newConfig => {
     if (newConfig) {
       setConfig(newConfig)
     }

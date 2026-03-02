@@ -8,14 +8,4 @@ import type { DesignerConfig } from './types/config'
 import 'virtual:uno.css'
 import './styles/main.scss'
 
-export { 
-  Designer, 
-  useDataSourceStore, 
-  useCanvasStore,
-  useTemplatesStore,
-  type DataField, 
-  type DesignerConfig,
-  type TemplateMetadata,
-  ElementType,
-  SvgIcon
-}
+export { Designer, useDataSourceStore, useCanvasStore, useTemplatesStore, type DataField, type DesignerConfig, type TemplateMetadata, ElementType, SvgIcon }

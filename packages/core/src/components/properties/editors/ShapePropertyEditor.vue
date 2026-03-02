@@ -21,50 +21,30 @@ const updateProp = (key: string, value: unknown) => {
 
 <template>
   <div class="property-group">
-    <div class="group-title">图形属性</div>
+    <div class="group-title">
+图形属性
+</div>
     <div class="property-row">
       <label class="property-label">填充颜色</label>
       <div class="color-picker-wrapper">
         <input
-          type="color"
-          class="color-picker"
-          :value="element.backgroundColor"
-          @input="updateProp('backgroundColor', ($event.target as HTMLInputElement).value)"
-        />
+type="color" class="color-picker" :value="element.backgroundColor" @input="updateProp('backgroundColor', ($event.target as HTMLInputElement).value)" />
         <input
-          type="text"
-          class="property-input"
-          :value="element.backgroundColor"
-          @input="updateProp('backgroundColor', ($event.target as HTMLInputElement).value)"
-        />
+type="text" class="property-input" :value="element.backgroundColor" @input="updateProp('backgroundColor', ($event.target as HTMLInputElement).value)" />
       </div>
     </div>
     <div class="property-row">
       <label class="property-label">边框宽度</label>
       <input
-        type="number"
-        class="property-input"
-        :value="element.borderWidth || 0"
-        min="0"
-        max="20"
-        @input="updateProp('borderWidth', Number(($event.target as HTMLInputElement).value))"
-      />
+type="number" class="property-input" :value="element.borderWidth || 0" min="0" max="20" @input="updateProp('borderWidth', Number(($event.target as HTMLInputElement).value))" />
     </div>
     <div class="property-row">
       <label class="property-label">边框颜色</label>
       <div class="color-picker-wrapper">
         <input
-          type="color"
-          class="color-picker"
-          :value="element.borderColor || '#000000'"
-          @input="updateProp('borderColor', ($event.target as HTMLInputElement).value)"
-        />
+type="color" class="color-picker" :value="element.borderColor || '#000000'" @input="updateProp('borderColor', ($event.target as HTMLInputElement).value)" />
         <input
-          type="text"
-          class="property-input"
-          :value="element.borderColor || '#000000'"
-          @input="updateProp('borderColor', ($event.target as HTMLInputElement).value)"
-        />
+type="text" class="property-input" :value="element.borderColor || '#000000'" @input="updateProp('borderColor', ($event.target as HTMLInputElement).value)" />
       </div>
     </div>
   </div>

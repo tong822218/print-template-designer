@@ -63,7 +63,7 @@ export function useCanvasDrop(canvasRef: Ref<HTMLElement | undefined>) {
 
     const elementType = event.dataTransfer?.getData('elementType')
     const elementContent = event.dataTransfer?.getData('text/plain')
-    
+
     console.log('Drop:', { elementType, elementContent })
 
     if (!elementType || !canvasRef.value) return

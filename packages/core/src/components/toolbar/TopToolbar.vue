@@ -216,9 +216,7 @@ const showAdjustSizeDialog = () => {
   customHeight.value = canvasStore.canvas.height
 
   // 查找匹配的预设
-  const matchedPreset = presetPapers.find(
-    p => p.width === canvasStore.canvas.width && p.height === canvasStore.canvas.height
-  )
+  const matchedPreset = presetPapers.find(p => p.width === canvasStore.canvas.width && p.height === canvasStore.canvas.height)
   selectedPreset.value = matchedPreset?.name || 'custom'
 
   showSizeDialog.value = true
@@ -316,9 +314,7 @@ const handleClearCanvas = () => {
  * 当前选中的元素
  */
 const selectedElements = computed(() => {
-  return canvasStore.canvas.elements.filter(el =>
-    canvasStore.canvas.selectedElementIds.includes(el.id)
-  )
+  return canvasStore.canvas.elements.filter(el => canvasStore.canvas.selectedElementIds.includes(el.id))
 })
 
 /**
@@ -363,75 +359,84 @@ const setTextVerticalAlign = (align: 'top' | 'middle' | 'bottom') => {
         <h1 class="toolbar-title">模板设计器</h1>
         <!-- 画布信息（可点击调整） -->
         <div class="canvas-info">
-          <div class="info-badge" @click="showAdjustSizeDialog" title="点击调整画布大小">
-            <SvgIcon name="canvas" :size="14" />
+          <div class="info-badge"
+@click="showAdjustSizeDialog" title="点击调整画布大小">
+            <SvgIcon name="canvas"
+:size="14" />
             <span class="paper-name">{{ currentPaperInfo.name }}</span>
-            <span class="paper-dimensions"
-              >{{ currentPaperInfo.width }} × {{ currentPaperInfo.height }} px</span
-            >
+            <span class="paper-dimensions">{{ currentPaperInfo.width }} × {{ currentPaperInfo.height }} px</span>
           </div>
         </div>
       </div>
 
       <div class="toolbar-right">
         <!-- 数据预览控制 -->
-        <div class="preview-controls" v-if="dataSourceStore.isPreviewMode">
-          <button class="icon-only-btn" @click="dataSourceStore.prevRow" title="上一条数据">
-             <SvgIcon name="arrowLeft" :size="16" />
+        <div v-if="dataSourceStore.isPreviewMode" class="preview-controls">
+          <button class="icon-only-btn"
+@click="dataSourceStore.prevRow" title="上一条数据">
+            <SvgIcon name="arrowLeft"
+:size="16" />
           </button>
           <span class="data-index">{{ dataSourceStore.currentDataIndex + 1 }} / {{ dataSourceStore.mockData.length }}</span>
-          <button class="icon-only-btn" @click="dataSourceStore.nextRow" title="下一条数据">
-             <SvgIcon name="arrowRight" :size="16" />
+          <button class="icon-only-btn"
+@click="dataSourceStore.nextRow" title="下一条数据">
+            <SvgIcon name="arrowRight"
+:size="16" />
           </button>
         </div>
 
-        <button 
-          v-if="toolbarConfig.buttons.includes('preview')"
-          class="toolbar-btn" 
-          :class="{ active: dataSourceStore.isPreviewMode }" 
-          @click="dataSourceStore.togglePreviewMode"
-        >
-          <SvgIcon name="eye" :size="16" />
+        <button v-if="toolbarConfig.buttons.includes('preview')" class="toolbar-btn" :class="{ active: dataSourceStore.isPreviewMode }" @click="dataSourceStore.togglePreviewMode">
+          <SvgIcon name="eye"
+:size="16" />
           <span>{{ dataSourceStore.isPreviewMode ? '退出预览' : '数据预览' }}</span>
         </button>
 
-        <div class="toolbar-divider" v-if="toolbarConfig.buttons.includes('preview')" />
+        <div v-if="toolbarConfig.buttons.includes('preview')" class="toolbar-divider" />
 
-        <button v-if="toolbarConfig.buttons.includes('save')" class="toolbar-btn" @click="handleSave">
-          <SvgIcon name="save" :size="16" />
+        <button v-if="toolbarConfig.buttons.includes('save')"
+class="toolbar-btn" @click="handleSave">
+          <SvgIcon name="save"
+:size="16" />
           <span>保存</span>
         </button>
 
-        <button v-if="toolbarConfig.buttons.includes('load')" class="toolbar-btn" @click="handleLoad">
-          <SvgIcon name="load" :size="16" />
+        <button v-if="toolbarConfig.buttons.includes('load')"
+class="toolbar-btn" @click="handleLoad">
+          <SvgIcon name="load"
+:size="16" />
           <span>加载</span>
         </button>
 
-        <button v-if="toolbarConfig.buttons.includes('preview')" class="toolbar-btn" @click="handlePreview">
-          <SvgIcon name="preview" :size="16" />
+        <button v-if="toolbarConfig.buttons.includes('preview')"
+class="toolbar-btn" @click="handlePreview">
+          <SvgIcon name="preview"
+:size="16" />
           <span>预览</span>
         </button>
-        <button v-if="toolbarConfig.buttons.includes('export')" class="toolbar-btn" @click="showExportOptions">
-          <SvgIcon name="export" :size="16" />
+        <button v-if="toolbarConfig.buttons.includes('export')"
+class="toolbar-btn" @click="showExportOptions">
+          <SvgIcon name="export"
+:size="16" />
           <span>导出</span>
         </button>
 
-        <button v-if="toolbarConfig.buttons.includes('templates')" class="toolbar-btn" @click="handleTemplates">
-          <SvgIcon name="template" :size="16" />
+        <button v-if="toolbarConfig.buttons.includes('templates')"
+class="toolbar-btn" @click="handleTemplates">
+          <SvgIcon name="template"
+:size="16" />
           <span>模板管理</span>
         </button>
 
         <!-- 自定义按钮 -->
-        <template v-for="btn in toolbarConfig.customButtons" :key="btn.id">
-          <div v-if="btn.type === 'separator'" class="toolbar-divider" />
-          <button 
-            v-else
-            class="toolbar-btn" 
-            @click="btn.action?.()"
-            :disabled="typeof btn.disabled === 'function' ? btn.disabled() : btn.disabled"
-          >
-            <component :is="btn.icon" v-if="typeof btn.icon === 'object'" />
-            <SvgIcon v-else-if="typeof btn.icon === 'string'" :name="btn.icon" :size="16" />
+        <template v-for="btn in toolbarConfig.customButtons"
+:key="btn.id">
+          <div v-if="btn.type === 'separator'"
+class="toolbar-divider" />
+          <button v-else class="toolbar-btn" :disabled="typeof btn.disabled === 'function' ? btn.disabled() : btn.disabled" @click="btn.action?.()">
+            <component :is="btn.icon"
+v-if="typeof btn.icon === 'object'" />
+            <SvgIcon v-else-if="typeof btn.icon === 'string'"
+:name="btn.icon" :size="16" />
             <span v-if="btn.title">{{ btn.title }}</span>
           </button>
         </template>
@@ -443,22 +448,14 @@ const setTextVerticalAlign = (align: 'top' | 'middle' | 'bottom') => {
       <!-- 左侧：撤销/重做、缩放、文本对齐 -->
       <div class="toolbar-left-secondary">
         <!-- 撤销/重做（仅图标） -->
-        <button
-          class="icon-only-btn"
-          :disabled="!canUndo"
-          title="撤销 (Ctrl+Z)"
-          @click="handleUndo"
-        >
-          <SvgIcon name="undo" :size="16" />
+        <button class="icon-only-btn" :disabled="!canUndo" title="撤销 (Ctrl+Z)" @click="handleUndo">
+          <SvgIcon name="undo"
+:size="16" />
         </button>
 
-        <button
-          class="icon-only-btn"
-          :disabled="!canRedo"
-          title="重做 (Ctrl+Shift+Z)"
-          @click="handleRedo"
-        >
-          <SvgIcon name="redo" :size="16" />
+        <button class="icon-only-btn" :disabled="!canRedo" title="重做 (Ctrl+Shift+Z)" @click="handleRedo">
+          <SvgIcon name="redo"
+:size="16" />
         </button>
 
         <!-- 缩放控制 -->
@@ -466,68 +463,47 @@ const setTextVerticalAlign = (align: 'top' | 'middle' | 'bottom') => {
 
         <div class="toolbar-divider" />
         <!-- 清空画布按钮 -->
-        <button class="icon-only-btn" title="清空画布" @click="handleClearCanvas">
-          <SvgIcon name="clear" :size="16" />
+        <button class="icon-only-btn"
+title="清空画布" @click="handleClearCanvas">
+          <SvgIcon name="clear"
+:size="16" />
         </button>
 
         <div class="toolbar-divider" />
 
         <!-- 文本对齐按钮组（仅当选中文本时可用） -->
-        <div class="text-align-group" v-if="isSingleTextSelected">
-          <button
-            class="icon-only-btn"
-            :class="{ active: selectedTextElement?.textAlign === 'left' }"
-            title="左对齐"
-            @click="setTextAlign('left')"
-          >
-            <SvgIcon name="alignLeftText" :size="16" />
+        <div v-if="isSingleTextSelected" class="text-align-group">
+          <button class="icon-only-btn" :class="{ active: selectedTextElement?.textAlign === 'left' }" title="左对齐" @click="setTextAlign('left')">
+            <SvgIcon name="alignLeftText"
+:size="16" />
           </button>
 
-          <button
-            class="icon-only-btn"
-            :class="{ active: selectedTextElement?.textAlign === 'center' }"
-            title="居中对齐"
-            @click="setTextAlign('center')"
-          >
-            <SvgIcon name="alignCenterText" :size="16" />
+          <button class="icon-only-btn" :class="{ active: selectedTextElement?.textAlign === 'center' }" title="居中对齐" @click="setTextAlign('center')">
+            <SvgIcon name="alignCenterText"
+:size="16" />
           </button>
 
-          <button
-            class="icon-only-btn"
-            :class="{ active: selectedTextElement?.textAlign === 'right' }"
-            title="右对齐"
-            @click="setTextAlign('right')"
-          >
-            <SvgIcon name="alignRightText" :size="16" />
+          <button class="icon-only-btn" :class="{ active: selectedTextElement?.textAlign === 'right' }" title="右对齐" @click="setTextAlign('right')">
+            <SvgIcon name="alignRightText"
+:size="16" />
           </button>
 
-          <div class="toolbar-divider" style="width: 4px; margin: 0 4px" />
+          <div class="toolbar-divider"
+style="width: 4px; margin: 0 4px" />
 
-          <button
-            class="icon-only-btn"
-            :class="{ active: selectedTextElement?.verticalAlign === 'top' }"
-            title="顶端对齐"
-            @click="setTextVerticalAlign('top')"
-          >
-            <SvgIcon name="alignTopText" :size="16" />
+          <button class="icon-only-btn" :class="{ active: selectedTextElement?.verticalAlign === 'top' }" title="顶端对齐" @click="setTextVerticalAlign('top')">
+            <SvgIcon name="alignTopText"
+:size="16" />
           </button>
 
-          <button
-            class="icon-only-btn"
-            :class="{ active: selectedTextElement?.verticalAlign === 'middle' }"
-            title="垂直居中"
-            @click="setTextVerticalAlign('middle')"
-          >
-            <SvgIcon name="alignMiddleText" :size="16" />
+          <button class="icon-only-btn" :class="{ active: selectedTextElement?.verticalAlign === 'middle' }" title="垂直居中" @click="setTextVerticalAlign('middle')">
+            <SvgIcon name="alignMiddleText"
+:size="16" />
           </button>
 
-          <button
-            class="icon-only-btn"
-            :class="{ active: selectedTextElement?.verticalAlign === 'bottom' }"
-            title="底端对齐"
-            @click="setTextVerticalAlign('bottom')"
-          >
-            <SvgIcon name="alignBottomText" :size="16" />
+          <button class="icon-only-btn" :class="{ active: selectedTextElement?.verticalAlign === 'bottom' }" title="底端对齐" @click="setTextVerticalAlign('bottom')">
+            <SvgIcon name="alignBottomText"
+:size="16" />
           </button>
         </div>
       </div>
@@ -536,58 +512,40 @@ const setTextVerticalAlign = (align: 'top' | 'middle' | 'bottom') => {
       <div class="toolbar-right-secondary">
         <!-- 面板切换按钮 -->
         <div class="panel-toggles">
-          <button
-            class="panel-toggle-btn"
-            :class="{ active: panelVisibility.elementPanel }"
-            title="元素库"
-            @click="togglePanel('elementPanel')"
-          >
-            <SvgIcon name="element" :size="18" />
+          <button class="panel-toggle-btn" :class="{ active: panelVisibility.elementPanel }" title="元素库" @click="togglePanel('elementPanel')">
+            <SvgIcon name="element"
+:size="18" />
           </button>
 
-          <button
-            class="panel-toggle-btn"
-            :class="{ active: panelVisibility.dataPanel }"
-            title="数据源"
-            @click="togglePanel('dataPanel')"
-          >
-            <SvgIcon name="database" :size="18" />
+          <button class="panel-toggle-btn" :class="{ active: panelVisibility.dataPanel }" title="数据源" @click="togglePanel('dataPanel')">
+            <SvgIcon name="database"
+:size="18" />
           </button>
 
-          <button
-            class="panel-toggle-btn"
-            :class="{ active: panelVisibility.propertiesPanel }"
-            title="属性"
-            @click="togglePanel('propertiesPanel')"
-          >
-            <SvgIcon name="properties" :size="18" />
+          <button class="panel-toggle-btn" :class="{ active: panelVisibility.propertiesPanel }" title="属性" @click="togglePanel('propertiesPanel')">
+            <SvgIcon name="properties"
+:size="18" />
           </button>
 
-          <button
-            class="panel-toggle-btn"
-            :class="{ active: panelVisibility.layerPanel }"
-            title="图层"
-            @click="togglePanel('layerPanel')"
-          >
-            <SvgIcon name="layers" :size="18" />
+          <button class="panel-toggle-btn" :class="{ active: panelVisibility.layerPanel }" title="图层" @click="togglePanel('layerPanel')">
+            <SvgIcon name="layers"
+:size="18" />
           </button>
 
           <!-- 标尺（仅图标） -->
-          <button
-            class="icon-only-btn"
-            :class="{ active: appStore.showRuler }"
-            title="显示/隐藏标尺"
-            @click="appStore.toggleRuler()"
-          >
-            <SvgIcon name="ruler" :size="16" />
+          <button class="icon-only-btn" :class="{ active: appStore.showRuler }" title="显示/隐藏标尺" @click="appStore.toggleRuler()">
+            <SvgIcon name="ruler"
+:size="16" />
           </button>
         </div>
 
         <div class="toolbar-divider" />
 
         <!-- 帮助（仅图标） -->
-        <button class="icon-only-btn" @click="showShortcutsHelp" title="快捷键帮助 (Ctrl+/)">
-          <SvgIcon name="help" :size="16" />
+        <button class="icon-only-btn"
+@click="showShortcutsHelp" title="快捷键帮助 (Ctrl+/)">
+          <SvgIcon name="help"
+:size="16" />
         </button>
       </div>
     </div>
@@ -595,11 +553,13 @@ const setTextVerticalAlign = (align: 'top' | 'middle' | 'bottom') => {
 
   <!-- 导出对话框 -->
   <Teleport to="body">
-    <div v-if="showExportDialog" class="dialog-overlay" @click.self="showExportDialog = false">
+    <div v-if="showExportDialog"
+class="dialog-overlay" @click.self="showExportDialog = false">
       <div class="dialog-content">
         <div class="dialog-header">
           <h2>导出模板</h2>
-          <button class="close-btn" @click="showExportDialog = false">×</button>
+          <button
+class="close-btn" @click="showExportDialog = false">×</button>
         </div>
 
         <div class="dialog-body">
@@ -607,9 +567,11 @@ const setTextVerticalAlign = (align: 'top' | 'middle' | 'bottom') => {
             <label class="form-label">导出格式</label>
             <div class="export-format-options">
               <label class="format-option">
-                <input v-model="exportFormat" type="radio" value="image" :disabled="isExporting" />
+                <input
+v-model="exportFormat" type="radio" value="image" :disabled="isExporting" />
                 <div class="format-option-content">
-                  <SvgIcon name="image" :size="24" />
+                  <SvgIcon name="image"
+:size="24" />
                   <div>
                     <div class="format-title">图片 (PNG)</div>
                     <div class="format-desc">导出为高清图片</div>
@@ -618,9 +580,11 @@ const setTextVerticalAlign = (align: 'top' | 'middle' | 'bottom') => {
               </label>
 
               <label class="format-option">
-                <input v-model="exportFormat" type="radio" value="pdf" :disabled="isExporting" />
+                <input
+v-model="exportFormat" type="radio" value="pdf" :disabled="isExporting" />
                 <div class="format-option-content">
-                  <SvgIcon name="template" :size="24" />
+                  <SvgIcon name="template"
+:size="24" />
                   <div>
                     <div class="format-title">PDF 文档</div>
                     <div class="format-desc">导出为 PDF 文档</div>
@@ -631,20 +595,20 @@ const setTextVerticalAlign = (align: 'top' | 'middle' | 'bottom') => {
           </div>
 
           <div class="form-info">
-            <SvgIcon name="help" :size="14" />
+            <SvgIcon name="help"
+:size="14" />
             <span>导出的文件将包含当前画布的所有元素</span>
           </div>
         </div>
 
         <div class="dialog-footer">
-          <button
-            class="btn btn-secondary"
-            :disabled="isExporting"
-            @click="showExportDialog = false"
-          >
-            取消
-          </button>
-          <button class="btn btn-primary" @click="handleExport" :disabled="isExporting">
+          <button class="btn btn-secondary"
+:disabled="isExporting" @click="showExportDialog = false"
+>
+取消
+</button>
+          <button class="btn btn-primary"
+@click="handleExport" :disabled="isExporting">
             {{ isExporting ? '导出中...' : '导出' }}
           </button>
         </div>
@@ -654,20 +618,25 @@ const setTextVerticalAlign = (align: 'top' | 'middle' | 'bottom') => {
 
   <!-- 调整画布大小对话框 -->
   <Teleport to="body">
-    <div v-if="showSizeDialog" class="dialog-overlay" @click.self="showSizeDialog = false">
+    <div v-if="showSizeDialog"
+class="dialog-overlay" @click.self="showSizeDialog = false">
       <div class="dialog-content">
         <div class="dialog-header">
           <h2>调整画布大小</h2>
-          <button class="close-btn" @click="showSizeDialog = false">×</button>
+          <button
+class="close-btn" @click="showSizeDialog = false">×</button>
         </div>
 
         <div class="dialog-body">
           <div class="form-group">
             <label class="form-label">预设纸张</label>
-            <select v-model="selectedPreset" class="form-select" @change="onPresetChange">
-              <option v-for="paper in presetPapers" :key="paper.name" :value="paper.name">
-                {{ paper.name }} ({{ paper.width }} x {{ paper.height }} px)
-              </option>
+            <select v-model="selectedPreset"
+class="form-select" @change="onPresetChange">
+              <option v-for="paper in presetPapers"
+:key="paper.name" :value="paper.name"
+>
+{{ paper.name }} ({{ paper.width }} x {{ paper.height }} px)
+</option>
               <option value="custom">自定义</option>
             </select>
           </div>
@@ -675,36 +644,31 @@ const setTextVerticalAlign = (align: 'top' | 'middle' | 'bottom') => {
           <div class="form-row">
             <div class="form-group">
               <label class="form-label">宽度</label>
-              <input
-                v-model.number="customWidth"
-                type="number"
-                class="form-input"
-                :disabled="selectedPreset !== 'custom'"
-                min="100"
-              />
+              <input v-model.number="customWidth"
+type="number" class="form-input" :disabled="selectedPreset !== 'custom'" min="100"
+/>
             </div>
 
             <div class="form-group">
               <label class="form-label">高度</label>
-              <input
-                v-model.number="customHeight"
-                type="number"
-                class="form-input"
-                :disabled="selectedPreset !== 'custom'"
-                min="100"
-              />
+              <input v-model.number="customHeight"
+type="number" class="form-input" :disabled="selectedPreset !== 'custom'" min="100"
+/>
             </div>
           </div>
 
           <div class="form-info">
-            <SvgIcon name="help" :size="14" />
+            <SvgIcon name="help"
+:size="14" />
             <span>1 mm ≈ 3.78 px (96 DPI)</span>
           </div>
         </div>
 
         <div class="dialog-footer">
-          <button class="btn btn-secondary" @click="showSizeDialog = false">取消</button>
-          <button class="btn btn-primary" @click="applyCanvasSize">应用</button>
+          <button
+class="btn btn-secondary" @click="showSizeDialog = false">取消</button>
+          <button
+class="btn btn-primary" @click="applyCanvasSize">应用</button>
         </div>
       </div>
     </div>

@@ -28,10 +28,6 @@ interface Props {
 
 interface Emits {
   (e: 'mousedown', event: MouseEvent): void
-  (
-    e: 'resize-start',
-    data: { elementId: string; direction: string; startX: number; startY: number }
-  ): void
   (e: 'paste', data: string[][]): void
   (
     e: 'update-cell-selection',
@@ -68,10 +64,7 @@ const dragStartCell = ref<{ row: number; col: number } | null>(null)
 
 // 是否显示单元格工具栏（单选或多选单元格时都显示）
 const showCellToolbar = computed(() => {
-  return (
-    (props.element.selectedCell !== null && props.element.selectedCell !== undefined) ||
-    (props.element.selectedCells && props.element.selectedCells.length > 0)
-  )
+  return (props.element.selectedCell !== null && props.element.selectedCell !== undefined) || (props.element.selectedCells && props.element.selectedCells.length > 0)
 })
 
 // 判断是否是单个单元格选中（用于禁用合并按钮）
@@ -89,14 +82,10 @@ const showDragHandle = computed(() => {
  */
 const tableContainerStyle = computed(() => {
   // 生成 grid-template-columns
-  const gridTemplateColumns = props.element.columnWidths
-    ? props.element.columnWidths.map(w => `${w}px`).join(' ')
-    : `repeat(${props.element.columns}, 100px)`
+  const gridTemplateColumns = props.element.columnWidths ? props.element.columnWidths.map(w => `${w}px`).join(' ') : `repeat(${props.element.columns}, 100px)`
 
   // 生成 grid-template-rows
-  const gridTemplateRows = props.element.rowHeights
-    ? props.element.rowHeights.map(h => `${h}px`).join(' ')
-    : `repeat(${props.element.rows}, 50px)`
+  const gridTemplateRows = props.element.rowHeights ? props.element.rowHeights.map(h => `${h}px`).join(' ') : `repeat(${props.element.rows}, 50px)`
 
   return {
     gridTemplateColumns,
@@ -195,12 +184,8 @@ const getCellStyle = (rowIndex: number, cellIndex: number) => {
     // 只显示右边框和下边框，避免重叠（最后一列/行补全四边）
     borderTop: `${props.element.borderWidth}px solid ${props.element.borderColor}`,
     borderLeft: `${props.element.borderWidth}px solid ${props.element.borderColor}`,
-    borderRight: isLastColumn
-      ? `${props.element.borderWidth}px solid ${props.element.borderColor}`
-      : 'none',
-    borderBottom: isLastRow
-      ? `${props.element.borderWidth}px solid ${props.element.borderColor}`
-      : 'none',
+    borderRight: isLastColumn ? `${props.element.borderWidth}px solid ${props.element.borderColor}` : 'none',
+    borderBottom: isLastRow ? `${props.element.borderWidth}px solid ${props.element.borderColor}` : 'none',
     padding: `${props.element.cellPadding || 4}px`,
     // CSS Grid 定位
     gridColumn: `${gridColumnStart} / ${gridColumnEnd}`,
@@ -286,11 +271,7 @@ const isCellHidden = (rowIndex: number, cellIndex: number) => {
 
   // 检查是否在某个合并单元格的范围内（但不包括起始单元格）
   return props.element.mergedCells.some(mc => {
-    const isInRange =
-      rowIndex >= mc.row &&
-      rowIndex < mc.row + mc.rowSpan &&
-      cellIndex >= mc.col &&
-      cellIndex < mc.col + mc.colSpan
+    const isInRange = rowIndex >= mc.row && rowIndex < mc.row + mc.rowSpan && cellIndex >= mc.col && cellIndex < mc.col + mc.colSpan
 
     // 排除起始单元格本身
     return isInRange && !(rowIndex === mc.row && cellIndex === mc.col)
@@ -319,19 +300,6 @@ const handlePaste = (event: ClipboardEvent) => {
   if (tableData.length > 0) {
     emit('paste', tableData)
   }
-}
-
-/**
- * 开始调整大小
- */
-const handleResizeStart = (event: MouseEvent, direction: string) => {
-  event.stopPropagation()
-  emit('resize-start', {
-    elementId: props.element.id,
-    direction,
-    startX: event.clientX,
-    startY: event.clientY,
-  })
 }
 
 /**
@@ -378,21 +346,13 @@ const getCellClasses = (rowIndex: number, cellIndex: number) => {
 
   // 选中状态
   if (props.element.selectedCell) {
-    if (
-      props.element.selectedCell.row === rowIndex &&
-      props.element.selectedCell.col === cellIndex
-    ) {
+    if (props.element.selectedCell.row === rowIndex && props.element.selectedCell.col === cellIndex) {
       classes.push('is-selected')
     }
   } else if (props.element.selectedCells && props.element.selectedCells.length > 0) {
     // 检查是否在选中的范围内
     const inRange = props.element.selectedCells.some(range => {
-      return (
-        rowIndex >= range.startRow &&
-        rowIndex <= range.endRow &&
-        cellIndex >= range.startCol &&
-        cellIndex <= range.endCol
-      )
+      return rowIndex >= range.startRow && rowIndex <= range.endRow && cellIndex >= range.startCol && cellIndex <= range.endCol
     })
     if (inRange) {
       classes.push('in-selection-range')
@@ -649,26 +609,17 @@ const handleRowResizeStart = (rowIndex: number, event: MouseEvent) => {
 </script>
 
 <template>
-  <div
-    class="table-element"
-    :class="{ 'is-selected': isSelected }"
-    :style="elementStyle"
-    @paste="handlePaste"
-  >
+  <div class="table-element" :class="{ 'is-selected': isSelected }" :style="elementStyle" @paste="handlePaste">
     <!-- 单元格操作工具栏 -->
-    <div v-if="showCellToolbar" class="cell-selection-toolbar">
+    <div v-if="showCellToolbar"
+class="cell-selection-toolbar">
       <!-- 合并/拆分 -->
       <div class="toolbar-section">
-        <button
-          class="toolbar-btn"
-          :disabled="isSingleCellSelected"
-          :class="{ disabled: isSingleCellSelected }"
-          @click="handleMergeCells"
-          title="合并单元格"
-        >
+        <button class="toolbar-btn" :disabled="isSingleCellSelected" :class="{ disabled: isSingleCellSelected }" title="合并单元格" @click="handleMergeCells">
           <MergeCellsIcon />
         </button>
-        <button class="toolbar-btn" @click="handleSplitCells" title="拆分单元格">
+        <button class="toolbar-btn"
+@click="handleSplitCells" title="拆分单元格">
           <SplitCellsIcon />
         </button>
       </div>
@@ -677,20 +628,24 @@ const handleRowResizeStart = (rowIndex: number, event: MouseEvent) => {
 
       <!-- 行操作 -->
       <div class="toolbar-section">
-        <button class="toolbar-btn" @click="handleAddRow" title="添加行">
+        <button class="toolbar-btn"
+@click="handleAddRow" title="添加行">
           <AddRowIcon />
         </button>
-        <button class="toolbar-btn" @click="handleDeleteRow" title="删除行">
+        <button class="toolbar-btn"
+@click="handleDeleteRow" title="删除行">
           <DeleteRowIcon />
         </button>
       </div>
 
       <!-- 列操作 -->
       <div class="toolbar-section">
-        <button class="toolbar-btn" @click="handleAddColumn" title="添加列">
+        <button class="toolbar-btn"
+@click="handleAddColumn" title="添加列">
           <AddColumnIcon />
         </button>
-        <button class="toolbar-btn" @click="handleDeleteColumn" title="删除列">
+        <button class="toolbar-btn"
+@click="handleDeleteColumn" title="删除列">
           <DeleteColumnIcon />
         </button>
       </div>
@@ -699,13 +654,16 @@ const handleRowResizeStart = (rowIndex: number, event: MouseEvent) => {
 
       <!-- 水平对齐 -->
       <div class="toolbar-section">
-        <button class="toolbar-btn" @click.stop="handleAlign('left')" title="左对齐">
+        <button class="toolbar-btn"
+@click.stop="handleAlign('left')" title="左对齐">
           <AlignLeftIcon />
         </button>
-        <button class="toolbar-btn" @click.stop="handleAlign('center')" title="水平居中">
+        <button class="toolbar-btn"
+@click.stop="handleAlign('center')" title="水平居中">
           <AlignCenterIcon />
         </button>
-        <button class="toolbar-btn" @click.stop="handleAlign('right')" title="右对齐">
+        <button class="toolbar-btn"
+@click.stop="handleAlign('right')" title="右对齐">
           <AlignRightIcon />
         </button>
       </div>
@@ -714,31 +672,29 @@ const handleRowResizeStart = (rowIndex: number, event: MouseEvent) => {
 
       <!-- 垂直对齐 -->
       <div class="toolbar-section">
-        <button class="toolbar-btn" @click.stop="handleVerticalAlign('top')" title="顶部对齐">
+        <button class="toolbar-btn"
+@click.stop="handleVerticalAlign('top')" title="顶部对齐">
           <AlignTopIcon />
         </button>
-        <button class="toolbar-btn" @click.stop="handleVerticalAlign('middle')" title="垂直居中">
+        <button class="toolbar-btn"
+@click.stop="handleVerticalAlign('middle')" title="垂直居中">
           <AlignMiddleIcon />
         </button>
-        <button class="toolbar-btn" @click.stop="handleVerticalAlign('bottom')" title="底部对齐">
+        <button class="toolbar-btn"
+@click.stop="handleVerticalAlign('bottom')" title="底部对齐">
           <AlignBottomIcon />
         </button>
       </div>
     </div>
 
     <!-- 表格 -->
-    <div
-      class="table-container"
-      :style="tableContainerStyle"
-      @mousedown.stop="handleTableContainerClick"
-      @click.stop
-    >
+    <div class="table-container" :style="tableContainerStyle" @mousedown.stop="handleTableContainerClick" @click.stop>
       <!-- 行高调整手柄（每行底部） -->
       <template v-if="!isPreview">
         <div
-          v-for="(row, rowIndex) in element.data"
-          :key="`row-resize-${rowIndex}`"
+          v-for="(_, rowIndex) in element.data"
           v-show="!isDraggingCells"
+          :key="`row-resize-${rowIndex}`"
           class="row-resize-handle"
           :style="{
             top: `${getRowBottomPosition(rowIndex)}px`,
@@ -749,11 +705,12 @@ const handleRowResizeStart = (rowIndex: number, event: MouseEvent) => {
         />
       </template>
 
-      <template v-for="(row, rowIndex) in element.data" :key="`row-${rowIndex}`">
+      <template v-for="(row, rowIndex) in element.data"
+:key="`row-${rowIndex}`">
         <div
           v-for="(cell, cellIndex) in row"
-          :key="`${rowIndex}-${cellIndex}`"
           v-show="!isCellHidden(rowIndex, cellIndex)"
+          :key="`${rowIndex}-${cellIndex}`"
           class="table-cell"
           :class="getCellClasses(rowIndex, cellIndex)"
           :style="getCellStyle(rowIndex, cellIndex)"
@@ -769,8 +726,8 @@ const handleRowResizeStart = (rowIndex: number, event: MouseEvent) => {
       <template v-if="!isPreview">
         <div
           v-for="(_, colIndex) in element.columns"
-          :key="`col-resize-${colIndex}`"
           v-show="!isDraggingCells"
+          :key="`col-resize-${colIndex}`"
           class="column-resize-handle"
           :style="{
             left: `${element.columnWidths?.slice(0, colIndex + 1).reduce((a, b) => a + b, 0) || (colIndex + 1) * 100}px`,
@@ -783,7 +740,8 @@ const handleRowResizeStart = (rowIndex: number, event: MouseEvent) => {
     </div>
 
     <!-- 拖动手柄（始终显示，用于选中和拖动表格） -->
-    <div v-if="showDragHandle" class="drag-handle" @mousedown.stop="handleDragHandleMouseDown" />
+    <div v-if="showDragHandle"
+class="drag-handle" @mousedown.stop="handleDragHandleMouseDown" />
   </div>
 </template>
 
@@ -1003,7 +961,6 @@ const handleRowResizeStart = (rowIndex: number, event: MouseEvent) => {
     cursor: nwse-resize;
   }
 }
-
 
 .drag-handle {
   position: absolute;

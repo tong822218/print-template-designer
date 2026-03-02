@@ -14,19 +14,19 @@ const listStyle = computed<CSSProperties>(() => {
     return {
       display: 'flex',
       flexDirection: 'column',
-      gap: '8px'
+      gap: '8px',
     }
   }
   return {
     display: 'grid',
     gridTemplateColumns: `repeat(${elementPanelConfig.value.gridColumns}, 1fr)`,
-    gap: '8px'
+    gap: '8px',
   }
 })
 
 const itemStyle = computed<CSSProperties>(() => {
   return {
-    height: `${elementPanelConfig.value.itemHeight}px`
+    height: `${elementPanelConfig.value.itemHeight}px`,
   }
 })
 
@@ -61,11 +61,7 @@ const ImageIcon = () =>
       stroke: 'currentColor',
       'stroke-width': '2',
     },
-    [
-      h('rect', { x: '3', y: '3', width: '18', height: '18', rx: '2', ry: '2' }),
-      h('circle', { cx: '8.5', cy: '8.5', r: '1.5' }),
-      h('polyline', { points: '21 15 16 10 5 21' }),
-    ]
+    [h('rect', { x: '3', y: '3', width: '18', height: '18', rx: '2', ry: '2' }), h('circle', { cx: '8.5', cy: '8.5', r: '1.5' }), h('polyline', { points: '21 15 16 10 5 21' })]
   )
 
 const TableIcon = () =>
@@ -254,21 +250,18 @@ defineExpose({
     :style="elementPanelConfig.style"
   >
     <template #icon>
-      <svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-        <rect x="3" y="3" width="18" height="18" rx="2" stroke-width="2" />
-        <path d="M12 8v8M8 12h8" stroke-width="2" />
+      <svg class="header-icon"
+viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <rect x="3"
+y="3" width="18" height="18" rx="2" stroke-width="2" />
+        <path d="M12 8v8M8 12h8"
+stroke-width="2" />
       </svg>
     </template>
 
-    <div class="element-list" :style="listStyle">
-      <div
-        v-for="element in elements"
-        :key="element.type"
-        class="element-item"
-        :style="itemStyle"
-        draggable="true"
-        @dragstart="handleDragStart($event, element.type)"
-      >
+    <div class="element-list"
+:style="listStyle">
+      <div v-for="element in elements" :key="element.type" class="element-item" :style="itemStyle" draggable="true" @dragstart="handleDragStart($event, element.type)">
         <div class="element-icon">
           <component :is="element.icon" />
         </div>
@@ -318,11 +311,7 @@ defineExpose({
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(
-    135deg,
-    rgba($primary-color, 0.1) 0%,
-    rgba($primary-color, 0.05) 100%
-  );
+  background: linear-gradient(135deg, rgba($primary-color, 0.1) 0%, rgba($primary-color, 0.05) 100%);
   border-radius: $border-radius-md;
   margin-bottom: $spacing-sm;
   color: $primary-color;

@@ -22,16 +22,24 @@
  * ```
  */
 
-import { setGlobalConfig, resetGlobalConfig, useConfig } from '@core/composables/useConfig'
-import type { DesignerConfig } from '@core/config'
-import { defaultConfig } from '@core/config'
+import {
+  setGlobalConfig,
+  resetGlobalConfig,
+  useConfig,
+  defaultDesignerConfig,
+} from '@core/composables/useConfig'
+import type { DesignerConfig } from '@core/types/config'
+
+type DeepPartial<T> = {
+  [P in keyof T]?: T[P] extends object ? DeepPartial<T[P]> : T[P]
+}
 
 /**
  * 设置全局配置
  *
  * @param config 配置对象
  */
-export function setConfig(config: Partial<DesignerConfig>) {
+export function setConfig(config: DeepPartial<DesignerConfig>) {
   setGlobalConfig(config)
 }
 
@@ -54,15 +62,15 @@ export function getConfig() {
  * 获取默认配置
  */
 export function getDefaultConfig() {
-  return { ...defaultConfig }
+  return { ...defaultDesignerConfig }
 }
 
 /**
  * 导出类型定义
  */
-export type { DesignerConfig } from '@core/config'
+export type { DesignerConfig } from '@core/types/config'
 
 /**
  * 导出默认配置
  */
-export { defaultConfig }
+export const defaultConfig = { ...defaultDesignerConfig }

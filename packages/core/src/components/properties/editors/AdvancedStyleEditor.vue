@@ -37,8 +37,10 @@ const opacity = computed({
       <div class="control-row">
         <label class="control-label">不透明度</label>
         <div class="control-group">
-          <input v-model.number="opacity" type="range" min="0" max="100" class="slider-input" />
-          <input v-model.number="opacity" type="number" min="0" max="100" class="number-input" />
+          <input
+v-model.number="opacity" type="range" min="0" max="100" class="slider-input" />
+          <input
+v-model.number="opacity" type="number" min="0" max="100" class="number-input" />
           <span class="unit">%</span>
         </div>
       </div>

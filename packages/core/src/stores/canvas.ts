@@ -6,16 +6,7 @@ import { defineStore } from 'pinia'
 import type { CanvasState, Element, HistoryState } from '@core/types'
 import { ElementType } from '@core/types'
 import { deepClone } from '@core/utils'
-import type {
-  TextElement,
-  ImageElement,
-  RectangleElement,
-  CircleElement,
-  TableElement,
-  LineElement,
-  BarcodeElement,
-  QrCodeElement,
-} from '@core/types'
+import type { TextElement, ImageElement, RectangleElement, CircleElement, TableElement, LineElement, BarcodeElement, QrCodeElement } from '@core/types'
 
 const defaultCanvasState: CanvasState = {
   width: 794, // A4 宽度 (96 DPI)
@@ -31,23 +22,13 @@ const getNextZIndex = (elements: Element[]) => {
   return maxZIndex + 1
 }
 
-const applyElementUpdates = (
-  present: CanvasState,
-  id: string,
-  updates: Partial<Element>,
-  skipAutoPosition: boolean
-) => {
+const applyElementUpdates = (present: CanvasState, id: string, updates: Partial<Element>, skipAutoPosition: boolean) => {
   const index = present.elements.findIndex(el => el.id === id)
   if (index === -1) return
 
   const element = present.elements[index]
 
-  if (
-    !skipAutoPosition &&
-    element.type === ElementType.LINE &&
-    updates.rotation !== undefined &&
-    updates.rotation !== element.rotation
-  ) {
+  if (!skipAutoPosition && element.type === ElementType.LINE && updates.rotation !== undefined && updates.rotation !== element.rotation) {
     const oldAngle = ((element.rotation || 0) * Math.PI) / 180
     const newAngle = (updates.rotation * Math.PI) / 180
     const width = element.width
@@ -70,6 +51,111 @@ const applyElementUpdates = (
   }
 
   present.elements[index] = { ...present.elements[index], ...updates } as Element
+}
+
+const shiftMergedCellsOnInsertRow = (
+  mergedCells: import('@core/types').MergedCell[] | undefined,
+  insertIndex: number
+) => {
+  if (!mergedCells) return undefined
+
+  return mergedCells.map(cell => {
+    const endRow = cell.row + cell.rowSpan - 1
+
+    if (cell.row >= insertIndex) {
+      return { ...cell, row: cell.row + 1 }
+    }
+
+    if (cell.row < insertIndex && endRow >= insertIndex) {
+      return { ...cell, rowSpan: cell.rowSpan + 1 }
+    }
+
+    return cell
+  })
+}
+
+const shiftMergedCellsOnDeleteRow = (
+  mergedCells: import('@core/types').MergedCell[] | undefined,
+  deleteIndex: number
+) => {
+  if (!mergedCells) return undefined
+
+  return mergedCells.flatMap(cell => {
+    const endRow = cell.row + cell.rowSpan - 1
+
+    if (deleteIndex < cell.row) {
+      return [{ ...cell, row: cell.row - 1 }]
+    }
+
+    if (deleteIndex > endRow) {
+      return [cell]
+    }
+
+    if (cell.rowSpan <= 1) {
+      return []
+    }
+
+    return [{ ...cell, rowSpan: cell.rowSpan - 1 }]
+  })
+}
+
+const shiftMergedCellsOnInsertColumn = (
+  mergedCells: import('@core/types').MergedCell[] | undefined,
+  insertIndex: number
+) => {
+  if (!mergedCells) return undefined
+
+  return mergedCells.map(cell => {
+    const endCol = cell.col + cell.colSpan - 1
+
+    if (cell.col >= insertIndex) {
+      return { ...cell, col: cell.col + 1 }
+    }
+
+    if (cell.col < insertIndex && endCol >= insertIndex) {
+      return { ...cell, colSpan: cell.colSpan + 1 }
+    }
+
+    return cell
+  })
+}
+
+const shiftMergedCellsOnDeleteColumn = (
+  mergedCells: import('@core/types').MergedCell[] | undefined,
+  deleteIndex: number
+) => {
+  if (!mergedCells) return undefined
+
+  return mergedCells.flatMap(cell => {
+    const endCol = cell.col + cell.colSpan - 1
+
+    if (deleteIndex < cell.col) {
+      return [{ ...cell, col: cell.col - 1 }]
+    }
+
+    if (deleteIndex > endCol) {
+      return [cell]
+    }
+
+    if (cell.colSpan <= 1) {
+      return []
+    }
+
+    return [{ ...cell, colSpan: cell.colSpan - 1 }]
+  })
+}
+
+const normalizeZIndices = (elements: Element[]) => {
+  const sorted = [...elements].sort((a, b) => (a.zIndex || 0) - (b.zIndex || 0))
+  sorted.forEach((element, index) => {
+    element.zIndex = index + 1
+  })
+}
+
+const applyZOrder = (orderedElements: Element[]) => {
+  orderedElements.forEach((element, index) => {
+    element.zIndex = index + 1
+  })
 }
 
 export const useCanvasStore = defineStore('canvas', {
@@ -191,9 +277,7 @@ export const useCanvasStore = defineStore('canvas', {
      */
     deleteSelectedElements() {
       this.saveToHistory()
-      this.present.elements = this.present.elements.filter(
-        el => !this.present.selectedElementIds.includes(el.id)
-      )
+      this.present.elements = this.present.elements.filter(el => !this.present.selectedElementIds.includes(el.id))
       this.present.selectedElementIds = []
     },
 
@@ -237,8 +321,7 @@ export const useCanvasStore = defineStore('canvas', {
         ;(element as import('@core/types').TableElement).selectedCell = selection.selectedCell
       }
       if (selection.selectedCells !== undefined) {
-        ;(element as import('@core/types').TableElement).selectedCells =
-          selection.selectedCells || undefined
+        ;(element as import('@core/types').TableElement).selectedCells = selection.selectedCells || undefined
       }
 
       // 自动选中表格元素（使用 setSelectedElements 以触发智能清除逻辑）
@@ -269,9 +352,7 @@ export const useCanvasStore = defineStore('canvas', {
      * 合并表格单元格
      */
     mergeTableCells(elementId: string, range: import('@core/types').TableCellRange) {
-      const element = this.present.elements.find(
-        el => el.id === elementId
-      ) as import('@core/types').TableElement
+      const element = this.present.elements.find(el => el.id === elementId) as import('@core/types').TableElement
       if (!element || element.type !== ElementType.TABLE) return
 
       this.saveToHistory()
@@ -283,12 +364,7 @@ export const useCanvasStore = defineStore('canvas', {
         const mcEndCol = mc.col + mc.colSpan - 1
 
         // 检查两个矩形是否重叠
-        return !(
-          range.endRow < mc.row ||
-          range.startRow > mcEndRow ||
-          range.endCol < mc.col ||
-          range.startCol > mcEndCol
-        )
+        return !(range.endRow < mc.row || range.startRow > mcEndRow || range.endCol < mc.col || range.startCol > mcEndCol)
       }
 
       // 移除与新合并区域重叠的所有现有合并单元格
@@ -314,26 +390,20 @@ export const useCanvasStore = defineStore('canvas', {
      * 拆分表格单元格
      */
     splitTableCell(elementId: string, cell: { row: number; col: number }) {
-      const element = this.present.elements.find(
-        el => el.id === elementId
-      ) as import('@core/types').TableElement
+      const element = this.present.elements.find(el => el.id === elementId) as import('@core/types').TableElement
       if (!element || element.type !== ElementType.TABLE) return
 
       this.saveToHistory()
 
       // 从合并单元格数组中移除
-      element.mergedCells = (element.mergedCells || []).filter(
-        mc => !(mc.row === cell.row && mc.col === cell.col)
-      )
+      element.mergedCells = (element.mergedCells || []).filter(mc => !(mc.row === cell.row && mc.col === cell.col))
     },
 
     /**
      * 添加表格行
      */
     addTableRow(elementId: string, position: 'above' | 'below', rowIndex: number) {
-      const element = this.present.elements.find(
-        el => el.id === elementId
-      ) as import('@core/types').TableElement
+      const element = this.present.elements.find(el => el.id === elementId) as import('@core/types').TableElement
       if (!element || element.type !== ElementType.TABLE) return
 
       this.saveToHistory()
@@ -345,6 +415,7 @@ export const useCanvasStore = defineStore('canvas', {
       } else {
         element.data.splice(rowIndex + 1, 0, newRow)
       }
+      const insertIndex = position === 'above' ? rowIndex : rowIndex + 1
 
       element.rows = element.data.length
 
@@ -366,20 +437,14 @@ export const useCanvasStore = defineStore('canvas', {
       }
 
       // 调整合并单元格的行索引
-      if (element.mergedCells) {
-        element.mergedCells = element.mergedCells.map(mc =>
-          mc.row > rowIndex ? { ...mc, row: mc.row + 1 } : mc
-        )
-      }
+      element.mergedCells = shiftMergedCellsOnInsertRow(element.mergedCells, insertIndex)
     },
 
     /**
      * 删除表格行
      */
     deleteTableRow(elementId: string, rowIndex: number) {
-      const element = this.present.elements.find(
-        el => el.id === elementId
-      ) as import('@core/types').TableElement
+      const element = this.present.elements.find(el => el.id === elementId) as import('@core/types').TableElement
       if (!element || element.type !== ElementType.TABLE) return
       if (element.rows <= 1) return // 不能删除最后一行
 
@@ -396,20 +461,14 @@ export const useCanvasStore = defineStore('canvas', {
       }
 
       // 移除或调整合并单元格
-      if (element.mergedCells) {
-        element.mergedCells = element.mergedCells
-          .filter(mc => mc.row !== rowIndex)
-          .map(mc => (mc.row > rowIndex ? { ...mc, row: mc.row - 1 } : mc))
-      }
+      element.mergedCells = shiftMergedCellsOnDeleteRow(element.mergedCells, rowIndex)
     },
 
     /**
      * 添加表格列
      */
     addTableColumn(elementId: string, position: 'before' | 'after', colIndex: number) {
-      const element = this.present.elements.find(
-        el => el.id === elementId
-      ) as import('@core/types').TableElement
+      const element = this.present.elements.find(el => el.id === elementId) as import('@core/types').TableElement
       if (!element || element.type !== ElementType.TABLE) return
 
       this.saveToHistory()
@@ -422,6 +481,7 @@ export const useCanvasStore = defineStore('canvas', {
           row.splice(colIndex + 1, 0, emptyCell)
         }
       })
+      const insertIndex = position === 'before' ? colIndex : colIndex + 1
 
       element.columns = element.data[0]?.length || element.columns
 
@@ -443,20 +503,14 @@ export const useCanvasStore = defineStore('canvas', {
       }
 
       // 调整合并单元格的列索引
-      if (element.mergedCells) {
-        element.mergedCells = element.mergedCells.map(mc =>
-          mc.col > colIndex ? { ...mc, col: mc.col + 1 } : mc
-        )
-      }
+      element.mergedCells = shiftMergedCellsOnInsertColumn(element.mergedCells, insertIndex)
     },
 
     /**
      * 删除表格列
      */
     deleteTableColumn(elementId: string, colIndex: number) {
-      const element = this.present.elements.find(
-        el => el.id === elementId
-      ) as import('@core/types').TableElement
+      const element = this.present.elements.find(el => el.id === elementId) as import('@core/types').TableElement
       if (!element || element.type !== ElementType.TABLE) return
       if (element.columns <= 1) return // 不能删除最后一列
 
@@ -476,25 +530,14 @@ export const useCanvasStore = defineStore('canvas', {
       }
 
       // 移除或调整合并单元格
-      if (element.mergedCells) {
-        element.mergedCells = element.mergedCells
-          .filter(mc => mc.col !== colIndex)
-          .map(mc => (mc.col > colIndex ? { ...mc, col: mc.col - 1 } : mc))
-      }
+      element.mergedCells = shiftMergedCellsOnDeleteColumn(element.mergedCells, colIndex)
     },
 
     /**
      * 更新单元格对齐
      */
-    updateCellAlignment(
-      elementId: string,
-      range: import('@core/types').TableCellRange,
-      alignType: 'textAlign' | 'verticalAlign',
-      value: string
-    ) {
-      const element = this.present.elements.find(
-        el => el.id === elementId
-      ) as import('@core/types').TableElement
+    updateCellAlignment(elementId: string, range: import('@core/types').TableCellRange, alignType: 'textAlign' | 'verticalAlign', value: string) {
+      const element = this.present.elements.find(el => el.id === elementId) as import('@core/types').TableElement
       if (!element || element.type !== ElementType.TABLE) return
 
       this.saveToHistory()
@@ -519,14 +562,8 @@ export const useCanvasStore = defineStore('canvas', {
     /**
      * 更新单元格样式（通用方法）
      */
-    updateCellStyle(
-      elementId: string,
-      cells: Array<{ row: number; col: number }>,
-      style: Partial<import('@core/types').CellStyle>
-    ) {
-      const element = this.present.elements.find(
-        el => el.id === elementId
-      ) as import('@core/types').TableElement
+    updateCellStyle(elementId: string, cells: Array<{ row: number; col: number }>, style: Partial<import('@core/types').CellStyle>) {
+      const element = this.present.elements.find(el => el.id === elementId) as import('@core/types').TableElement
       if (!element || element.type !== ElementType.TABLE) return
 
       this.saveToHistory()
@@ -559,10 +596,7 @@ export const useCanvasStore = defineStore('canvas', {
     setSelectedElements(ids: string[]) {
       // 检查是否切换了元素（选中了不同的元素，或者从单个元素切换到多个/反之）
       const previousIds = this.present.selectedElementIds
-      const hasChanged =
-        ids.length !== previousIds.length ||
-        ids.some(id => !previousIds.includes(id)) ||
-        previousIds.some(id => !ids.includes(id))
+      const hasChanged = ids.length !== previousIds.length || ids.some(id => !previousIds.includes(id)) || previousIds.some(id => !ids.includes(id))
 
       this.present.selectedElementIds = ids
 
@@ -776,9 +810,7 @@ export const useCanvasStore = defineStore('canvas', {
       if (this.present.selectedElementIds.length === 0) return
 
       // 查找选中的元素
-      const selectedElements = this.present.elements.filter(el =>
-        this.present.selectedElementIds.includes(el.id)
-      )
+      const selectedElements = this.present.elements.filter(el => this.present.selectedElementIds.includes(el.id))
 
       // 深拷贝元素到剪贴板
       this.clipboard = selectedElements.map(el => deepClone(el))
@@ -840,16 +872,14 @@ export const useCanvasStore = defineStore('canvas', {
       if (selectedIds.length === 0) return
 
       this.saveToHistory()
+      normalizeZIndices(this.present.elements)
 
-      // 获取当前最大的 zIndex
-      const maxZIndex = Math.max(0, ...this.present.elements.map(el => el.zIndex || 0))
+      const selectedSet = new Set(selectedIds)
+      const sorted = [...this.present.elements].sort((a, b) => (a.zIndex || 0) - (b.zIndex || 0))
+      const unselected = sorted.filter(element => !selectedSet.has(element.id))
+      const selected = sorted.filter(element => selectedSet.has(element.id))
 
-      // 更新所有选中元素的 zIndex
-      this.present.elements.forEach(element => {
-        if (selectedIds.includes(element.id)) {
-          element.zIndex = maxZIndex + 1
-        }
-      })
+      applyZOrder([...unselected, ...selected])
     },
 
     /**
@@ -860,20 +890,18 @@ export const useCanvasStore = defineStore('canvas', {
       if (selectedIds.length === 0) return
 
       this.saveToHistory()
+      normalizeZIndices(this.present.elements)
 
-      // 获取所有元素的 zIndex 并排序
-      const zIndices = this.present.elements.map(el => el.zIndex || 0).sort((a, b) => a - b)
+      const selectedSet = new Set(selectedIds)
+      const sorted = [...this.present.elements].sort((a, b) => (a.zIndex || 0) - (b.zIndex || 0))
 
-      // 为每个选中元素增加 zIndex
-      this.present.elements.forEach(element => {
-        if (selectedIds.includes(element.id)) {
-          const currentZ = element.zIndex || 0
-          const currentIndex = zIndices.indexOf(currentZ)
-          if (currentIndex < zIndices.length - 1) {
-            element.zIndex = zIndices[currentIndex + 1]
-          }
+      for (let i = sorted.length - 2; i >= 0; i--) {
+        if (selectedSet.has(sorted[i].id) && !selectedSet.has(sorted[i + 1].id)) {
+          ;[sorted[i], sorted[i + 1]] = [sorted[i + 1], sorted[i]]
         }
-      })
+      }
+
+      applyZOrder(sorted)
     },
 
     /**
@@ -884,20 +912,18 @@ export const useCanvasStore = defineStore('canvas', {
       if (selectedIds.length === 0) return
 
       this.saveToHistory()
+      normalizeZIndices(this.present.elements)
 
-      // 获取所有元素的 zIndex 并排序
-      const zIndices = this.present.elements.map(el => el.zIndex || 0).sort((a, b) => a - b)
+      const selectedSet = new Set(selectedIds)
+      const sorted = [...this.present.elements].sort((a, b) => (a.zIndex || 0) - (b.zIndex || 0))
 
-      // 为每个选中元素减少 zIndex
-      this.present.elements.forEach(element => {
-        if (selectedIds.includes(element.id)) {
-          const currentZ = element.zIndex || 0
-          const currentIndex = zIndices.indexOf(currentZ)
-          if (currentIndex > 0) {
-            element.zIndex = zIndices[currentIndex - 1]
-          }
+      for (let i = 1; i < sorted.length; i++) {
+        if (selectedSet.has(sorted[i].id) && !selectedSet.has(sorted[i - 1].id)) {
+          ;[sorted[i], sorted[i - 1]] = [sorted[i - 1], sorted[i]]
         }
-      })
+      }
+
+      applyZOrder(sorted)
     },
 
     /**
@@ -908,16 +934,14 @@ export const useCanvasStore = defineStore('canvas', {
       if (selectedIds.length === 0) return
 
       this.saveToHistory()
+      normalizeZIndices(this.present.elements)
 
-      // 获取当前最小的 zIndex
-      const minZIndex = Math.min(0, ...this.present.elements.map(el => el.zIndex || 0))
+      const selectedSet = new Set(selectedIds)
+      const sorted = [...this.present.elements].sort((a, b) => (a.zIndex || 0) - (b.zIndex || 0))
+      const selected = sorted.filter(element => selectedSet.has(element.id))
+      const unselected = sorted.filter(element => !selectedSet.has(element.id))
 
-      // 更新所有选中元素的 zIndex
-      this.present.elements.forEach(element => {
-        if (selectedIds.includes(element.id)) {
-          element.zIndex = minZIndex - 1
-        }
-      })
+      applyZOrder([...selected, ...unselected])
     },
   },
 })
