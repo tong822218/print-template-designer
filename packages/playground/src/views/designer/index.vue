@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
 import { Designer } from '@print-designer/core'
-import type { DataField, DesignerConfig } from '@print-designer/core'
+import type { DataField } from '@print-designer/core'
 import { useRouter } from 'vue-router'
 
 // 定义 props 以接收 App.vue 传递的数据

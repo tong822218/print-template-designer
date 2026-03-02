@@ -157,6 +157,7 @@ onBeforeUnmount(() => {
             :key="element.id"
             :element="element as any"
             :is-selected="false"
+            v-bind="element.type === ElementType.TABLE ? { isPreview: true } : {}"
           />
         </div>
       </div>

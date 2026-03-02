@@ -28,6 +28,8 @@ const fileInputRef = ref<HTMLInputElement>()
 
 // 鼠标按下位置
 const mouseDownPosition = ref({ x: 0, y: 0 })
+// 按下时是否已处于选中状态（避免首次点击选中时立即弹出文件选择）
+const wasSelectedOnMouseDown = ref(false)
 
 /**
  * 元素样式
@@ -68,12 +70,15 @@ const triggerFileSelect = () => {
  */
 const handleElementMouseDown = (event: MouseEvent) => {
   mouseDownPosition.value = { x: event.clientX, y: event.clientY }
+  wasSelectedOnMouseDown.value = props.isSelected
 }
 
 /**
  * 处理元素鼠标抬起（判断是否是点击）
  */
 const handleElementMouseUp = (event: MouseEvent) => {
+  if (!wasSelectedOnMouseDown.value) return
+
   const dx = Math.abs(event.clientX - mouseDownPosition.value.x)
   const dy = Math.abs(event.clientY - mouseDownPosition.value.y)
 

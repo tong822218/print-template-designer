@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { Designer } from '@print-designer/core'
 import { fetchTemplateFields, fetchPreviewData } from '@/api/mock'
 import type { DataField, DesignerConfig } from '@print-designer/core'
 

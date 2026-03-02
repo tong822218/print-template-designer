@@ -2,7 +2,7 @@
  * 自动保存功能 Composable
  * 定时自动保存画布数据到 localStorage
  */
-import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useCanvasStore } from '@core/stores/canvas'
 
 /**
@@ -25,27 +25,42 @@ export function useAutoSave(enabled = ref(true)) {
 
   // 定时器引用
   let saveTimer: number | null = null
+  // 上一次保存的内容快照（不包含 savedAt）
+  const lastSnapshot = ref('')
+
+  const createSnapshot = () => {
+    return {
+      width: canvasStore.canvas.width,
+      height: canvasStore.canvas.height,
+      backgroundColor: canvasStore.canvas.backgroundColor,
+      elements: canvasStore.canvas.elements,
+      selectedElementIds: [], // 不保存选中状态
+    }
+  }
 
   /**
    * 保存到 localStorage
    */
-  const save = () => {
+  const save = (force = false) => {
     if (!enabled.value) return
 
     try {
       isSaving.value = true
 
+      const snapshot = createSnapshot()
+      const snapshotString = JSON.stringify(snapshot)
+      if (!force && snapshotString === lastSnapshot.value) {
+        return
+      }
+
       const canvasData = {
-        width: canvasStore.canvas.width,
-        height: canvasStore.canvas.height,
-        backgroundColor: canvasStore.canvas.backgroundColor,
-        elements: canvasStore.canvas.elements,
-        selectedElementIds: [], // 不保存选中状态
+        ...snapshot,
         savedAt: new Date().toISOString(),
       }
 
       localStorage.setItem(STORAGE_KEY, JSON.stringify(canvasData))
       lastSaveTime.value = new Date()
+      lastSnapshot.value = snapshotString
 
       console.log('[AutoSave] 已自动保存')
     } catch (error) {
@@ -80,7 +95,7 @@ export function useAutoSave(enabled = ref(true)) {
    * 手动触发保存
    */
   const triggerSave = () => {
-    save()
+    save(true)
   }
 
   /**
@@ -104,6 +119,10 @@ export function useAutoSave(enabled = ref(true)) {
         return null
       }
 
+      const { savedAt: _savedAt, ...snapshot } = savedData as Record<string, unknown>
+      lastSnapshot.value = JSON.stringify(snapshot)
+      lastSaveTime.value = savedTime
+
       return savedData
     } catch (error) {
       console.error('[AutoSave] 恢复失败:', error)
@@ -117,6 +136,7 @@ export function useAutoSave(enabled = ref(true)) {
   const clearAutoSave = () => {
     localStorage.removeItem(STORAGE_KEY)
     lastSaveTime.value = null
+    lastSnapshot.value = ''
   }
 
   /**
@@ -139,6 +159,20 @@ export function useAutoSave(enabled = ref(true)) {
       return `${hours}小时前保存`
     }
   }
+
+  // 启用状态变化时自动启动/停止
+  watch(
+    enabled,
+    isEnabled => {
+      if (isEnabled) {
+        startAutoSave()
+        save()
+      } else {
+        stopAutoSave()
+      }
+    },
+    { immediate: false }
+  )
 
   // 组件挂载时启动自动保存
   onMounted(() => {

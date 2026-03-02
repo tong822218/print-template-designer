@@ -104,6 +104,9 @@ const lastMouseAction = ref<'click' | 'drag' | 'select' | null>(null)
 
 // 画布鼠标按下初始位置（用于判断是否为拖动操作）
 const canvasMouseDownStart = ref<{ x: number; y: number; time: number } | null>(null)
+// 合帧处理 mousemove，避免高频事件直接压满主线程
+let pendingMouseMoveEvent: MouseEvent | null = null
+let mouseMoveRafId: number | null = null
 
 /**
  * 处理画布容器滚动（同步标尺位置）
@@ -151,11 +154,40 @@ const handleTablePaste = (tableData: string[][], elementId: string) => {
 
   if (!element || element.type !== ElementType.TABLE) return
 
+  const rowCount = tableData.length
+  const columnCount = Math.max(...tableData.map(row => row.length), 0)
+  if (rowCount === 0 || columnCount === 0) return
+
+  const normalizedData = tableData.map(row => {
+    if (row.length >= columnCount) return row
+    return [...row, ...new Array(columnCount - row.length).fill('')]
+  })
+
+  const currentColumnWidths = element.columnWidths || []
+  const currentRowHeights = element.rowHeights || []
+  const columnWidths = Array.from({ length: columnCount }, (_, index) => currentColumnWidths[index] ?? 100)
+  const rowHeights = Array.from({ length: rowCount }, (_, index) => currentRowHeights[index] ?? 50)
+
+  const cellStyles = Object.fromEntries(
+    Object.entries(element.cellStyles || {}).filter(([key]) => {
+      const [row, col] = key.split('-').map(Number)
+      return Number.isFinite(row) && Number.isFinite(col) && row >= 0 && row < rowCount && col >= 0 && col < columnCount
+    })
+  )
+
   // 更新表格数据
   canvasStore.updateElement(elementId, {
-    data: tableData,
-    rows: tableData.length,
-    columns: tableData[0]?.length || element.columns,
+    data: normalizedData,
+    rows: rowCount,
+    columns: columnCount,
+    columnWidths,
+    rowHeights,
+    width: columnWidths.reduce((sum, w) => sum + w, 0),
+    height: rowHeights.reduce((sum, h) => sum + h, 0),
+    cellStyles,
+    mergedCells: undefined,
+    selectedCell: null,
+    selectedCells: undefined,
   })
 }
 
@@ -201,10 +233,7 @@ const handleTableCellOperation = (data: { type: string; elementId: string; [key:
   }
 }
 
-/**
- * 处理全局鼠标移动
- */
-const handleMouseMove = (event: MouseEvent) => {
+const processMouseMove = (event: MouseEvent) => {
   updateGuidePosition(event)
 
   // 检查是否应该开始框选（只有鼠标移动超过阈值才开始）
@@ -258,9 +287,38 @@ const handleMouseMove = (event: MouseEvent) => {
 }
 
 /**
+ * 处理全局鼠标移动（requestAnimationFrame 合帧）
+ */
+const handleMouseMove = (event: MouseEvent) => {
+  pendingMouseMoveEvent = event
+
+  if (mouseMoveRafId !== null) return
+
+  mouseMoveRafId = window.requestAnimationFrame(() => {
+    mouseMoveRafId = null
+
+    if (!pendingMouseMoveEvent) return
+    const latestEvent = pendingMouseMoveEvent
+    pendingMouseMoveEvent = null
+
+    processMouseMove(latestEvent)
+  })
+}
+
+/**
  * 处理全局鼠标抬起
  */
 const handleMouseUp = () => {
+  // 确保最后一次鼠标移动被处理到，避免结束时出现位置丢帧
+  if (mouseMoveRafId !== null) {
+    window.cancelAnimationFrame(mouseMoveRafId)
+    mouseMoveRafId = null
+  }
+  if (pendingMouseMoveEvent) {
+    processMouseMove(pendingMouseMoveEvent)
+    pendingMouseMoveEvent = null
+  }
+
   finishGuideDrag()
 
   // 结束框选
@@ -334,6 +392,12 @@ const handleCanvasClick = () => {
 
 // 组件卸载时移除事件监听
 onBeforeUnmount(() => {
+  if (mouseMoveRafId !== null) {
+    window.cancelAnimationFrame(mouseMoveRafId)
+    mouseMoveRafId = null
+  }
+  pendingMouseMoveEvent = null
+
   if (typeof window !== 'undefined') {
     window.removeEventListener('mousemove', handleMouseMove)
     window.removeEventListener('mouseup', handleMouseUp)

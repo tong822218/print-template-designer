@@ -53,6 +53,11 @@ const applyElementUpdates = (present: CanvasState, id: string, updates: Partial<
   present.elements[index] = { ...present.elements[index], ...updates } as Element
 }
 
+const hasElementUpdates = (element: Element, updates: Partial<Element>) => {
+  const keys = Object.keys(updates) as Array<keyof Element>
+  return keys.some(key => updates[key] !== element[key])
+}
+
 const shiftMergedCellsOnInsertRow = (
   mergedCells: import('@core/types').MergedCell[] | undefined,
   insertIndex: number
@@ -276,6 +281,7 @@ export const useCanvasStore = defineStore('canvas', {
      * 删除选中的元素
      */
     deleteSelectedElements() {
+      if (this.present.selectedElementIds.length === 0) return
       this.saveToHistory()
       this.present.elements = this.present.elements.filter(el => !this.present.selectedElementIds.includes(el.id))
       this.present.selectedElementIds = []
@@ -285,6 +291,7 @@ export const useCanvasStore = defineStore('canvas', {
      * 清空画布所有元素
      */
     clearElements() {
+      if (this.present.elements.length === 0) return
       this.saveToHistory()
       this.present.elements = []
       this.present.selectedElementIds = []
@@ -295,11 +302,19 @@ export const useCanvasStore = defineStore('canvas', {
      * @param skipAutoPosition 如果为 true，跳过直线元素的自动位置调整（用于拖动旋转时）
      */
     updateElement(id: string, updates: Partial<Element>, skipAutoPosition = false) {
+      const element = this.present.elements.find(el => el.id === id)
+      if (!element) return
+      if (!hasElementUpdates(element, updates)) return
+
       this.saveToHistory()
       applyElementUpdates(this.present, id, updates, skipAutoPosition)
     },
 
     updateElementWithoutHistory(id: string, updates: Partial<Element>, skipAutoPosition = false) {
+      const element = this.present.elements.find(el => el.id === id)
+      if (!element) return
+      if (!hasElementUpdates(element, updates)) return
+
       applyElementUpdates(this.present, id, updates, skipAutoPosition)
     },
 
@@ -585,6 +600,7 @@ export const useCanvasStore = defineStore('canvas', {
     },
 
     setCanvasSize(width: number, height: number, saveHistory = true) {
+      if (this.present.width === width && this.present.height === height) return
       if (saveHistory) this.saveToHistory()
       this.present.width = width
       this.present.height = height

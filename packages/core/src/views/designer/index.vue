@@ -33,6 +33,10 @@ const props = withDefaults(defineProps<Props>(), {
   data: () => [],
   config: () => ({}),
 })
+const emit = defineEmits<{
+  (e: 'preview'): void
+  (e: 'templates'): void
+}>()
 
 const dataSourceStore = useDataSourceStore()
 const { setConfig } = useConfig()
@@ -45,7 +49,7 @@ watch(
   newFields => {
     dataSourceStore.setFields(newFields)
   },
-  { immediate: true, deep: true }
+  { immediate: true }
 )
 
 watch(
@@ -53,7 +57,7 @@ watch(
   newData => {
     dataSourceStore.setData(newData)
   },
-  { immediate: true, deep: true }
+  { immediate: true }
 )
 
 watch(
@@ -63,7 +67,7 @@ watch(
       setConfig(newConfig)
     }
   },
-  { immediate: true, deep: true }
+  { immediate: true }
 )
 
 /**
@@ -101,6 +105,14 @@ const panelRefs = {
     return layerPanelRef.value
   },
 }
+
+const handlePreview = () => {
+  emit('preview')
+}
+
+const handleTemplates = () => {
+  emit('templates')
+}
 </script>
 
 <template>
@@ -108,7 +120,7 @@ const panelRefs = {
     <!-- 顶部工具栏 -->
     <div class="designer-header">
       <slot name="toolbar-start" />
-      <TopToolbar :panel-refs="panelRefs" />
+      <TopToolbar :panel-refs="panelRefs" @preview="handlePreview" @templates="handleTemplates" />
       <slot name="toolbar-end" />
     </div>
 
